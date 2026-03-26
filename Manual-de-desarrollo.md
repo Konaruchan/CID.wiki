@@ -34,11 +34,9 @@ Para trabajar con CID en local, el flujo es el habitual de un proyecto de Visual
 
 La documentación técnica de CID utiliza un sistema interno de referencias con formato `CID-XX-YY`. Este sistema sirve para localizar partes concretas del código de forma rápida, precisa y estable, sin depender de búsquedas ambiguas ni de números de línea frágiles.
 
-La parte `XX` identifica un archivo del proyecto dentro del mapa general de equivalencias. La parte `YY` identifica un bloque lógico concreto dentro de ese archivo, siguiendo el orden vertical de aparición de arriba abajo. De este modo, una referencia como `CID-12-49` no señala una línea exacta, sino un bloque reconocible y documentado dentro de la página correspondiente a [CID-12 — `superposicion_cid.cpp`](CID-12---superposicion_cid.cpp).
+La parte `XX` identifica un archivo del proyecto dentro del mapa general de equivalencias. La parte `YY` identifica un bloque lógico concreto dentro de ese archivo, siguiendo el orden vertical de aparición de arriba abajo. De este modo, una referencia como `CID-12-49` no señala una línea exacta, sino un bloque reconocible y documentado dentro de la sección <a href="#cid-12">CID-12</a>, correspondiente al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.cpp"><code>superposicion_cid.cpp</code></a>.
 
 Este sistema se usa tanto en la wiki como en el desarrollo diario del proyecto. Las referencias `CID-XX` y `CID-XX-YY` pueden aparecer en documentación, issues, notas técnicas, revisiones o discusiones internas. Su función es permitir que cualquier parte importante del código pueda señalarse de forma uniforme y estable.
-
-La navegación no depende únicamente de la nomenclatura CID. En la wiki se puede acceder tanto por el identificador documental como por el nombre real del archivo. Por esa razón, nombres como [`main.cpp`](CID-01---main.cpp), [`superposicion_cid.cpp`](CID-12---superposicion_cid.cpp) o [`mapa_teclas_cid.h`](CID-25---mapa_teclas_cid.h) remiten a las mismas páginas que sus equivalentes [CID-01](CID-01---main.cpp), [CID-12](CID-12---superposicion_cid.cpp) o [CID-25](CID-25---mapa_teclas_cid.h).
 
 ## Equivalencias
 
