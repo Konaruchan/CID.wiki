@@ -1190,3 +1190,1182 @@ devolver éxito
 * Usa <a href="#cid-01-04">CID-01-04</a>.
 * Es el cierre final de <a href="#cid-01-12">CID-01-12</a>.
 
+
+## CID-02
+
+La referencia <a href="#cid-02">CID-02</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.cpp"><code>teclado_cid.cpp</code></a>. Este archivo implementa el módulo de captura global de teclado de CID. Su responsabilidad principal es instalar el hook de bajo nivel, filtrar los eventos recibidos, decidir qué teclas deben dejarse pasar y cuáles deben interceptarse, y reenviar al resto del sistema únicamente los eventos relevantes para el flujo de entrada CID.
+
+Dentro de <a href="#cid-02">CID-02</a> también se mantiene el estado interno necesario para distinguir entre modo CID y modo QWERTY, controlar autorepeticiones, evitar interferencias con texto inyectado por el propio sistema y notificar actividad escribible al panel contextual. En términos prácticos, <a href="#cid-02">CID-02</a> es la capa que se sienta entre el teclado físico y el resto del motor, decidiendo en tiempo real cómo debe tratarse cada pulsación.
+
+### Índice interno de bloques
+
+* <a href="#cid-02-01">CID-02-01</a>
+* <a href="#cid-02-02">CID-02-02</a>
+* <a href="#cid-02-03">CID-02-03</a>
+* <a href="#cid-02-04">CID-02-04</a>
+* <a href="#cid-02-05">CID-02-05</a>
+* <a href="#cid-02-06">CID-02-06</a>
+* <a href="#cid-02-07">CID-02-07</a>
+* <a href="#cid-02-08">CID-02-08</a>
+* <a href="#cid-02-09">CID-02-09</a>
+* <a href="#cid-02-10">CID-02-10</a>
+* <a href="#cid-02-11">CID-02-11</a>
+* <a href="#cid-02-12">CID-02-12</a>
+* <a href="#cid-02-13">CID-02-13</a>
+* <a href="#cid-02-14">CID-02-14</a>
+* <a href="#cid-02-15">CID-02-15</a>
+* <a href="#cid-02-16">CID-02-16</a>
+* <a href="#cid-02-17">CID-02-17</a>
+* <a href="#cid-02-18">CID-02-18</a>
+* <a href="#cid-02-19">CID-02-19</a>
+* <a href="#cid-02-20">CID-02-20</a>
+* <a href="#cid-02-21">CID-02-21</a>
+* <a href="#cid-02-22">CID-02-22</a>
+* <a href="#cid-02-23">CID-02-23</a>
+* <a href="#cid-02-24">CID-02-24</a>
+* <a href="#cid-02-25">CID-02-25</a>
+* <a href="#cid-02-26">CID-02-26</a>
+* <a href="#cid-02-27">CID-02-27</a>
+* <a href="#cid-02-28">CID-02-28</a>
+* <a href="#cid-02-29">CID-02-29</a>
+* <a href="#cid-02-30">CID-02-30</a>
+* <a href="#cid-02-31">CID-02-31</a>
+* <a href="#cid-02-32">CID-02-32</a>
+* <a href="#cid-02-33">CID-02-33</a>
+* <a href="#cid-02-34">CID-02-34</a>
+* <a href="#cid-02-35">CID-02-35</a>
+* <a href="#cid-02-36">CID-02-36</a>
+* <a href="#cid-02-37">CID-02-37</a>
+* <a href="#cid-02-38">CID-02-38</a>
+* <a href="#cid-02-39">CID-02-39</a>
+* <a href="#cid-02-40">CID-02-40</a>
+* <a href="#cid-02-41">CID-02-41</a>
+* <a href="#cid-02-42">CID-02-42</a>
+* <a href="#cid-02-43">CID-02-43</a>
+* <a href="#cid-02-44">CID-02-44</a>
+* <a href="#cid-02-45">CID-02-45</a>
+* <a href="#cid-02-46">CID-02-46</a>
+* <a href="#cid-02-47">CID-02-47</a>
+* <a href="#cid-02-48">CID-02-48</a>
+
+---
+
+### <a id="cid-02-01"></a>CID-02-01
+
+**Qué hace:**  
+Incluye la interfaz pública del propio módulo de teclado CID.
+
+**Cómo funciona:**  
+Este bloque importa la cabecera que declara las funciones públicas del módulo, permitiendo que la implementación de <a href="#cid-02">CID-02</a> coincida con la interfaz expuesta al resto del proyecto.
+
+**Pseudocódigo:**  
+```text
+incluir interfaz pública del teclado CID
+````
+
+**Relaciones:**
+
+* Prepara la implementación de todo <a href="#cid-02">CID-02</a>.
+* Se corresponde con <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>.
+
+---
+
+### <a id="cid-02-02"></a>CID-02-02
+
+**Qué hace:**
+Incluye módulos auxiliares necesarios para el filtrado de entrada y la interacción con otros subsistemas.
+
+**Cómo funciona:**
+Este bloque enlaza la captura de teclado con la calibración cargada, la detección de texto inyectado y la activación del panel contextual. Gracias a estas inclusiones, el hook puede tomar decisiones apoyándose en el resto del motor.
+
+**Pseudocódigo:**
+
+```text
+incluir calibración del teclado
+incluir control de inyección de texto
+incluir panel contextual
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-02-13">CID-02-13</a>, <a href="#cid-02-24">CID-02-24</a>, <a href="#cid-02-27">CID-02-27</a> y <a href="#cid-02-32">CID-02-32</a>.
+* Enlaza con <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/inyeccion_texto.h"><code>inyeccion_texto.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a>.
+
+---
+
+### <a id="cid-02-03"></a>CID-02-03
+
+**Qué hace:**
+Incluye las cabeceras del sistema y de texto necesarias para el hook global.
+
+**Cómo funciona:**
+Aporta acceso a la API Win32 y a `std::wstring`, que se usan para instalar el hook y para generar mensajes de depuración del módulo.
+
+**Pseudocódigo:**
+
+```text
+incluir API de Windows
+incluir soporte de cadenas
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-02-06">CID-02-06</a>, <a href="#cid-02-20">CID-02-20</a> y <a href="#cid-02-39">CID-02-39</a>.
+
+---
+
+### <a id="cid-02-04"></a>CID-02-04
+
+**Qué hace:**
+Define el estado global principal del módulo: hook instalado, callback registrado y modo activo.
+
+**Cómo funciona:**
+Mantiene tres variables estáticas persistentes. `g_hook` guarda el identificador del hook global, `g_callback` almacena la función que recibirá los eventos CID ya filtrados y `g_modo_cid` conserva si el sistema está en modo CID o en modo QWERTY.
+
+**Pseudocódigo:**
+
+```text
+guardar referencia al hook global
+guardar callback de eventos
+guardar modo activo del teclado
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-20">CID-02-20</a>, <a href="#cid-02-36">CID-02-36</a>, <a href="#cid-02-42">CID-02-42</a>, <a href="#cid-02-45">CID-02-45</a>, <a href="#cid-02-46">CID-02-46</a>, <a href="#cid-02-47">CID-02-47</a> y <a href="#cid-02-48">CID-02-48</a>.
+
+---
+
+### <a id="cid-02-05"></a>CID-02-05
+
+**Qué hace:**
+Mantiene el estado de teclas pulsadas para detectar autorepeticiones por virtual key y por scan code.
+
+**Cómo funciona:**
+Define dos buffers booleanos de 256 posiciones. Uno indexa por virtual key y otro por scan code. Estos estados permiten distinguir entre una pulsación nueva y una repetición automática generada por mantener una tecla presionada.
+
+**Pseudocódigo:**
+
+```text
+crear buffer de estado por virtual key
+crear buffer de estado por scan code
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-17">CID-02-17</a>, <a href="#cid-02-18">CID-02-18</a>, <a href="#cid-02-19">CID-02-19</a>, <a href="#cid-02-28">CID-02-28</a>, <a href="#cid-02-29">CID-02-29</a>, <a href="#cid-02-30">CID-02-30</a>, <a href="#cid-02-34">CID-02-34</a> y <a href="#cid-02-35">CID-02-35</a>.
+
+---
+
+### <a id="cid-02-06"></a>CID-02-06
+
+**Qué hace:**
+Envía mensajes de depuración del módulo de teclado al visor de salida de Windows.
+
+**Cómo funciona:**
+Recibe una cadena `std::wstring`, le añade un salto de línea y la envía a `OutputDebugStringW`. Sirve como helper interno para registrar arranques, cierres y errores del módulo.
+
+**Pseudocódigo:**
+
+```text
+añadir salto de línea al mensaje
+enviar mensaje al depurador
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-40">CID-02-40</a>, <a href="#cid-02-41">CID-02-41</a>, <a href="#cid-02-44">CID-02-44</a>, <a href="#cid-02-47">CID-02-47</a> y <a href="#cid-02-48">CID-02-48</a>.
+
+---
+
+### <a id="cid-02-07"></a>CID-02-07
+
+**Qué hace:**
+Comprueba si una virtual key cabe dentro del rango de indexación de los buffers internos.
+
+**Cómo funciona:**
+Verifica que el valor de la virtual key sea menor que 256. Esto permite usarla con seguridad como índice sobre el buffer `g_vk_abajo`.
+
+**Pseudocódigo:**
+
+```text
+si la virtual key es menor que 256:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-17">CID-02-17</a>, <a href="#cid-02-28">CID-02-28</a>, <a href="#cid-02-29">CID-02-29</a>, <a href="#cid-02-30">CID-02-30</a>, <a href="#cid-02-34">CID-02-34</a> y <a href="#cid-02-35">CID-02-35</a>.
+
+---
+
+### <a id="cid-02-08"></a>CID-02-08
+
+**Qué hace:**
+Comprueba si un scan code cabe dentro del rango de indexación de los buffers internos.
+
+**Cómo funciona:**
+Valida que el scan code sea menor que 256 para poder usarlo con seguridad como índice sobre `g_sc_abajo`.
+
+**Pseudocódigo:**
+
+```text
+si el scan code es menor que 256:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-13">CID-02-13</a>, <a href="#cid-02-18">CID-02-18</a>, <a href="#cid-02-29">CID-02-29</a> y <a href="#cid-02-35">CID-02-35</a>.
+
+---
+
+### <a id="cid-02-09"></a>CID-02-09
+
+**Qué hace:**
+Detecta si la tecla Control está activa en el instante actual.
+
+**Cómo funciona:**
+Consulta `GetAsyncKeyState` sobre `VK_CONTROL` y comprueba el bit alto para saber si Control está presionado en tiempo real.
+
+**Pseudocódigo:**
+
+```text
+consultar estado asíncrono de Control
+devolver si está activo
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-25">CID-02-25</a>.
+
+---
+
+### <a id="cid-02-10"></a>CID-02-10
+
+**Qué hace:**
+Detecta si la tecla Alt está activa en el instante actual.
+
+**Cómo funciona:**
+Consulta `GetAsyncKeyState` sobre `VK_MENU` y comprueba el bit alto para decidir si Alt está presionado.
+
+**Pseudocódigo:**
+
+```text
+consultar estado asíncrono de Alt
+devolver si está activo
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-25">CID-02-25</a>.
+
+---
+
+### <a id="cid-02-11"></a>CID-02-11
+
+**Qué hace:**
+Detecta si alguna tecla Windows está activa en el instante actual.
+
+**Cómo funciona:**
+Consulta el estado asíncrono de `VK_LWIN` y `VK_RWIN`. Si cualquiera de ambas aparece activa, el bloque devuelve verdadero.
+
+**Pseudocódigo:**
+
+```text
+consultar tecla Windows izquierda
+consultar tecla Windows derecha
+devolver si alguna está activa
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-25">CID-02-25</a>.
+
+---
+
+### <a id="cid-02-12"></a>CID-02-12
+
+**Qué hace:**
+Identifica si la virtual key recibida corresponde al pedal principal físico de CID.
+
+**Cómo funciona:**
+Compara directamente la virtual key con `VK_SPACE`. En la configuración actual del sistema, la barra espaciadora actúa como pedal principal.
+
+**Pseudocódigo:**
+
+```text
+si la virtual key es espacio:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-14">CID-02-14</a> y <a href="#cid-02-31">CID-02-31</a>.
+
+---
+
+### <a id="cid-02-13"></a>CID-02-13
+
+**Qué hace:**
+Comprueba si un scan code corresponde a una tecla CID reconocida por la calibración cargada.
+
+**Cómo funciona:**
+Primero valida que el scan code sea indexable. Después consulta `NombreTeclaCID_PorScanCode`. Si esta función devuelve un nombre válido, el scan code pertenece a una tecla CID calibrada.
+
+**Pseudocódigo:**
+
+```text
+si el scan code no es válido:
+    devolver falso
+consultar nombre CID por scan code
+si existe nombre:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-08">CID-02-08</a>.
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>.
+* Es usado por <a href="#cid-02-14">CID-02-14</a>.
+
+---
+
+### <a id="cid-02-14"></a>CID-02-14
+
+**Qué hace:**
+Determina si una tecla física pertenece al conjunto operativo de entrada CID.
+
+**Cómo funciona:**
+Primero comprueba si la tecla es el pedal principal físico. Si no lo es, delega en la validación por scan code calibrado. Con esto cubre tanto el pedal como el resto de teclas CID reconocidas por la calibración actual.
+
+**Pseudocódigo:**
+
+```text
+si la tecla es el pedal principal:
+    devolver verdadero
+devolver si el scan code está calibrado como tecla CID
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-12">CID-02-12</a> y <a href="#cid-02-13">CID-02-13</a>.
+* Es usado por <a href="#cid-02-31">CID-02-31</a>.
+
+---
+
+### <a id="cid-02-15"></a>CID-02-15
+
+**Qué hace:**
+Permite pasar ciertas teclas de formato incluso cuando CID está activo.
+
+**Cómo funciona:**
+Evalúa la virtual key contra un conjunto cerrado de teclas permitidas, como retroceso, enter, tabulador y shift. Estas teclas no se bloquean en modo CID porque forman parte de la edición o del formato básico.
+
+**Pseudocódigo:**
+
+```text
+si la tecla está en la lista de formato permitido:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-30">CID-02-30</a>.
+
+---
+
+### <a id="cid-02-16"></a>CID-02-16
+
+**Qué hace:**
+Determina si una virtual key pertenece al conjunto de entrada escribible normal de QWERTY.
+
+**Cómo funciona:**
+Acepta letras, números y un conjunto de teclas de puntuación y operadores habituales. Sirve para distinguir teclas que normalmente generan texto de otras que no son escribibles.
+
+**Pseudocódigo:**
+
+```text
+si la tecla es letra o número:
+    devolver verdadero
+si la tecla está en la lista de signos escribibles:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-02-26">CID-02-26</a> y <a href="#cid-02-34">CID-02-34</a>.
+
+---
+
+### <a id="cid-02-17"></a>CID-02-17
+
+**Qué hace:**
+Detecta autorepetición por virtual key y actualiza su estado de pulsación.
+
+**Cómo funciona:**
+Si la tecla sale del rango indexable, no detecta repetición. Si el evento es de liberación, limpia el estado y devuelve falso. Si es pulsación, comprueba si ya estaba marcada como abajo, marca la tecla como pulsada y devuelve si era repetida.
+
+**Pseudocódigo:**
+
+```text
+si la tecla no está en rango:
+    devolver falso
+si el evento es liberación:
+    limpiar estado
+    devolver falso
+leer si ya estaba abajo
+marcar como abajo
+devolver si era repetida
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-07">CID-02-07</a>.
+* Es usado por <a href="#cid-02-27">CID-02-27</a> y <a href="#cid-02-31">CID-02-31</a>.
+
+---
+
+### <a id="cid-02-18"></a>CID-02-18
+
+**Qué hace:**
+Detecta autorepetición por scan code y actualiza su estado de pulsación.
+
+**Cómo funciona:**
+Aplica la misma lógica que el control por virtual key, pero sobre el buffer indexado por scan code. Esto es útil para teclas CID físicas reconocidas por su calibración concreta.
+
+**Pseudocódigo:**
+
+```text
+si el scan code no está en rango:
+    devolver falso
+si el evento es liberación:
+    limpiar estado
+    devolver falso
+leer si ya estaba abajo
+marcar como abajo
+devolver si era repetida
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-08">CID-02-08</a>.
+* Es usado por <a href="#cid-02-31">CID-02-31</a>.
+
+---
+
+### <a id="cid-02-19"></a>CID-02-19
+
+**Qué hace:**
+Reinicia por completo el estado interno de teclas pulsadas del módulo.
+
+**Cómo funciona:**
+Recorre ambos buffers de 256 posiciones y marca todas las entradas como no pulsadas. Se usa al arrancar el módulo y al cambiar de modo para evitar estados residuales.
+
+**Pseudocódigo:**
+
+```text
+para cada posición de los buffers:
+    marcar virtual key como arriba
+    marcar scan code como arriba
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-02-05">CID-02-05</a>.
+* Es usado por <a href="#cid-02-38">CID-02-38</a>, <a href="#cid-02-44">CID-02-44</a>, <a href="#cid-02-47">CID-02-47</a> y <a href="#cid-02-48">CID-02-48</a>.
+
+---
+
+### <a id="cid-02-20"></a>CID-02-20
+
+**Qué hace:**
+Procesa cada evento recibido por el hook global y decide si dejar pasar, notificar o interceptar la tecla.
+
+**Cómo funciona:**
+`HookProc` es el núcleo del módulo. Valida el evento, clasifica si es pulsación o liberación, ignora inyección propia, calcula el estado de modificadores, diferencia entre modo QWERTY y modo CID y aplica reglas distintas para teclas CID, teclas QWERTY normales, teclas de formato y teclas no escribibles. Finalmente puede reenviar el evento al sistema o consumirlo devolviendo `1`.
+
+**Pseudocódigo:**
+
+```text
+validar evento del hook
+extraer tipo de evento y datos de tecla
+ignorar inyección propia
+leer modificadores
+si el modo es QWERTY:
+    aplicar reglas QWERTY
+si el modo es CID:
+    aplicar reglas CID
+dejar pasar o bloquear según el caso
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-02-21">CID-02-21</a> a <a href="#cid-02-35">CID-02-35</a>.
+* Usa el estado de <a href="#cid-02-04">CID-02-04</a> y <a href="#cid-02-05">CID-02-05</a>.
+
+---
+
+### <a id="cid-02-21"></a>CID-02-21
+
+**Qué hace:**
+Reenvía inmediatamente al siguiente hook cualquier evento inválido o no accionable.
+
+**Cómo funciona:**
+Comprueba si `nCode` es negativo, distinto de `HC_ACTION` o si la estructura de teclado es nula. En cualquiera de esos casos no intenta procesar la tecla y delega el evento al siguiente hook del sistema.
+
+**Pseudocódigo:**
+
+```text
+si el código del hook no es válido:
+    reenviar evento
+si el tipo de acción no es procesable:
+    reenviar evento
+si no existe estructura de teclado:
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+* Precede a <a href="#cid-02-22">CID-02-22</a>.
+
+---
+
+### <a id="cid-02-22"></a>CID-02-22
+
+**Qué hace:**
+Clasifica el evento como pulsación o liberación y descarta cualquier otro tipo.
+
+**Cómo funciona:**
+Compara `wParam` con los mensajes de pulsación y liberación del sistema. Si el evento no es ni una cosa ni la otra, se reenvía sin procesar.
+
+**Pseudocódigo:**
+
+```text
+detectar si el evento es pulsación
+detectar si el evento es liberación
+si no es ninguno:
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+* Precede a <a href="#cid-02-23">CID-02-23</a>.
+
+---
+
+### <a id="cid-02-23"></a>CID-02-23
+
+**Qué hace:**
+Extrae la virtual key y el scan code de la tecla recibida.
+
+**Cómo funciona:**
+Lee ambos valores desde la estructura `KBDLLHOOKSTRUCT` y los guarda en variables locales para reutilizarlos en todas las ramas posteriores del filtrado.
+
+**Pseudocódigo:**
+
+```text
+leer virtual key de la estructura
+leer scan code de la estructura
+guardar ambos valores
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+* Alimenta a casi todos los bloques posteriores del hook, especialmente <a href="#cid-02-24">CID-02-24</a> a <a href="#cid-02-35">CID-02-35</a>.
+
+---
+
+### <a id="cid-02-24"></a>CID-02-24
+
+**Qué hace:**
+Evita interceptar eventos generados por la propia inyección de texto del sistema CID.
+
+**Cómo funciona:**
+Consulta `InyeccionActiva()`. Si el sistema está inyectando texto, el hook deja pasar inmediatamente el evento para no recapturarlo como si fuese entrada física del usuario.
+
+**Pseudocódigo:**
+
+```text
+si la inyección de texto está activa:
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/inyeccion_texto.h"><code>inyeccion_texto.h</code></a>.
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+
+---
+
+### <a id="cid-02-25"></a>CID-02-25
+
+**Qué hace:**
+Calcula el estado actual de modificadores del sistema para evitar interferencias con atajos globales.
+
+**Cómo funciona:**
+Lee el estado de Control, Alt y Windows mediante helpers específicos y combina el resultado en una bandera general llamada `hay_modificador_sistema`.
+
+**Pseudocódigo:**
+
+```text
+leer estado de Control
+leer estado de Alt
+leer estado de Windows
+combinar si hay algún modificador activo
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-09">CID-02-09</a>, <a href="#cid-02-10">CID-02-10</a> y <a href="#cid-02-11">CID-02-11</a>.
+* Alimenta a <a href="#cid-02-26">CID-02-26</a> y <a href="#cid-02-29">CID-02-29</a>.
+
+---
+
+### <a id="cid-02-26"></a>CID-02-26
+
+**Qué hace:**
+Gestiona el comportamiento del hook cuando el sistema está en modo QWERTY.
+
+**Cómo funciona:**
+Si `g_modo_cid` está desactivado, el bloque permite pasar toda la entrada. Solo añade lógica adicional para despertar el panel contextual al detectar pulsaciones escribibles reales sin modificadores, y para limpiar estados internos al liberar teclas.
+
+**Pseudocódigo:**
+
+```text
+si el modo actual es QWERTY:
+    si es pulsación escribible sin modificadores:
+        procesar notificación de actividad
+    si es liberación:
+        limpiar estado interno
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Depende de <a href="#cid-02-04">CID-02-04</a>, <a href="#cid-02-16">CID-02-16</a> y <a href="#cid-02-25">CID-02-25</a>.
+* Contiene internamente <a href="#cid-02-27">CID-02-27</a> y <a href="#cid-02-28">CID-02-28</a>.
+
+---
+
+### <a id="cid-02-27"></a>CID-02-27
+
+**Qué hace:**
+Notifica actividad escribible al panel contextual solo en pulsaciones nuevas y sin modificadores de sistema en modo QWERTY.
+
+**Cómo funciona:**
+Cuando se detecta una pulsación escribible, el bloque consulta si es autorepetida mediante la virtual key. Solo si no es repetida dispara la notificación al panel contextual.
+
+**Pseudocódigo:**
+
+```text
+si es pulsación escribible válida:
+    comprobar si es repetida
+    si no es repetida:
+        notificar actividad al panel
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-16">CID-02-16</a>, <a href="#cid-02-17">CID-02-17</a> y <a href="#cid-02-25">CID-02-25</a>.
+* Llama a <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a>.
+* Forma parte de <a href="#cid-02-26">CID-02-26</a>.
+
+---
+
+### <a id="cid-02-28"></a>CID-02-28
+
+**Qué hace:**
+Limpia el estado interno de una tecla al liberarse en modo QWERTY.
+
+**Cómo funciona:**
+Si el evento es de liberación y la virtual key es indexable, marca la tecla como no presionada en el buffer de virtual keys.
+
+**Pseudocódigo:**
+
+```text
+si la tecla se libera y está en rango:
+    limpiar estado de virtual key
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-07">CID-02-07</a> y el estado de <a href="#cid-02-05">CID-02-05</a>.
+* Forma parte de <a href="#cid-02-26">CID-02-26</a>.
+
+---
+
+### <a id="cid-02-29"></a>CID-02-29
+
+**Qué hace:**
+En modo CID deja pasar combinaciones con modificadores del sistema para no romper atajos externos.
+
+**Cómo funciona:**
+Si hay Control, Alt o Windows activos, el módulo no intercepta la tecla. Solo limpia estados internos al liberarse y reenvía el evento al sistema.
+
+**Pseudocódigo:**
+
+```text
+si hay modificador del sistema activo:
+    si el evento es liberación:
+        limpiar estados internos
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-25">CID-02-25</a>, <a href="#cid-02-07">CID-02-07</a> y <a href="#cid-02-08">CID-02-08</a>.
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+
+---
+
+### <a id="cid-02-30"></a>CID-02-30
+
+**Qué hace:**
+En modo CID deja pasar ciertas teclas de formato permitidas y limpia su estado al liberarse.
+
+**Cómo funciona:**
+Si la virtual key corresponde a una tecla de formato permitida, el hook no la bloquea. Solo actualiza el buffer interno cuando la tecla se libera y luego deja pasar el evento.
+
+**Pseudocódigo:**
+
+```text
+si la tecla es de formato permitido:
+    si el evento es liberación:
+        limpiar estado de virtual key
+    reenviar evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-15">CID-02-15</a> y <a href="#cid-02-07">CID-02-07</a>.
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+
+---
+
+### <a id="cid-02-31"></a>CID-02-31
+
+**Qué hace:**
+Captura las teclas físicas de CID, detecta autorepetición y las reenvía al flujo del sistema CID.
+
+**Cómo funciona:**
+Cuando la tecla pertenece al conjunto físico de CID, el bloque decide si la repetición debe medirse por virtual key o por scan code según sea el pedal principal o una tecla calibrada. Después puede notificar actividad, llamar al callback y finalmente consume el evento devolviendo `1`.
+
+**Pseudocódigo:**
+
+```text
+si la tecla física es una tecla CID:
+    detectar si es repetida
+    si es pulsación nueva:
+        notificar actividad
+    si existe callback:
+        reenviar evento filtrado
+    bloquear evento al sistema
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-12">CID-02-12</a>, <a href="#cid-02-14">CID-02-14</a>, <a href="#cid-02-17">CID-02-17</a> y <a href="#cid-02-18">CID-02-18</a>.
+* Contiene internamente <a href="#cid-02-32">CID-02-32</a> y <a href="#cid-02-33">CID-02-33</a>.
+* Es la rama central de captura dentro de <a href="#cid-02-20">CID-02-20</a>.
+
+---
+
+### <a id="cid-02-32"></a>CID-02-32
+
+**Qué hace:**
+Notifica actividad escribible al panel contextual solo en pulsaciones nuevas de teclas CID.
+
+**Cómo funciona:**
+Si el evento corresponde a una pulsación y no a una autorepetición, despierta el panel contextual para indicar que existe actividad escribible relevante.
+
+**Pseudocódigo:**
+
+```text
+si la tecla CID es una pulsación nueva:
+    notificar actividad al panel
+```
+
+**Relaciones:**
+
+* Usa el resultado de repetición calculado en <a href="#cid-02-31">CID-02-31</a>.
+* Llama a <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a>.
+
+---
+
+### <a id="cid-02-33"></a>CID-02-33
+
+**Qué hace:**
+Llama al callback registrado evitando reenviar pulsaciones autorepetidas innecesarias.
+
+**Cómo funciona:**
+Si existe callback, el bloque lo ejecuta para liberar eventos o para pulsaciones nuevas. Las pulsaciones autorepetidas se suprimen para no saturar al detector o al consumidor del evento.
+
+**Pseudocódigo:**
+
+```text
+si existe callback:
+    si el evento no es repetición bloqueable:
+        llamar al callback con los datos de tecla
+```
+
+**Relaciones:**
+
+* Usa el callback guardado en <a href="#cid-02-04">CID-02-04</a>.
+* Forma parte de <a href="#cid-02-31">CID-02-31</a>.
+* Conecta con el callback registrado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-02-34"></a>CID-02-34
+
+**Qué hace:**
+Bloquea teclas escribibles QWERTY normales para evitar texto accidental mientras CID está activo.
+
+**Cómo funciona:**
+Si en modo CID llega una tecla escribible típica de QWERTY que no pertenece al conjunto permitido, el bloque la consume devolviendo `1`. Solo limpia el estado de la virtual key cuando el evento es de liberación.
+
+**Pseudocódigo:**
+
+```text
+si la tecla es escribible QWERTY normal:
+    si el evento es liberación:
+        limpiar estado
+    bloquear evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-16">CID-02-16</a> y <a href="#cid-02-07">CID-02-07</a>.
+* Forma parte de <a href="#cid-02-20">CID-02-20</a>.
+
+---
+
+### <a id="cid-02-35"></a>CID-02-35
+
+**Qué hace:**
+Deja pasar el resto de teclas no escribibles y limpia sus estados internos al liberarse.
+
+**Cómo funciona:**
+Para teclas que no encajan en las ramas anteriores, el bloque solo limpia buffers si el evento es liberación y luego reenvía normalmente el mensaje al sistema.
+
+**Pseudocódigo:**
+
+```text
+si el evento es liberación:
+    limpiar estado de virtual key si aplica
+    limpiar estado de scan code si aplica
+reenviar evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-07">CID-02-07</a>, <a href="#cid-02-08">CID-02-08</a> y el estado de <a href="#cid-02-05">CID-02-05</a>.
+* Es la salida final de <a href="#cid-02-20">CID-02-20</a> cuando no se consumió la tecla.
+
+---
+
+### <a id="cid-02-36"></a>CID-02-36
+
+**Qué hace:**
+Instala el hook global de teclado CID si todavía no está activo.
+
+**Cómo funciona:**
+Funciona como punto público de arranque del módulo. Comprueba si el hook ya existe, reinicia estados internos, intenta instalar el hook global de bajo nivel y registra trazas de éxito o error.
+
+**Pseudocódigo:**
+
+```text
+si el hook ya existe:
+    devolver éxito
+reiniciar estados internos
+instalar hook global
+si falla:
+    registrar error
+    devolver falso
+registrar inicio correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-02-37">CID-02-37</a> a <a href="#cid-02-41">CID-02-41</a>.
+* Es llamado desde <a href="#cid-01-35">CID-01-35</a>.
+
+---
+
+### <a id="cid-02-37"></a>CID-02-37
+
+**Qué hace:**
+Evita reinstalar el hook si el módulo ya se encuentra iniciado.
+
+**Cómo funciona:**
+Comprueba si `g_hook` ya contiene un identificador válido. Si es así, considera que el módulo ya está operativo y devuelve éxito inmediato.
+
+**Pseudocódigo:**
+
+```text
+si el hook ya está instalado:
+    devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa el estado global de <a href="#cid-02-04">CID-02-04</a>.
+* Forma parte de <a href="#cid-02-36">CID-02-36</a>.
+
+---
+
+### <a id="cid-02-38"></a>CID-02-38
+
+**Qué hace:**
+Reinicia el estado interno de teclas antes de enganchar la captura global.
+
+**Cómo funciona:**
+Llama al helper de reinicio completo para asegurarse de que no existan estados residuales previos a la instalación del hook.
+
+**Pseudocódigo:**
+
+```text
+reiniciar estados de teclas
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-19">CID-02-19</a>.
+* Forma parte de <a href="#cid-02-36">CID-02-36</a>.
+
+---
+
+### <a id="cid-02-39"></a>CID-02-39
+
+**Qué hace:**
+Instala el hook de bajo nivel para interceptar eventos de teclado en todo el sistema.
+
+**Cómo funciona:**
+Llama a `SetWindowsHookExW` con `WH_KEYBOARD_LL`, pasando `HookProc` como callback y el módulo actual como referencia. Si la llamada tiene éxito, el sistema empezará a enviar eventos de teclado a este módulo.
+
+**Pseudocódigo:**
+
+```text
+llamar a instalación de hook global de teclado
+guardar identificador devuelto
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-20">CID-02-20</a>.
+* Forma parte de <a href="#cid-02-36">CID-02-36</a>.
+
+---
+
+### <a id="cid-02-40"></a>CID-02-40
+
+**Qué hace:**
+Registra error y falla el arranque si no se pudo instalar el hook global.
+
+**Cómo funciona:**
+Comprueba si el identificador de hook quedó nulo tras el intento de instalación. Si es así, emite una traza de error y devuelve falso al llamador.
+
+**Pseudocódigo:**
+
+```text
+si el hook no se instaló:
+    escribir error
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-06">CID-02-06</a>.
+* Forma parte de <a href="#cid-02-36">CID-02-36</a>.
+
+---
+
+### <a id="cid-02-41"></a>CID-02-41
+
+**Qué hace:**
+Registra el arranque correcto del hook global de teclado.
+
+**Cómo funciona:**
+Emite una traza informando de que la instalación del hook fue correcta y devuelve éxito al llamador.
+
+**Pseudocódigo:**
+
+```text
+escribir log de arranque correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-06">CID-02-06</a>.
+* Forma parte de <a href="#cid-02-36">CID-02-36</a>.
+
+---
+
+### <a id="cid-02-42"></a>CID-02-42
+
+**Qué hace:**
+Desinstala el hook global de teclado y limpia el estado interno del módulo.
+
+**Cómo funciona:**
+Funciona como punto público de parada. Si el hook está activo lo desengancha, después reinicia todos los estados residuales y registra el cierre del módulo.
+
+**Pseudocódigo:**
+
+```text
+si el hook está activo:
+    desinstalar hook
+reiniciar estados internos
+registrar cierre del módulo
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-02-43">CID-02-43</a> y <a href="#cid-02-44">CID-02-44</a>.
+* Es llamado desde <a href="#cid-01-11">CID-01-11</a> y <a href="#cid-01-42">CID-01-42</a>.
+
+---
+
+### <a id="cid-02-43"></a>CID-02-43
+
+**Qué hace:**
+Desengancha el hook solo si actualmente estaba activo.
+
+**Cómo funciona:**
+Comprueba si `g_hook` contiene un identificador válido. Si lo contiene, llama a `UnhookWindowsHookEx` y deja el puntero nulo.
+
+**Pseudocódigo:**
+
+```text
+si el hook existe:
+    desinstalarlo
+    limpiar referencia global
+```
+
+**Relaciones:**
+
+* Usa el estado global de <a href="#cid-02-04">CID-02-04</a>.
+* Forma parte de <a href="#cid-02-42">CID-02-42</a>.
+
+---
+
+### <a id="cid-02-44"></a>CID-02-44
+
+**Qué hace:**
+Reinicia estados residuales y registra el cierre del módulo de teclado.
+
+**Cómo funciona:**
+Llama al reinicio completo de estados y emite una traza indicando que el hook global fue detenido.
+
+**Pseudocódigo:**
+
+```text
+reiniciar estados de teclas
+escribir log de cierre
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-19">CID-02-19</a> y <a href="#cid-02-06">CID-02-06</a>.
+* Forma parte de <a href="#cid-02-42">CID-02-42</a>.
+
+---
+
+### <a id="cid-02-45"></a>CID-02-45
+
+**Qué hace:**
+Registra el callback que recibirá los eventos de teclas CID ya filtrados por el hook.
+
+**Cómo funciona:**
+Asigna a `g_callback` la función proporcionada por el llamador. A partir de ese momento, el hook podrá reenviar eventos válidos a ese callback.
+
+**Pseudocódigo:**
+
+```text
+guardar callback recibido
+```
+
+**Relaciones:**
+
+* Usa el estado global de <a href="#cid-02-04">CID-02-04</a>.
+* El callback registrado se usa en <a href="#cid-02-33">CID-02-33</a>.
+* Es llamado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-02-46"></a>CID-02-46
+
+**Qué hace:**
+Devuelve si el módulo se encuentra actualmente operando en modo CID.
+
+**Cómo funciona:**
+Retorna directamente el valor de `g_modo_cid`, sin lógica adicional.
+
+**Pseudocódigo:**
+
+```text
+devolver modo CID actual
+```
+
+**Relaciones:**
+
+* Usa el estado global de <a href="#cid-02-04">CID-02-04</a>.
+* Es consultado desde <a href="#cid-01-18">CID-01-18</a> y <a href="#cid-01-40">CID-01-40</a>.
+
+---
+
+### <a id="cid-02-47"></a>CID-02-47
+
+**Qué hace:**
+Alterna entre modo CID y modo QWERTY y reinicia el estado interno del teclado.
+
+**Cómo funciona:**
+Invierte el valor de `g_modo_cid`, reinicia el estado de teclas para evitar arrastres entre modos y registra una traza indicando el nuevo estado.
+
+**Pseudocódigo:**
+
+```text
+invertir modo actual
+reiniciar estados internos
+escribir log del nuevo modo
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-04">CID-02-04</a>, <a href="#cid-02-19">CID-02-19</a> y <a href="#cid-02-06">CID-02-06</a>.
+* Es llamado desde <a href="#cid-01-40">CID-01-40</a>.
+
+---
+
+### <a id="cid-02-48"></a>CID-02-48
+
+**Qué hace:**
+Establece explícitamente el modo de funcionamiento del teclado y reinicia sus estados internos.
+
+**Cómo funciona:**
+Asigna directamente el valor recibido a `g_modo_cid`, limpia el estado del módulo y registra el modo resultante. A diferencia del bloque anterior, no alterna, sino que fija el modo indicado.
+
+**Pseudocódigo:**
+
+```text
+establecer modo recibido
+reiniciar estados internos
+escribir log del modo fijado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-02-04">CID-02-04</a>, <a href="#cid-02-19">CID-02-19</a> y <a href="#cid-02-06">CID-02-06</a>.
+* Expone una operación pública complementaria a <a href="#cid-02-47">CID-02-47</a>.
+
