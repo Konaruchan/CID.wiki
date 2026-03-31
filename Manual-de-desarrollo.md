@@ -6527,4 +6527,4801 @@ guardar snapshot de operaciones de última línea
 * Se consume en <a href="#cid-06-50">CID-06-50</a> hasta <a href="#cid-06-55">CID-06-55</a>.
 
 
+## CID-08
+
+La referencia <a href="#cid-08">CID-08</a> corresponde al archivo <code>gestor_asentado.cpp</code>. Este archivo implementa el gestor de asentado del sistema CID. Su responsabilidad principal es decidir cuándo una línea viva debe asentarse, ya sea por acción manual mediante el pedal CID o por inactividad detectada mediante auto-asentado dinámico.
+
+Dentro de <a href="#cid-08">CID-08</a> también se concentra toda la lógica de sincronización, temporización y adaptación inteligente del ritmo de escritura. Por eso aquí conviven la protección por sección crítica, el temporizador periódico, la gestión del contexto de mayúsculas, el seguimiento del último texto inyectado y el ajuste progresivo del tiempo de auto-asentado. En términos prácticos, <a href="#cid-08">CID-08</a> es la pieza que convierte la actividad CID en texto ya asentado, lo inyecta en el sistema y mantiene coherente la representación visual de la bitácora.
+
+### Índice interno de bloques
+
+* <a href="#cid-08-01">CID-08-01</a>
+* <a href="#cid-08-02">CID-08-02</a>
+* <a href="#cid-08-03">CID-08-03</a>
+* <a href="#cid-08-04">CID-08-04</a>
+* <a href="#cid-08-05">CID-08-05</a>
+* <a href="#cid-08-06">CID-08-06</a>
+* <a href="#cid-08-07">CID-08-07</a>
+* <a href="#cid-08-08">CID-08-08</a>
+* <a href="#cid-08-09">CID-08-09</a>
+* <a href="#cid-08-10">CID-08-10</a>
+* <a href="#cid-08-11">CID-08-11</a>
+* <a href="#cid-08-12">CID-08-12</a>
+* <a href="#cid-08-13">CID-08-13</a>
+* <a href="#cid-08-14">CID-08-14</a>
+* <a href="#cid-08-15">CID-08-15</a>
+* <a href="#cid-08-16">CID-08-16</a>
+* <a href="#cid-08-17">CID-08-17</a>
+* <a href="#cid-08-18">CID-08-18</a>
+* <a href="#cid-08-19">CID-08-19</a>
+* <a href="#cid-08-20">CID-08-20</a>
+* <a href="#cid-08-21">CID-08-21</a>
+* <a href="#cid-08-22">CID-08-22</a>
+* <a href="#cid-08-23">CID-08-23</a>
+* <a href="#cid-08-24">CID-08-24</a>
+* <a href="#cid-08-25">CID-08-25</a>
+* <a href="#cid-08-26">CID-08-26</a>
+* <a href="#cid-08-27">CID-08-27</a>
+* <a href="#cid-08-28">CID-08-28</a>
+* <a href="#cid-08-29">CID-08-29</a>
+* <a href="#cid-08-30">CID-08-30</a>
+* <a href="#cid-08-31">CID-08-31</a>
+* <a href="#cid-08-32">CID-08-32</a>
+* <a href="#cid-08-33">CID-08-33</a>
+* <a href="#cid-08-34">CID-08-34</a>
+* <a href="#cid-08-35">CID-08-35</a>
+* <a href="#cid-08-36">CID-08-36</a>
+* <a href="#cid-08-37">CID-08-37</a>
+* <a href="#cid-08-38">CID-08-38</a>
+* <a href="#cid-08-39">CID-08-39</a>
+* <a href="#cid-08-40">CID-08-40</a>
+* <a href="#cid-08-41">CID-08-41</a>
+* <a href="#cid-08-42">CID-08-42</a>
+* <a href="#cid-08-43">CID-08-43</a>
+* <a href="#cid-08-44">CID-08-44</a>
+* <a href="#cid-08-45">CID-08-45</a>
+* <a href="#cid-08-46">CID-08-46</a>
+* <a href="#cid-08-47">CID-08-47</a>
+* <a href="#cid-08-48">CID-08-48</a>
+* <a href="#cid-08-49">CID-08-49</a>
+* <a href="#cid-08-50">CID-08-50</a>
+* <a href="#cid-08-51">CID-08-51</a>
+* <a href="#cid-08-52">CID-08-52</a>
+* <a href="#cid-08-53">CID-08-53</a>
+* <a href="#cid-08-54">CID-08-54</a>
+* <a href="#cid-08-55">CID-08-55</a>
+* <a href="#cid-08-56">CID-08-56</a>
+* <a href="#cid-08-57">CID-08-57</a>
+* <a href="#cid-08-58">CID-08-58</a>
+* <a href="#cid-08-59">CID-08-59</a>
+* <a href="#cid-08-60">CID-08-60</a>
+
+---
+
+### <a id="cid-08-01"></a>CID-08-01
+
+**Qué hace:**
+Incluye la interfaz pública del gestor de asentado que este archivo implementa.
+
+**Cómo funciona:**
+Este bloque incorpora la cabecera `gestor_asentado.h`, que declara las funciones exportadas del subsistema de asentado. Gracias a ello, la implementación actual puede definirse con la misma firma pública esperada por el resto del motor.
+
+**Pseudocódigo:**
+
+```text
+incluir interfaz del gestor de asentado
+habilitar definición de sus funciones públicas
+```
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-08">CID-08</a>.
+* Da soporte directo a <a href="#cid-08-38">CID-08-38</a>, <a href="#cid-08-46">CID-08-46</a>, <a href="#cid-08-50">CID-08-50</a>, <a href="#cid-08-53">CID-08-53</a> y <a href="#cid-08-56">CID-08-56</a>.
+
+---
+
+### <a id="cid-08-02"></a>CID-08-02
+
+**Qué hace:**
+Incluye los módulos externos con los que el gestor de asentado interactúa durante su operación real.
+
+**Cómo funciona:**
+Este bloque conecta la implementación con la bitácora CID, el sistema de inyección de texto y la superposición visual. A partir de estas inclusiones, el gestor puede leer piezas pendientes, cerrar o reabrir líneas, escribir texto real en el sistema y actualizar el estado visible mostrado al usuario.
+
+**Pseudocódigo:**
+
+```text
+incluir módulo de bitácora
+incluir módulo de inyección de texto
+incluir módulo de superposición visual
+```
+
+**Relaciones:**
+
+* Da acceso a funcionalidades usadas por <a href="#cid-08-07">CID-08-07</a>, <a href="#cid-08-23">CID-08-23</a>, <a href="#cid-08-28">CID-08-28</a>, <a href="#cid-08-31">CID-08-31</a>, <a href="#cid-08-59">CID-08-59</a> y <a href="#cid-08-60">CID-08-60</a>.
+* Enlaza con <code>bitacora_cid.h</code>, <code>inyeccion_texto.h</code> y <code>superposicion_cid.h</code>.
+
+---
+
+### <a id="cid-08-03"></a>CID-08-03
+
+**Qué hace:**
+Incluye cabeceras del sistema y de la biblioteca estándar necesarias para sincronización, texto, contenedores y tratamiento de caracteres.
+
+**Cómo funciona:**
+Este bloque habilita el acceso a la API Win32, a `std::wstring`, a `std::vector` y a utilidades de clasificación y transformación de caracteres anchos. No contiene lógica ejecutable, pero establece las dependencias necesarias para compilar el resto del archivo.
+
+**Pseudocódigo:**
+
+```text
+incluir API de Windows
+incluir soporte de cadenas
+incluir soporte de vectores
+incluir utilidades de caracteres anchos
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para todo <a href="#cid-08">CID-08</a>.
+* Da soporte indirecto a <a href="#cid-08-06">CID-08-06</a>, <a href="#cid-08-19">CID-08-19</a>, <a href="#cid-08-21">CID-08-21</a> y al resto de bloques que usan Win32 o tipos estándar.
+
+---
+
+### <a id="cid-08-04"></a>CID-08-04
+
+**Qué hace:**
+Proporciona un helper para limitar enteros a un rango cerrado.
+
+**Cómo funciona:**
+Recibe un valor y dos límites. Si el valor cae por debajo del mínimo devuelve el mínimo; si supera el máximo devuelve el máximo; en cualquier otro caso devuelve el propio valor. Se usa para garantizar que tiempos y parámetros internos permanezcan dentro de márgenes válidos.
+
+**Pseudocódigo:**
+
+```text
+si valor < mínimo:
+    devolver mínimo
+si valor > máximo:
+    devolver máximo
+devolver valor
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-08-18">CID-08-18</a>, <a href="#cid-08-40">CID-08-40</a> y <a href="#cid-08-52">CID-08-52</a>.
+
+---
+
+### <a id="cid-08-05"></a>CID-08-05
+
+**Qué hace:**
+Devuelve el valor absoluto de un entero para comparaciones internas del gestor.
+
+**Cómo funciona:**
+Comprueba si el entero es negativo. Si lo es, devuelve su opuesto; si no, devuelve el mismo valor. Su uso principal es medir distancia entre tiempos para aplicar la histéresis del auto-asentado.
+
+**Pseudocódigo:**
+
+```text
+si x es negativo:
+    devolver -x
+devolver x
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-08-18">CID-08-18</a>.
+
+---
+
+### <a id="cid-08-06"></a>CID-08-06
+
+**Qué hace:**
+Centraliza el envío de mensajes de depuración del gestor de asentado al visor de salida de Windows.
+
+**Cómo funciona:**
+Recibe una cadena ancha, le concatena un salto de línea y la envía mediante `OutputDebugStringW`. Con ello unifica el registro interno del subsistema sin repetir la misma operación de depuración en múltiples puntos.
+
+**Pseudocódigo:**
+
+```text
+añadir salto de línea al mensaje
+enviar mensaje al depurador de Windows
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-08-18">CID-08-18</a>, <a href="#cid-08-44">CID-08-44</a>, <a href="#cid-08-45">CID-08-45</a> y <a href="#cid-08-49">CID-08-49</a>.
+
+---
+
+### <a id="cid-08-07"></a>CID-08-07
+
+**Qué hace:**
+Refresca la superposición visual a partir del estado actual expuesto por la bitácora conectada.
+
+**Cómo funciona:**
+Comprueba primero si la bitácora existe. Si no existe, no hace nada. Si existe, obtiene su estado visual y lo publica en la superposición mediante `Superposicion_SetEstadoVisual`. La función se asume invocada sin bloqueo adicional porque se usa dentro de regiones ya protegidas.
+
+**Pseudocódigo:**
+
+```text
+si no hay bitácora:
+    salir
+obtener estado visual de la bitácora
+enviarlo a la superposición
+```
+
+**Relaciones:**
+
+* Usa funcionalidad de bitácora y superposición.
+* Es llamada desde <a href="#cid-08-31">CID-08-31</a>, <a href="#cid-08-43">CID-08-43</a> y <a href="#cid-08-59">CID-08-59</a>.
+
+---
+
+### <a id="cid-08-08"></a>CID-08-08
+
+**Qué hace:**
+Declara el estado global de sincronización encargado de proteger el acceso concurrente al gestor.
+
+**Cómo funciona:**
+Reserva una sección crítica global y una bandera que indica si ya ha sido inicializada. La sección crítica se usa para serializar el acceso desde callbacks, temporizadores y llamadas públicas del subsistema.
+
+**Pseudocódigo:**
+
+```text
+declarar sección crítica global
+declarar bandera de inicialización
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-08-39">CID-08-39</a>, <a href="#cid-08-49">CID-08-49</a>, <a href="#cid-08-50">CID-08-50</a>, <a href="#cid-08-53">CID-08-53</a> y <a href="#cid-08-56">CID-08-56</a>.
+* Protege la lógica ejecutada en <a href="#cid-08-32">CID-08-32</a> y en las funciones públicas del gestor.
+
+---
+
+### <a id="cid-08-09"></a>CID-08-09
+
+**Qué hace:**
+Mantiene un puntero global a la bitácora activa sobre la que opera el gestor de asentado.
+
+**Cómo funciona:**
+Declara una referencia global inicialmente nula. Este puntero permite al gestor leer la línea viva, cerrarla, reabrirla y publicar su estado visual cuando el sistema ya ha conectado una bitácora real.
+
+**Pseudocódigo:**
+
+```text
+declarar puntero global a bitácora
+inicializarlo a nulo
+```
+
+**Relaciones:**
+
+* Se asigna en <a href="#cid-08-40">CID-08-40</a>.
+* Es usado por <a href="#cid-08-07">CID-08-07</a>, <a href="#cid-08-23">CID-08-23</a>, <a href="#cid-08-33">CID-08-33</a>, <a href="#cid-08-35">CID-08-35</a>, <a href="#cid-08-43">CID-08-43</a>, <a href="#cid-08-55">CID-08-55</a> y <a href="#cid-08-59">CID-08-59</a>.
+
+---
+
+### <a id="cid-08-10"></a>CID-08-10
+
+**Qué hace:**
+Guarda el estado físico del pedal CID para bloquear el auto-asentado mientras permanezca pulsado.
+
+**Cómo funciona:**
+Declara una bandera booleana global inicialmente a `false`. El sistema la pone a `true` al pulsar el pedal y a `false` al soltarlo. Mientras esté activa, el temporizador periódico evita asentar automáticamente.
+
+**Pseudocódigo:**
+
+```text
+declarar estado global del pedal
+inicializarlo como no pulsado
+```
+
+**Relaciones:**
+
+* Se actualiza en <a href="#cid-08-40">CID-08-40</a>, <a href="#cid-08-54">CID-08-54</a> y <a href="#cid-08-55">CID-08-55</a>.
+* Es consultado en <a href="#cid-08-34">CID-08-34</a> y <a href="#cid-08-52">CID-08-52</a>.
+
+---
+
+### <a id="cid-08-11"></a>CID-08-11
+
+**Qué hace:**
+Mantiene el umbral actual de auto-asentado dinámico en milisegundos.
+
+**Cómo funciona:**
+Declara un entero global con valor inicial de 400 ms. Este valor representa la inactividad mínima necesaria para disparar el asentado automático y puede ajustarse con el ritmo observado del usuario.
+
+**Pseudocódigo:**
+
+```text
+declarar tiempo global de auto-asentado
+inicializarlo a 400 ms
+```
+
+**Relaciones:**
+
+* Se actualiza en <a href="#cid-08-18">CID-08-18</a>, <a href="#cid-08-40">CID-08-40</a> y <a href="#cid-08-52">CID-08-52</a>.
+* Es consultado en <a href="#cid-08-37">CID-08-37</a> y en el log de <a href="#cid-08-45">CID-08-45</a>.
+
+---
+
+### <a id="cid-08-12"></a>CID-08-12
+
+**Qué hace:**
+Declara los recursos de temporización usados para el chequeo periódico de inactividad.
+
+**Cómo funciona:**
+Mantiene una cola global de temporizadores, un temporizador concreto y una constante de periodo fijo de chequeo. La cola permite alojar el callback periódico y el periodo determina cada cuántos milisegundos se revisa si debe dispararse el auto-asentado.
+
+**Pseudocódigo:**
+
+```text
+declarar cola global de temporizadores
+declarar temporizador global
+definir periodo fijo de chequeo
+```
+
+**Relaciones:**
+
+* Se inicializa en <a href="#cid-08-41">CID-08-41</a> y <a href="#cid-08-42">CID-08-42</a>.
+* Se destruye en <a href="#cid-08-47">CID-08-47</a> y <a href="#cid-08-48">CID-08-48</a>.
+* Alimenta la ejecución periódica de <a href="#cid-08-32">CID-08-32</a>.
+
+---
+
+### <a id="cid-08-13"></a>CID-08-13
+
+**Qué hace:**
+Registra el último instante de actividad CID real para medir la inactividad antes del auto-asentado.
+
+**Cómo funciona:**
+Declara un contador global de ticks de 64 bits. Cada vez que ocurre una actividad relevante se actualiza con el tiempo actual, y el temporizador lo compara con el reloj presente para calcular cuántos milisegundos han pasado sin actividad.
+
+**Pseudocódigo:**
+
+```text
+declarar tick global de última actividad
+```
+
+**Relaciones:**
+
+* Se actualiza en <a href="#cid-08-37">CID-08-37</a>, <a href="#cid-08-40">CID-08-40</a>, <a href="#cid-08-51">CID-08-51</a> y <a href="#cid-08-53">CID-08-53</a>.
+* Es usado en <a href="#cid-08-36">CID-08-36</a>.
+
+---
+
+### <a id="cid-08-14"></a>CID-08-14
+
+**Qué hace:**
+Conserva el último texto realmente inyectado en el sistema para poder borrarlo más tarde con precisión.
+
+**Cómo funciona:**
+Declara una cadena global que almacena la palabra asentada junto con el espacio final que se escribió. Gracias a ello, el borrado del último asentado puede generar exactamente el mismo número de retrocesos que caracteres fueron inyectados.
+
+**Pseudocódigo:**
+
+```text
+declarar cadena global del último texto inyectado
+```
+
+**Relaciones:**
+
+* Se actualiza en <a href="#cid-08-26">CID-08-26</a>.
+* Es consultada en <a href="#cid-08-57">CID-08-57</a> y usada para calcular el tamaño en <a href="#cid-08-58">CID-08-58</a>.
+* Se limpia en <a href="#cid-08-40">CID-08-40</a> y <a href="#cid-08-60">CID-08-60</a>.
+
+---
+
+### <a id="cid-08-15"></a>CID-08-15
+
+**Qué hace:**
+Mantiene el contexto interno que decide si la siguiente palabra debe comenzar con mayúscula.
+
+**Cómo funciona:**
+Declara una bandera booleana global inicialmente a `true`. Esa bandera se consulta antes de asentar una palabra y se actualiza después según el último signo no espaciador asentado.
+
+**Pseudocódigo:**
+
+```text
+declarar contexto global de mayúscula inicial
+inicializarlo a verdadero
+```
+
+**Relaciones:**
+
+* Se consulta en <a href="#cid-08-25">CID-08-25</a>.
+* Se actualiza en <a href="#cid-08-29">CID-08-29</a>.
+* Se reinicia en <a href="#cid-08-40">CID-08-40</a>.
+
+---
+
+### <a id="cid-08-16"></a>CID-08-16
+
+**Qué hace:**
+Declara el estado y las constantes que gobiernan la adaptación inteligente del ritmo de auto-asentado.
+
+**Cómo funciona:**
+Mantiene el promedio temporal observado del usuario y un conjunto de constantes que controlan el filtrado exponencial, el factor de expansión hacia el objetivo, el margen fijo añadido, los límites globales, la histéresis y el paso máximo por ajuste. También registra el último tick usado para medir ritmo.
+
+**Pseudocódigo:**
+
+```text
+declarar promedio temporal observado
+definir alpha del suavizado
+definir factor del objetivo
+definir margen fijo
+definir límites mínimo y máximo
+definir histéresis y paso máximo
+declarar tick anterior del ritmo
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-08-17">CID-08-17</a>, <a href="#cid-08-18">CID-08-18</a>, <a href="#cid-08-40">CID-08-40</a>, <a href="#cid-08-51">CID-08-51</a>, <a href="#cid-08-52">CID-08-52</a>, <a href="#cid-08-54">CID-08-54</a> y <a href="#cid-08-55">CID-08-55</a>.
+
+---
+
+### <a id="cid-08-17"></a>CID-08-17
+
+**Qué hace:**
+Decide si un delta temporal es válido para entrenar el ritmo del auto-asentado.
+
+**Cómo funciona:**
+Recibe un intervalo temporal y descarta valores demasiado pequeños o demasiado grandes. Los intervalos inferiores a 15 ms se consideran ruido y los superiores a 1200 ms se consideran pausas largas que contaminarían el promedio. Solo los valores intermedios se aceptan como señal útil.
+
+**Pseudocódigo:**
+
+```text
+si delta < 15:
+    devolver falso
+si delta > 1200:
+    devolver falso
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-08-52">CID-08-52</a>.
+
+---
+
+### <a id="cid-08-18"></a>CID-08-18
+
+**Qué hace:**
+Ajusta el valor actual de auto-asentado hacia un objetivo respetando histéresis, paso máximo y límites globales.
+
+**Cómo funciona:**
+Primero compara la distancia entre el objetivo y el valor actual. Si la diferencia es menor que la histéresis, no cambia nada. Si debe ajustar, avanza o retrocede como máximo `PASO_MAX_MS` por llamada, luego limita el resultado entre `AUTO_MIN_MS` y `AUTO_MAX_MS` y finalmente registra una traza con el nuevo valor y el promedio observado.
+
+**Pseudocódigo:**
+
+```text
+si diferencia entre objetivo y auto actual es menor que histéresis:
+    salir
+
+si objetivo es mayor que auto actual:
+    subir auto actual con paso máximo
+si no:
+    bajar auto actual con paso máximo
+
+limitar auto actual al rango global
+escribir log con auto actual y promedio
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-05">CID-08-05</a>, <a href="#cid-08-04">CID-08-04</a> y <a href="#cid-08-06">CID-08-06</a>.
+* Es llamada desde <a href="#cid-08-52">CID-08-52</a>.
+
+---
+
+### <a id="cid-08-19"></a>CID-08-19
+
+**Qué hace:**
+Aplica mayúscula a la primera letra alfabética encontrada en una cadena.
+
+**Cómo funciona:**
+Recorre la cadena de izquierda a derecha. Cuando encuentra el primer carácter alfabético según `iswalpha`, lo convierte a mayúscula con `towupper` y termina. Si no encuentra ninguna letra, deja la cadena intacta.
+
+**Pseudocódigo:**
+
+```text
+recorrer caracteres de la cadena
+si un carácter es alfabético:
+    convertirlo a mayúscula
+    terminar
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-08-25">CID-08-25</a>.
+
+---
+
+### <a id="cid-08-20"></a>CID-08-20
+
+**Qué hace:**
+Obtiene el último carácter no espaciador de una cadena para inferir el contexto de mayúsculas posterior.
+
+**Cómo funciona:**
+Recorre la cadena de derecha a izquierda. Ignora espacios y tabuladores y devuelve el primer carácter significativo que encuentre. Si no existe ninguno, devuelve cero.
+
+**Pseudocódigo:**
+
+```text
+recorrer cadena desde el final
+si el carácter no es espacio ni tabulador:
+    devolver carácter
+devolver 0
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-08-29">CID-08-29</a>.
+
+---
+
+### <a id="cid-08-21"></a>CID-08-21
+
+**Qué hace:**
+Inyecta una secuencia física de retrocesos para borrar texto previamente escrito.
+
+**Cómo funciona:**
+Recibe un número de caracteres a borrar. Si el valor no es positivo, no hace nada. Si sí lo es, prepara un vector de eventos `INPUT`, reserva capacidad suficiente para pares de pulsación y liberación, delega la construcción de esos eventos y finalmente los envía al sistema mediante `SendInput`.
+
+**Pseudocódigo:**
+
+```text
+si n <= 0:
+    salir
+
+crear vector de eventos de entrada
+reservar espacio para 2 eventos por carácter
+construir eventos de backspace
+enviar eventos al sistema
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-22">CID-08-22</a>.
+* Es llamada desde <a href="#cid-08-58">CID-08-58</a>.
+
+---
+
+### <a id="cid-08-22"></a>CID-08-22
+
+**Qué hace:**
+Construye la secuencia de pulsación y liberación de Backspace tantas veces como caracteres haya que borrar.
+
+**Cómo funciona:**
+Itera `n` veces. En cada iteración crea un `INPUT` de tecla pulsada con `VK_BACK` y otro de tecla liberada con la misma tecla y la bandera `KEYEVENTF_KEYUP`. Ambos eventos se añaden al vector en orden para representar un retroceso físico completo.
+
+**Pseudocódigo:**
+
+```text
+repetir n veces:
+    crear evento de pulsación de backspace
+    añadirlo
+    crear evento de liberación de backspace
+    añadirlo
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-08-21">CID-08-21</a>.
+
+---
+
+### <a id="cid-08-23"></a>CID-08-23
+
+**Qué hace:**
+Asienta la línea viva actual concatenando piezas, escribiendo texto real y cerrando la línea visual correspondiente.
+
+**Cómo funciona:**
+Comprueba primero si existe bitácora y si contiene piezas pendientes. Si no, no hace nada. Si sí, obtiene una copia de las piezas, construye la palabra final, puede aplicar mayúscula inicial, registra el último texto inyectado, actualiza la superposición, inyecta el texto real, recalcula el contexto de mayúsculas, cierra la línea en la bitácora y refresca la representación visual. La función opera bajo la suposición de que el bloqueo ya está tomado.
+
+**Pseudocódigo:**
+
+```text
+si no hay bitácora:
+    salir
+obtener copia de piezas pendientes
+si no hay piezas:
+    salir
+
+construir palabra final
+aplicar mayúscula si corresponde
+guardar último texto inyectado
+actualizar superposición textual
+inyectar texto real
+actualizar contexto de mayúscula
+cerrar línea en la bitácora
+refrescar superposición visual
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-24">CID-08-24</a> a <a href="#cid-08-31">CID-08-31</a>.
+* Es llamada desde <a href="#cid-08-37">CID-08-37</a> y <a href="#cid-08-55">CID-08-55</a>.
+* Usa la bitácora global de <a href="#cid-08-09">CID-08-09</a>.
+
+---
+
+### <a id="cid-08-24"></a>CID-08-24
+
+**Qué hace:**
+Construye la palabra final concatenando todas las piezas pendientes sin insertar espacios internos.
+
+**Cómo funciona:**
+Parte de una cadena vacía y recorre las piezas copiadas desde la bitácora. Cada pieza se añade al final de la palabra en el mismo orden en que fue registrada, generando así el texto final que va a asentarse.
+
+**Pseudocódigo:**
+
+```text
+crear palabra vacía
+para cada pieza pendiente:
+    concatenarla a la palabra
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+* Precede a <a href="#cid-08-25">CID-08-25</a>.
+
+---
+
+### <a id="cid-08-25"></a>CID-08-25
+
+**Qué hace:**
+Aplica mayúscula inicial a la palabra asentada cuando el contexto interno así lo exige.
+
+**Cómo funciona:**
+Consulta la bandera global de contexto. Si está activa, llama al helper que convierte en mayúscula la primera letra alfabética de la palabra. Si no está activa, deja la palabra tal como estaba.
+
+**Pseudocódigo:**
+
+```text
+si debe haber mayúscula inicial:
+    aplicar mayúscula a la palabra
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-15">CID-08-15</a> y <a href="#cid-08-19">CID-08-19</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+
+---
+
+### <a id="cid-08-26"></a>CID-08-26
+
+**Qué hace:**
+Guarda el último texto inyectado incluyendo el espacio final para permitir su borrado exacto posterior.
+
+**Cómo funciona:**
+Construye una cadena formada por la palabra ya asentada más un espacio al final y la almacena en la variable global dedicada al último inyectado. Ese valor será el que determine cuántos backspaces deben enviarse si se deshace el último asentado.
+
+**Pseudocódigo:**
+
+```text
+guardar palabra + espacio como último texto inyectado
+```
+
+**Relaciones:**
+
+* Usa el estado global definido en <a href="#cid-08-14">CID-08-14</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+* Alimenta después a <a href="#cid-08-57">CID-08-57</a> y <a href="#cid-08-58">CID-08-58</a>.
+
+---
+
+### <a id="cid-08-27"></a>CID-08-27
+
+**Qué hace:**
+Actualiza el texto visible de la superposición con la palabra que acaba de asentarse.
+
+**Cómo funciona:**
+Entrega la palabra ya finalizada a `Superposicion_SetUltimoAsentado`. Con ello la interfaz visual refleja inmediatamente cuál ha sido el último texto confirmado por el gestor.
+
+**Pseudocódigo:**
+
+```text
+publicar palabra asentada en la superposición
+```
+
+**Relaciones:**
+
+* Usa funcionalidad de superposición visual.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+
+---
+
+### <a id="cid-08-28"></a>CID-08-28
+
+**Qué hace:**
+Inyecta el texto asentado en el sistema marcando temporalmente la escritura como inyección propia del motor.
+
+**Cómo funciona:**
+Activa la marca interna de inyección, llama a `InyectarTextoUnicode` con el texto completo guardado en `g_ultimo_inyectado` y después desactiva la marca. Esto evita que la propia escritura provocada por el motor se trate como entrada ajena.
+
+**Pseudocódigo:**
+
+```text
+marcar inyección como activa
+inyectar texto unicode real
+desmarcar inyección como activa
+```
+
+**Relaciones:**
+
+* Usa <code>inyeccion_texto.h</code>.
+* Depende del valor preparado en <a href="#cid-08-26">CID-08-26</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+
+---
+
+### <a id="cid-08-29"></a>CID-08-29
+
+**Qué hace:**
+Actualiza el contexto de mayúscula para la siguiente palabra según el signo final asentado.
+
+**Cómo funciona:**
+Obtiene el último carácter significativo de la palabra y comprueba si es punto, exclamación o interrogación. Si lo es, activa el contexto de mayúscula para la siguiente palabra; en caso contrario lo desactiva.
+
+**Pseudocódigo:**
+
+```text
+obtener último carácter no espaciador
+si es punto, exclamación o interrogación:
+    activar mayúscula inicial futura
+si no:
+    desactivarla
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-20">CID-08-20</a> y actualiza <a href="#cid-08-15">CID-08-15</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+
+---
+
+### <a id="cid-08-30"></a>CID-08-30
+
+**Qué hace:**
+Cierra la línea actual en la bitácora y vacía los pendientes de la línea viva.
+
+**Cómo funciona:**
+Llama al método `CerrarLineaPorAsentado` sobre la bitácora conectada. Ese paso transforma la línea viva en una línea ya asentada dentro del historial visual del sistema.
+
+**Pseudocódigo:**
+
+```text
+cerrar línea actual por asentado en la bitácora
+```
+
+**Relaciones:**
+
+* Usa la bitácora global de <a href="#cid-08-09">CID-08-09</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+* Precede a <a href="#cid-08-31">CID-08-31</a>.
+
+---
+
+### <a id="cid-08-31"></a>CID-08-31
+
+**Qué hace:**
+Refresca el panel visual después de completar el asentado real de la línea.
+
+**Cómo funciona:**
+Llama al helper de refresco con la bitácora actual, de modo que la superposición muestre la nueva situación: línea ya cerrada y línea viva vacía o actualizada según corresponda.
+
+**Pseudocódigo:**
+
+```text
+refrescar superposición visual con la bitácora actual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-07">CID-08-07</a>.
+* Forma parte de <a href="#cid-08-23">CID-08-23</a>.
+
+---
+
+### <a id="cid-08-32"></a>CID-08-32
+
+**Qué hace:**
+Implementa el callback periódico que chequea la inactividad para disparar el auto-asentado cuando corresponda.
+
+**Cómo funciona:**
+Entra en la sección crítica, valida primero que exista bitácora, que el pedal no esté pulsado y que haya piezas pendientes. Después calcula el tiempo transcurrido desde la última actividad CID real y, si dicho tiempo supera el umbral dinámico actual, ejecuta el asentado y actualiza el tick de referencia. Finalmente libera el bloqueo.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+
+si no hay bitácora:
+    salir
+
+si el pedal está abajo:
+    salir
+
+si no hay piezas pendientes:
+    salir
+
+calcular inactividad actual
+si la inactividad supera el auto-asentado:
+    asentar
+    actualizar último tick
+
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-33">CID-08-33</a> a <a href="#cid-08-37">CID-08-37</a>.
+* Es registrado como callback periódico en <a href="#cid-08-42">CID-08-42</a>.
+* Usa la sincronización de <a href="#cid-08-08">CID-08-08</a>.
+
+---
+
+### <a id="cid-08-33"></a>CID-08-33
+
+**Qué hace:**
+Sale inmediatamente del callback si no hay una bitácora conectada sobre la que operar.
+
+**Cómo funciona:**
+Comprueba el puntero global a bitácora. Si es nulo, libera la sección crítica y termina el callback sin intentar medir inactividad ni asentar nada.
+
+**Pseudocódigo:**
+
+```text
+si no hay bitácora:
+    liberar sección crítica
+    salir
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-09">CID-08-09</a>.
+* Forma parte de <a href="#cid-08-32">CID-08-32</a>.
+
+---
+
+### <a id="cid-08-34"></a>CID-08-34
+
+**Qué hace:**
+Bloquea el auto-asentado mientras el pedal CID permanezca físicamente pulsado.
+
+**Cómo funciona:**
+Consulta la bandera global del pedal. Si está activa, libera la sección crítica y termina el callback, impidiendo que una pulsación sostenida del pedal provoque asentados automáticos en paralelo.
+
+**Pseudocódigo:**
+
+```text
+si el pedal está abajo:
+    liberar sección crítica
+    salir
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-10">CID-08-10</a>.
+* Forma parte de <a href="#cid-08-32">CID-08-32</a>.
+
+---
+
+### <a id="cid-08-35"></a>CID-08-35
+
+**Qué hace:**
+Evita trabajo innecesario cuando no existen piezas pendientes en la línea viva.
+
+**Cómo funciona:**
+Consulta el tamaño actual de la bitácora viva. Si es cero, libera el bloqueo y sale del callback, porque no hay nada susceptible de asentarse.
+
+**Pseudocódigo:**
+
+```text
+si no hay piezas pendientes:
+    liberar sección crítica
+    salir
+```
+
+**Relaciones:**
+
+* Usa la bitácora global de <a href="#cid-08-09">CID-08-09</a>.
+* Forma parte de <a href="#cid-08-32">CID-08-32</a>.
+
+---
+
+### <a id="cid-08-36"></a>CID-08-36
+
+**Qué hace:**
+Calcula el tiempo de inactividad real desde la última actividad CID registrada.
+
+**Cómo funciona:**
+Obtiene el tick actual con `GetTickCount64` y resta el último tick de actividad, protegiéndose ante cualquier caso degenerado donde el valor actual no sea mayor. El resultado representa la inactividad acumulada antes de decidir si debe asentarse.
+
+**Pseudocódigo:**
+
+```text
+obtener tick actual
+si tick actual >= último tick:
+    delta = diferencia
+si no:
+    delta = 0
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-13">CID-08-13</a>.
+* Forma parte de <a href="#cid-08-32">CID-08-32</a>.
+* Precede a <a href="#cid-08-37">CID-08-37</a>.
+
+---
+
+### <a id="cid-08-37"></a>CID-08-37
+
+**Qué hace:**
+Dispara el asentado automático cuando la inactividad acumulada supera el umbral dinámico actual.
+
+**Cómo funciona:**
+Compara el delta de inactividad con `g_auto_ms`. Si el delta es suficiente, llama a `Asentar_NoLock` y actualiza `g_ultimo_tick` con el momento actual para reiniciar la referencia temporal tras el asentado.
+
+**Pseudocódigo:**
+
+```text
+si inactividad >= auto-asentado actual:
+    asentar línea viva
+    actualizar último tick
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-11">CID-08-11</a>, <a href="#cid-08-13">CID-08-13</a> y <a href="#cid-08-23">CID-08-23</a>.
+* Forma parte de <a href="#cid-08-32">CID-08-32</a>.
+
+---
+
+### <a id="cid-08-38"></a>CID-08-38
+
+**Qué hace:**
+Inicializa el gestor de asentado, su temporización periódica y su estado base interno.
+
+**Cómo funciona:**
+Asegura primero la existencia de la sección crítica, entra en ella, conecta la bitácora, normaliza el tiempo inicial de auto-asentado y reinicia el resto del estado global: pedal, ticks, último inyectado, contexto de mayúsculas y promedio base. Luego crea la cola de temporizadores si no existe, intenta crear el temporizador periódico, publica el estado visual inicial si todo ha ido bien, libera el bloqueo y finalmente informa del resultado devolviendo éxito o fracaso.
+
+**Pseudocódigo:**
+
+```text
+inicializar sección crítica si hace falta
+entrar en sección crítica
+
+conectar bitácora
+normalizar auto-asentado inicial
+reiniciar estado interno del gestor
+
+crear cola de temporizadores si hace falta
+crear temporizador periódico si hace falta
+
+si todo fue bien y hay bitácora:
+    refrescar superposición visual inicial
+
+salir de sección crítica
+
+si falló la infraestructura temporal:
+    escribir error
+    devolver falso
+
+escribir log de arranque correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-39">CID-08-39</a> a <a href="#cid-08-45">CID-08-45</a>.
+* Es una de las funciones públicas declaradas por <a href="#cid-08-01">CID-08-01</a>.
+* Prepara el estado utilizado por casi todo el resto de <a href="#cid-08">CID-08</a>.
+
+---
+
+### <a id="cid-08-39"></a>CID-08-39
+
+**Qué hace:**
+Inicializa la sección crítica global del gestor la primera vez que este se arranca.
+
+**Cómo funciona:**
+Comprueba la bandera `g_cs_iniciado`. Si todavía es falsa, llama a `InitializeCriticalSection` sobre el recurso global y marca la bandera como verdadera. Así evita reinicializaciones repetidas del mismo mecanismo de sincronización.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica no está iniciada:
+    inicializar sección crítica
+    marcarla como iniciada
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-08">CID-08-08</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+* Se complementa con la liberación de <a href="#cid-08-49">CID-08-49</a>.
+
+---
+
+### <a id="cid-08-40"></a>CID-08-40
+
+**Qué hace:**
+Conecta la bitácora activa y restablece el estado temporal, contextual y adaptativo del gestor.
+
+**Cómo funciona:**
+Guarda el puntero a la bitácora, limita el tiempo inicial de auto-asentado al rango permitido, resetea el estado del pedal, fija los ticks de referencia al tiempo actual, borra el último texto inyectado, reactiva el contexto de mayúscula inicial y calcula un promedio inicial coherente con el auto-asentado configurado.
+
+**Pseudocódigo:**
+
+```text
+guardar bitácora conectada
+limitar auto-asentado inicial
+poner pedal como no pulsado
+
+obtener tick actual
+guardar tick como última actividad y ritmo previo
+
+vaciar último texto inyectado
+activar contexto de mayúscula inicial
+
+calcular promedio inicial a partir del auto-asentado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-04">CID-08-04</a>, <a href="#cid-08-09">CID-08-09</a>, <a href="#cid-08-10">CID-08-10</a>, <a href="#cid-08-11">CID-08-11</a>, <a href="#cid-08-13">CID-08-13</a>, <a href="#cid-08-14">CID-08-14</a>, <a href="#cid-08-15">CID-08-15</a> y <a href="#cid-08-16">CID-08-16</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+
+---
+
+### <a id="cid-08-41"></a>CID-08-41
+
+**Qué hace:**
+Crea la cola de temporizadores del gestor si todavía no existe.
+
+**Cómo funciona:**
+Comprueba si `g_timerQueue` es nulo. Si lo es, llama a `CreateTimerQueue` y guarda el resultado. Después deriva una bandera de éxito a partir de que la cola haya quedado realmente creada.
+
+**Pseudocódigo:**
+
+```text
+si no existe cola de temporizadores:
+    crearla
+ok = la cola existe
+```
+
+**Relaciones:**
+
+* Usa el estado declarado en <a href="#cid-08-12">CID-08-12</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+* Precede a <a href="#cid-08-42">CID-08-42</a>.
+
+---
+
+### <a id="cid-08-42"></a>CID-08-42
+
+**Qué hace:**
+Crea el temporizador periódico del gestor solo cuando existe cola válida y aún no había uno activo.
+
+**Cómo funciona:**
+Comprueba que la infraestructura siga en estado correcto y que `g_timer` siga vacío. Si ambas condiciones se cumplen, llama a `CreateTimerQueueTimer` con el callback del gestor y el periodo fijo `CHEQUEO_MS`, dejando programado el chequeo periódico de inactividad.
+
+**Pseudocódigo:**
+
+```text
+si la cola es válida y no hay temporizador activo:
+    crear temporizador periódico con el callback del gestor
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-12">CID-08-12</a> y registra <a href="#cid-08-32">CID-08-32</a> como callback.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+
+---
+
+### <a id="cid-08-43"></a>CID-08-43
+
+**Qué hace:**
+Publica el estado visual inicial del gestor si el arranque fue correcto y existe una bitácora conectada.
+
+**Cómo funciona:**
+Comprueba la bandera local de éxito y la existencia de bitácora. Si ambas condiciones se cumplen, llama al helper de refresco visual para que la superposición arranque sincronizada con el estado actual de la bitácora.
+
+**Pseudocódigo:**
+
+```text
+si el arranque va bien y hay bitácora:
+    refrescar superposición visual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-07">CID-08-07</a> y <a href="#cid-08-09">CID-08-09</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+
+---
+
+### <a id="cid-08-44"></a>CID-08-44
+
+**Qué hace:**
+Informa por depuración del fallo cuando no pudo iniciarse la infraestructura temporal del gestor.
+
+**Cómo funciona:**
+Tras salir de la sección crítica, comprueba la bandera local `ok`. Si es falsa, envía un mensaje de error al sistema de log y devuelve `false`, indicando que el gestor no pudo arrancar correctamente.
+
+**Pseudocódigo:**
+
+```text
+si no se pudo iniciar la infraestructura temporal:
+    escribir error
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-06">CID-08-06</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+
+---
+
+### <a id="cid-08-45"></a>CID-08-45
+
+**Qué hace:**
+Registra el arranque correcto del gestor e informa del valor inicial de auto-asentado configurado.
+
+**Cómo funciona:**
+Construye un mensaje con el tiempo actual de auto-asentado y lo envía al log. Después devuelve `true` para señalar que la inicialización ha concluido con éxito.
+
+**Pseudocódigo:**
+
+```text
+escribir log con auto-asentado inicial
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-06">CID-08-06</a> y <a href="#cid-08-11">CID-08-11</a>.
+* Forma parte de <a href="#cid-08-38">CID-08-38</a>.
+
+---
+
+### <a id="cid-08-46"></a>CID-08-46
+
+**Qué hace:**
+Detiene el gestor de asentado liberando su temporizador, su cola temporal y el mecanismo global de sincronización.
+
+**Cómo funciona:**
+Comprueba si existe un temporizador activo y lo elimina de la cola. Después destruye la propia cola de temporizadores si existe y, finalmente, borra la sección crítica global si había sido inicializada. Al terminar, emite una traza de apagado.
+
+**Pseudocódigo:**
+
+```text
+si existe temporizador activo:
+    eliminarlo
+
+si existe cola de temporizadores:
+    eliminarla
+
+si la sección crítica estaba iniciada:
+    borrarla
+
+escribir log de apagado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-47">CID-08-47</a> a <a href="#cid-08-49">CID-08-49</a>.
+* Es la contraparte de arranque de <a href="#cid-08-38">CID-08-38</a>.
+* Es una de las funciones públicas declaradas por <a href="#cid-08-01">CID-08-01</a>.
+
+---
+
+### <a id="cid-08-47"></a>CID-08-47
+
+**Qué hace:**
+Elimina el temporizador periódico si todavía existe dentro de la cola del gestor.
+
+**Cómo funciona:**
+Comprueba simultáneamente que existan tanto `g_timer` como `g_timerQueue`. Si ambos recursos siguen activos, llama a `DeleteTimerQueueTimer` con espera síncrona y luego borra el handle global del temporizador.
+
+**Pseudocódigo:**
+
+```text
+si existen temporizador y cola:
+    eliminar temporizador de la cola
+    poner handle de temporizador a nulo
+```
+
+**Relaciones:**
+
+* Usa los recursos declarados en <a href="#cid-08-12">CID-08-12</a>.
+* Forma parte de <a href="#cid-08-46">CID-08-46</a>.
+
+---
+
+### <a id="cid-08-48"></a>CID-08-48
+
+**Qué hace:**
+Elimina la cola de temporizadores completa al apagar el gestor.
+
+**Cómo funciona:**
+Comprueba si `g_timerQueue` sigue existiendo. Si existe, llama a `DeleteTimerQueueEx` con espera síncrona y después anula el handle global de la cola.
+
+**Pseudocódigo:**
+
+```text
+si existe cola de temporizadores:
+    eliminar cola
+    poner handle de cola a nulo
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-08-12">CID-08-12</a>.
+* Forma parte de <a href="#cid-08-46">CID-08-46</a>.
+
+---
+
+### <a id="cid-08-49"></a>CID-08-49
+
+**Qué hace:**
+Libera la sección crítica global del gestor si había sido inicializada.
+
+**Cómo funciona:**
+Comprueba la bandera de inicialización. Si está activa, llama a `DeleteCriticalSection` y después marca la bandera como falsa. Finalmente registra por depuración que el gestor se ha detenido.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica estaba iniciada:
+    borrar sección crítica
+    marcarla como no iniciada
+
+escribir log de gestor detenido
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-08">CID-08-08</a> y <a href="#cid-08-06">CID-08-06</a>.
+* Forma parte de <a href="#cid-08-46">CID-08-46</a>.
+* Complementa a <a href="#cid-08-39">CID-08-39</a>.
+
+---
+
+### <a id="cid-08-50"></a>CID-08-50
+
+**Qué hace:**
+Registra una actividad CID real y entrena el auto-asentado dinámico según el ritmo observado.
+
+**Cómo funciona:**
+Si el gestor todavía no tiene sincronización inicializada, sale sin actuar. En caso contrario entra en la sección crítica, mide el delta respecto al tick anterior de ritmo, actualiza el último tick global de actividad y, si el pedal no está pulsado y el delta es válido, recalcula el promedio rítmico, construye un nuevo objetivo de auto-asentado y lo aplica. Después actualiza la referencia del ritmo y libera el bloqueo.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+medir delta desde el último ritmo
+actualizar último tick global
+
+si el pedal no está abajo:
+    si delta es válido:
+        actualizar promedio rítmico
+        calcular objetivo de auto-asentado
+        limitar objetivo
+        ajustar auto-asentado actual
+
+actualizar tick anterior del ritmo
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-51">CID-08-51</a> y <a href="#cid-08-52">CID-08-52</a>.
+* Usa la sincronización de <a href="#cid-08-08">CID-08-08</a>.
+* Es una de las funciones públicas declaradas por <a href="#cid-08-01">CID-08-01</a>.
+
+---
+
+### <a id="cid-08-51"></a>CID-08-51
+
+**Qué hace:**
+Calcula el delta desde el último punto de ritmo y actualiza el tick de actividad global.
+
+**Cómo funciona:**
+Obtiene el tiempo actual, calcula la diferencia respecto a `g_tick_anterior_ritmo` protegiéndose ante casos degenerados y guarda el momento actual como nuevo valor de `g_ultimo_tick`. Así separa el seguimiento de inactividad global del seguimiento específico del ritmo de tecleo.
+
+**Pseudocódigo:**
+
+```text
+obtener tick actual
+si tick actual >= tick anterior del ritmo:
+    delta = diferencia
+si no:
+    delta = 0
+
+guardar tick actual como última actividad global
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-13">CID-08-13</a> y <a href="#cid-08-16">CID-08-16</a>.
+* Forma parte de <a href="#cid-08-50">CID-08-50</a>.
+* Precede a <a href="#cid-08-52">CID-08-52</a>.
+
+---
+
+### <a id="cid-08-52"></a>CID-08-52
+
+**Qué hace:**
+Entrena el promedio rítmico solo cuando el pedal no está abajo y el delta temporal se considera válido.
+
+**Cómo funciona:**
+Si el pedal está suelto, valida el delta con el helper correspondiente. Cuando el delta es útil, actualiza el promedio mediante suavizado exponencial, calcula un objetivo de auto-asentado a partir del promedio multiplicado por un factor más un margen fijo, lo limita al rango global y delega el ajuste progresivo real del valor actual.
+
+**Pseudocódigo:**
+
+```text
+si el pedal no está abajo:
+    si delta es válido:
+        recalcular promedio con suavizado exponencial
+        objetivo = promedio * factor + margen
+        limitar objetivo al rango global
+        ajustar auto-asentado hacia el objetivo
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-10">CID-08-10</a>, <a href="#cid-08-16">CID-08-16</a>, <a href="#cid-08-17">CID-08-17</a>, <a href="#cid-08-04">CID-08-04</a> y <a href="#cid-08-18">CID-08-18</a>.
+* Forma parte de <a href="#cid-08-50">CID-08-50</a>.
+
+---
+
+### <a id="cid-08-53"></a>CID-08-53
+
+**Qué hace:**
+Procesa la pulsación o liberación del pedal CID y ejecuta asentado manual cuando procede.
+
+**Cómo funciona:**
+Si la sincronización aún no está iniciada, no hace nada. En caso contrario entra en la sección crítica, actualiza el último tick global y distingue dos casos: pulsación o liberación. Al pulsar, bloquea el auto-asentado y reinicia la referencia temporal del ritmo. Al soltar, reabre el ritmo normal y, si había contenido pendiente en la bitácora, ejecuta un asentado manual inmediato.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+actualizar último tick global
+
+si el evento es pulsación:
+    bloquear auto-asentado
+    reiniciar referencia del ritmo
+    salir
+
+si el evento es liberación:
+    desbloquear auto-asentado
+    reiniciar referencia del ritmo
+    si hay contenido pendiente:
+        asentar manualmente
+
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-54">CID-08-54</a> y <a href="#cid-08-55">CID-08-55</a>.
+* Usa la sincronización de <a href="#cid-08-08">CID-08-08</a>.
+* Es una de las funciones públicas declaradas por <a href="#cid-08-01">CID-08-01</a>.
+
+---
+
+### <a id="cid-08-54"></a>CID-08-54
+
+**Qué hace:**
+Al pulsar el pedal, bloquea el auto-asentado y reinicia la referencia temporal del ritmo.
+
+**Cómo funciona:**
+Marca `g_pedal_abajo` como verdadero, guarda el tiempo actual como nuevo `g_tick_anterior_ritmo`, libera la sección crítica y termina inmediatamente. Esto impide que se entrene el ritmo o se dispare el auto-asentado durante la pulsación mantenida.
+
+**Pseudocódigo:**
+
+```text
+marcar pedal como abajo
+actualizar tick anterior del ritmo
+liberar sección crítica
+salir
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-10">CID-08-10</a> y <a href="#cid-08-16">CID-08-16</a>.
+* Forma parte de <a href="#cid-08-53">CID-08-53</a>.
+
+---
+
+### <a id="cid-08-55"></a>CID-08-55
+
+**Qué hace:**
+Al soltar el pedal, reabre el ritmo normal y asienta manualmente si había contenido pendiente.
+
+**Cómo funciona:**
+Marca `g_pedal_abajo` como falso, reinicia la referencia temporal del ritmo con el tiempo actual y, si existe bitácora y esta contiene piezas, llama a `Asentar_NoLock`. Después libera la sección crítica.
+
+**Pseudocódigo:**
+
+```text
+marcar pedal como arriba
+actualizar tick anterior del ritmo
+
+si hay bitácora y tiene contenido pendiente:
+    asentar manualmente
+
+liberar sección crítica
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-10">CID-08-10</a>, <a href="#cid-08-09">CID-08-09</a>, <a href="#cid-08-16">CID-08-16</a> y <a href="#cid-08-23">CID-08-23</a>.
+* Forma parte de <a href="#cid-08-53">CID-08-53</a>.
+
+---
+
+### <a id="cid-08-56"></a>CID-08-56
+
+**Qué hace:**
+Borra el último texto asentado inyectando retrocesos y reabre su línea visual en la bitácora.
+
+**Cómo funciona:**
+Si el gestor aún no está inicializado, no hace nada. En caso contrario entra en la sección crítica, comprueba si existe un último texto inyectado y, si lo hay, calcula cuántos caracteres debe borrar, ejecuta los backspaces como inyección propia, reabre la última línea asentada en la bitácora, refresca la UI y marca visualmente el borrado antes de limpiar el registro del último texto. Finalmente libera el bloqueo.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+
+si no hay último texto inyectado:
+    salir
+
+calcular cantidad de caracteres a borrar
+inyectar retrocesos propios
+reabrir última línea asentada si hay bitácora
+refrescar UI
+mostrar estado de borrado
+limpiar registro del último texto
+
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-08-57">CID-08-57</a> a <a href="#cid-08-60">CID-08-60</a>.
+* Usa la sincronización de <a href="#cid-08-08">CID-08-08</a>.
+* Es una de las funciones públicas declaradas por <a href="#cid-08-01">CID-08-01</a>.
+
+---
+
+### <a id="cid-08-57"></a>CID-08-57
+
+**Qué hace:**
+Sale sin actuar cuando no existe un texto asentado reciente que pueda borrarse.
+
+**Cómo funciona:**
+Comprueba si `g_ultimo_inyectado` está vacío. Si lo está, libera la sección crítica y retorna, ya que no hay referencia fiable para saber qué debe deshacerse.
+
+**Pseudocódigo:**
+
+```text
+si el último texto inyectado está vacío:
+    liberar sección crítica
+    salir
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-14">CID-08-14</a>.
+* Forma parte de <a href="#cid-08-56">CID-08-56</a>.
+
+---
+
+### <a id="cid-08-58"></a>CID-08-58
+
+**Qué hace:**
+Borra físicamente del sistema el último asentado usando retrocesos inyectados.
+
+**Cómo funciona:**
+Calcula cuántos caracteres tiene el último texto inyectado, activa temporalmente la marca de inyección propia, llama al helper que genera los backspaces físicos y después desactiva esa marca.
+
+**Pseudocódigo:**
+
+```text
+calcular longitud del último texto inyectado
+marcar inyección como activa
+inyectar backspaces necesarios
+desmarcar inyección como activa
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-14">CID-08-14</a> y <a href="#cid-08-21">CID-08-21</a>.
+* Usa funcionalidad de <code>inyeccion_texto.h</code>.
+* Forma parte de <a href="#cid-08-56">CID-08-56</a>.
+
+---
+
+### <a id="cid-08-59"></a>CID-08-59
+
+**Qué hace:**
+Reabre visual y lógicamente la última línea asentada si existe una bitácora conectada.
+
+**Cómo funciona:**
+Comprueba si hay bitácora. Si la hay, llama a `ReabrirUltimaLineaAsentada` para devolver esa línea al estado editable y luego refresca la superposición visual para que la UI refleje el cambio.
+
+**Pseudocódigo:**
+
+```text
+si hay bitácora:
+    reabrir última línea asentada
+    refrescar superposición visual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-08-09">CID-08-09</a> y <a href="#cid-08-07">CID-08-07</a>.
+* Forma parte de <a href="#cid-08-56">CID-08-56</a>.
+
+---
+
+### <a id="cid-08-60"></a>CID-08-60
+
+**Qué hace:**
+Actualiza la superposición tras el borrado y limpia el registro del último texto ya eliminado.
+
+**Cómo funciona:**
+Publica el literal `(borrado)` como último asentado visible y vacía la cadena que almacenaba el último texto inyectado. Con ello se deja constancia visual del deshacer y se evita que un mismo asentado pueda borrarse repetidamente sin haberse vuelto a generar.
+
+**Pseudocódigo:**
+
+```text
+mostrar "(borrado)" en la superposición
+vaciar registro del último texto inyectado
+```
+
+**Relaciones:**
+
+* Usa funcionalidad de superposición visual.
+* Limpia el estado definido en <a href="#cid-08-14">CID-08-14</a>.
+* Forma parte de <a href="#cid-08-56">CID-08-56</a>.
+
+## CID-09
+
+La referencia <a href="#cid-09">CID-09</a> corresponde al archivo <code>gestor_asentado.h</code>. Este archivo actúa como interfaz pública del gestor de asentado CID. Su responsabilidad principal es exponer al resto del motor las funciones necesarias para iniciar, detener y utilizar el subsistema encargado de asentar texto, entrenar el auto-asentado dinámico, procesar el pedal CID y borrar el último asentado.
+
+Dentro de <a href="#cid-09">CID-09</a> también se define el contrato mínimo entre el gestor de asentado y el resto de módulos del sistema. Por eso aquí no aparece la lógica interna del temporizador, la sincronización o la inyección de texto, sino únicamente las declaraciones necesarias para que otros archivos puedan invocar esas capacidades sin conocer su implementación. En términos prácticos, <a href="#cid-09">CID-09</a> es la puerta pública de entrada al subsistema de asentado.
+
+### Índice interno de bloques
+
+* <a href="#cid-09-01">CID-09-01</a>
+* <a href="#cid-09-02">CID-09-02</a>
+* <a href="#cid-09-03">CID-09-03</a>
+* <a href="#cid-09-04">CID-09-04</a>
+* <a href="#cid-09-05">CID-09-05</a>
+* <a href="#cid-09-06">CID-09-06</a>
+* <a href="#cid-09-07">CID-09-07</a>
+
+---
+
+### <a id="cid-09-01"></a>CID-09-01
+
+**Qué hace:**
+Evita inclusiones múltiples de la interfaz pública del gestor de asentado CID.
+
+**Cómo funciona:**
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Con ello se previenen redefiniciones de declaraciones y conflictos derivados de inclusiones repetidas.
+
+**Pseudocódigo:**
+
+```text
+marcar esta cabecera para inclusión única
+```
+
+**Relaciones:**
+
+* Protege todo <a href="#cid-09">CID-09</a>.
+* Asegura que <a href="#cid-09-03">CID-09-03</a> a <a href="#cid-09-07">CID-09-07</a> no se dupliquen al incluir la cabecera desde varios puntos del proyecto.
+
+---
+
+### <a id="cid-09-02"></a>CID-09-02
+
+**Qué hace:**
+Incluye los tipos base de Windows usados por la interfaz del gestor.
+
+**Cómo funciona:**
+Incorpora `<windows.h>` para garantizar disponibilidad de tipos y definiciones del entorno Win32 que pueden ser necesarias en la firma pública o en módulos consumidores de esta cabecera.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-09">CID-09</a>.
+* Da soporte indirecto a la integración de esta cabecera con la implementación correspondiente en <code>gestor_asentado.cpp</code>.
+
+---
+
+### <a id="cid-09-03"></a>CID-09-03
+
+**Qué hace:**
+Declara por adelantado la clase `BitacoraCID` usada por la interfaz pública del gestor.
+
+**Cómo funciona:**
+Realiza una forward declaration de `BitacoraCID` sin incluir su cabecera completa. Esto permite declarar funciones que reciben punteros a esa clase sin forzar una dependencia más pesada en este punto.
+
+**Pseudocódigo:**
+
+```text
+declarar en adelantado la clase BitacoraCID
+```
+
+**Relaciones:**
+
+* Prepara la firma expuesta en <a href="#cid-09-04">CID-09-04</a>.
+* Reduce el acoplamiento directo entre esta interfaz y la definición completa de la bitácora.
+
+---
+
+### <a id="cid-09-04"></a>CID-09-04
+
+**Qué hace:**
+Declara el arranque y la detención del gestor de asentado con auto-asentado configurable.
+
+**Cómo funciona:**
+Expone dos funciones públicas: `IniciarGestorAsentado`, que recibe el tiempo base de auto-asentado y una bitácora conectada, y `DetenerGestorAsentado`, que apaga el subsistema. Estas declaraciones permiten controlar el ciclo de vida completo del gestor desde el exterior.
+
+**Pseudocódigo:**
+
+```text
+declarar función para iniciar gestor con auto-asentado y bitácora
+declarar función para detener gestor
+```
+
+**Relaciones:**
+
+* Usa la declaración adelantada de <a href="#cid-09-03">CID-09-03</a>.
+* Se implementa en <a href="#cid-08-38">CID-08-38</a> y <a href="#cid-08-46">CID-08-46</a>.
+* Es consumido por el punto de entrada del motor durante el arranque y cierre del sistema.
+
+---
+
+### <a id="cid-09-05"></a>CID-09-05
+
+**Qué hace:**
+Declara la notificación de actividad CID usada para entrenar el auto-asentado inteligente.
+
+**Cómo funciona:**
+Expone una función pública que el resto del sistema puede invocar cada vez que detecta actividad CID real. Esa señal permite que el gestor observe el ritmo de uso y adapte progresivamente el tiempo de auto-asentado.
+
+**Pseudocódigo:**
+
+```text
+declarar función para notificar actividad CID real
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-08-50">CID-08-50</a>.
+* Forma parte de la interfaz pública del gestor expuesta por <a href="#cid-09">CID-09</a>.
+
+---
+
+### <a id="cid-09-06"></a>CID-09-06
+
+**Qué hace:**
+Declara el procesamiento del pedal CID KEY tanto para pulsación como para liberación.
+
+**Cómo funciona:**
+Expone una función pública que recibe un booleano indicando si el pedal está siendo pulsado o soltado. Esa llamada permite al gestor bloquear temporalmente el auto-asentado durante la pulsación y ejecutar asentado manual al liberar cuando corresponda.
+
+**Pseudocódigo:**
+
+```text
+declarar función para procesar estado presionado o liberado del pedal CID
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-08-53">CID-08-53</a>.
+* Forma parte del contrato público entre el detector de teclas CID y el gestor de asentado.
+
+---
+
+### <a id="cid-09-07"></a>CID-09-07
+
+**Qué hace:**
+Declara el borrado del último asentado recientemente inyectado por el sistema CID.
+
+**Cómo funciona:**
+Expone una función pública sin parámetros que permite al resto del motor solicitar el deshacer del último texto asentado. La implementación asociada se encarga de borrar físicamente el texto, reabrir la línea y actualizar la representación visual.
+
+**Pseudocódigo:**
+
+```text
+declarar función para borrar el último asentado
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-08-56">CID-08-56</a>.
+* Completa junto a <a href="#cid-09-04">CID-09-04</a>, <a href="#cid-09-05">CID-09-05</a> y <a href="#cid-09-06">CID-09-06</a> la interfaz pública del gestor de asentado.
+
+
+## CID-10
+
+La referencia <a href="#cid-10">CID-10</a> corresponde al archivo <code>diccionario_cid.cpp</code>. Este archivo implementa la lógica del diccionario CID encargada de cargar entradas desde archivo, validar su formato, normalizar los acordes a una clave canónica oficial y exponer búsquedas sobre el mapa ya cargado.
+
+Dentro de <a href="#cid-10">CID-10</a> también se concentra la normalización textual de acordes escritos con nombres CID, la conversión de codificaciones a Unicode, la limpieza de espacios y BOM, la validación de tokens de tecla y la detección de errores estructurales del archivo fuente. Por eso aquí no solo se lee un archivo, sino que se protege la consistencia interna del diccionario antes de aceptar cualquier entrada. En términos prácticos, <a href="#cid-10">CID-10</a> es la pieza que transforma el contenido bruto de `cid0.cid` en un mapa fiable de acordes canónicos a resultados lingüísticos.
+
+### Índice interno de bloques
+
+* <a href="#cid-10-01">CID-10-01</a>
+* <a href="#cid-10-02">CID-10-02</a>
+* <a href="#cid-10-03">CID-10-03</a>
+* <a href="#cid-10-04">CID-10-04</a>
+* <a href="#cid-10-05">CID-10-05</a>
+* <a href="#cid-10-06">CID-10-06</a>
+* <a href="#cid-10-07">CID-10-07</a>
+* <a href="#cid-10-08">CID-10-08</a>
+* <a href="#cid-10-09">CID-10-09</a>
+* <a href="#cid-10-10">CID-10-10</a>
+* <a href="#cid-10-11">CID-10-11</a>
+* <a href="#cid-10-12">CID-10-12</a>
+* <a href="#cid-10-13">CID-10-13</a>
+* <a href="#cid-10-14">CID-10-14</a>
+* <a href="#cid-10-15">CID-10-15</a>
+* <a href="#cid-10-16">CID-10-16</a>
+* <a href="#cid-10-17">CID-10-17</a>
+* <a href="#cid-10-18">CID-10-18</a>
+* <a href="#cid-10-19">CID-10-19</a>
+* <a href="#cid-10-20">CID-10-20</a>
+* <a href="#cid-10-21">CID-10-21</a>
+* <a href="#cid-10-22">CID-10-22</a>
+* <a href="#cid-10-23">CID-10-23</a>
+* <a href="#cid-10-24">CID-10-24</a>
+* <a href="#cid-10-25">CID-10-25</a>
+* <a href="#cid-10-26">CID-10-26</a>
+* <a href="#cid-10-27">CID-10-27</a>
+* <a href="#cid-10-28">CID-10-28</a>
+* <a href="#cid-10-29">CID-10-29</a>
+* <a href="#cid-10-30">CID-10-30</a>
+* <a href="#cid-10-31">CID-10-31</a>
+* <a href="#cid-10-32">CID-10-32</a>
+* <a href="#cid-10-33">CID-10-33</a>
+* <a href="#cid-10-34">CID-10-34</a>
+* <a href="#cid-10-35">CID-10-35</a>
+* <a href="#cid-10-36">CID-10-36</a>
+
+---
+
+### <a id="cid-10-01"></a>CID-10-01
+
+**Qué hace:**
+Incluye la implementación del diccionario CID a partir de su interfaz pública.
+
+**Cómo funciona:**
+Este bloque incorpora `diccionario_cid.h`, que declara la clase `DiccionarioCID`, la estructura de entrada del diccionario y las firmas públicas usadas por el resto del sistema. Gracias a esta inclusión, el archivo actual puede definir los métodos reales del subsistema.
+
+**Pseudocódigo:**
+
+```text
+incluir interfaz pública del diccionario CID
+habilitar definición de sus métodos
+```
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-10">CID-10</a>.
+* Da soporte directo a <a href="#cid-10-24">CID-10-24</a> y <a href="#cid-10-36">CID-10-36</a>.
+
+---
+
+### <a id="cid-10-02"></a>CID-10-02
+
+**Qué hace:**
+Incluye el mapa oficial de teclas CID usado para validar nombres y construir el orden canónico de los acordes.
+
+**Cómo funciona:**
+Este bloque conecta la implementación con `mapa_teclas_cid.h`, desde donde se obtienen funciones como `OrdenTeclaCID` y `NombreTeclaCID`. Estas utilidades permiten convertir tokens textuales en virtual keys válidas y reconstruir una clave de acorde normalizada según el orden oficial del sistema.
+
+**Pseudocódigo:**
+
+```text
+incluir mapa oficial de teclas CID
+habilitar validación y normalización de acordes
+```
+
+**Relaciones:**
+
+* Da soporte directo a <a href="#cid-10-22">CID-10-22</a> y <a href="#cid-10-23">CID-10-23</a>.
+* Enlaza con el módulo <code>mapa_teclas_cid.h</code>.
+
+---
+
+### <a id="cid-10-03"></a>CID-10-03
+
+**Qué hace:**
+Incluye cabeceras necesarias para lectura de archivos, parsing, contenedores, ordenación y utilidades Win32.
+
+**Cómo funciona:**
+Este bloque habilita el uso de `std::ifstream`, `std::vector`, `std::sort` y la API Win32 requerida para convertir texto multibyte a Unicode. No contiene lógica ejecutable, pero define el entorno necesario para compilar el resto del archivo.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de archivos
+incluir soporte de parsing
+incluir contenedores
+incluir ordenación
+incluir utilidades de Windows
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para todo <a href="#cid-10">CID-10</a>.
+* Da soporte indirecto a <a href="#cid-10-06">CID-10-06</a>, <a href="#cid-10-24">CID-10-24</a> y al resto de bloques con lógica de archivo o Unicode.
+
+---
+
+### <a id="cid-10-04"></a>CID-10-04
+
+**Qué hace:**
+Recorta espacios ASCII al inicio y al final de una cadena estrecha modificándola en sitio.
+
+**Cómo funciona:**
+Define un predicado local que reconoce espacio, tabulador, retorno de carro y salto de línea. Después elimina repetidamente esos caracteres desde el frente y desde el final de la cadena hasta dejar solo el contenido significativo.
+
+**Pseudocódigo:**
+
+```text
+definir qué caracteres cuentan como espacio ASCII
+mientras la cadena empiece por espacio:
+    borrar primer carácter
+mientras la cadena termine por espacio:
+    borrar último carácter
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-10-07">CID-10-07</a> y <a href="#cid-10-27">CID-10-27</a>.
+
+---
+
+### <a id="cid-10-05"></a>CID-10-05
+
+**Qué hace:**
+Recorta espacios Unicode típicos, BOM y NBSP al inicio y al final de una cadena ancha.
+
+**Cómo funciona:**
+Define un predicado que reconoce espacios comunes, tabuladores, saltos de línea, el BOM Unicode `0xFEFF` y el espacio duro `0x00A0`. Después elimina esos caracteres desde ambos extremos hasta limpiar la cadena.
+
+**Pseudocódigo:**
+
+```text
+definir qué caracteres cuentan como espacio Unicode o marcador BOM
+mientras la cadena empiece por uno de esos caracteres:
+    borrar primer carácter
+mientras la cadena termine por uno de esos caracteres:
+    borrar último carácter
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-10-08">CID-10-08</a>, <a href="#cid-10-10">CID-10-10</a> y <a href="#cid-10-31">CID-10-31</a>.
+
+---
+
+### <a id="cid-10-06"></a>CID-10-06
+
+**Qué hace:**
+Convierte una cadena multibyte a Unicode usando la code page indicada.
+
+**Cómo funciona:**
+Si la cadena de entrada está vacía devuelve una cadena ancha vacía. En caso contrario, primero pregunta a `MultiByteToWideChar` cuántos caracteres Unicode necesita, reserva ese tamaño y realiza una segunda llamada para rellenar el resultado final. Si el cálculo inicial falla, devuelve vacío.
+
+**Pseudocódigo:**
+
+```text
+si la cadena está vacía:
+    devolver vacío
+
+preguntar tamaño necesario en Unicode
+si el tamaño no es válido:
+    devolver vacío
+
+reservar cadena de salida
+convertir contenido a Unicode
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-10-30">CID-10-30</a>.
+* Depende de las utilidades Win32 incluidas en <a href="#cid-10-03">CID-10-03</a>.
+
+---
+
+### <a id="cid-10-07"></a>CID-10-07
+
+**Qué hace:**
+Separa una línea del diccionario en los tres campos esperados: acorde, resultado y número tildal.
+
+**Cómo funciona:**
+Busca la primera y la segunda barra vertical. Si alguna falta, la línea se considera inválida. Si ambas existen, extrae los tres fragmentos correspondientes, los recorta con `TrimInPlace` y devuelve `true`.
+
+**Pseudocódigo:**
+
+```text
+buscar primera barra vertical
+si no existe:
+    devolver falso
+
+buscar segunda barra vertical
+si no existe:
+    devolver falso
+
+extraer campo acorde
+extraer campo resultado
+extraer campo número
+recortar espacios de los tres campos
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-04">CID-10-04</a>.
+* Es llamado desde <a href="#cid-10-29">CID-10-29</a>.
+
+---
+
+### <a id="cid-10-08"></a>CID-10-08
+
+**Qué hace:**
+Divide una cadena de nombres de teclas separados por signo más y devuelve las partes limpias.
+
+**Cómo funciona:**
+Vacía primero el vector de salida. Luego recorre la cadena buscando el siguiente `+`, extrae el fragmento entre posiciones, lo limpia con `TrimWideInPlace` y, si no queda vacío, lo añade al vector. Repite hasta agotar la cadena.
+
+**Pseudocódigo:**
+
+```text
+vaciar vector de salida
+empezar en el inicio de la cadena
+
+mientras queden caracteres:
+    buscar siguiente signo más
+    extraer fragmento actual
+    limpiar espacios del fragmento
+    si no está vacío:
+        añadirlo al vector
+    si no hay más signos más:
+        terminar
+    avanzar al siguiente tramo
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-05">CID-10-05</a>.
+* Es llamada desde <a href="#cid-10-19">CID-10-19</a>.
+
+---
+
+### <a id="cid-10-09"></a>CID-10-09
+
+**Qué hace:**
+Comprueba si un carácter ancho es un dígito decimal ASCII.
+
+**Cómo funciona:**
+Evalúa si el carácter está comprendido entre `L'0'` y `L'9'`. Devuelve `true` solo en ese caso.
+
+**Pseudocódigo:**
+
+```text
+devolver si el carácter está entre 0 y 9
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-10-14">CID-10-14</a>.
+
+---
+
+### <a id="cid-10-10"></a>CID-10-10
+
+**Qué hace:**
+Convierte un token CID textual como `I3` o `D10` en su virtual key oficial del mapa fijo.
+
+**Cómo funciona:**
+Recibe el token, lo limpia y valida progresivamente su estructura: token no vacío, prefijo válido, presencia de número y rango permitido según familia. Si todo es correcto, resuelve la virtual key correspondiente y la devuelve por salida. Si algo falla, rellena un mensaje de error y devuelve `false`.
+
+**Pseudocódigo:**
+
+```text
+copiar y limpiar token
+
+validar que no esté vacío
+validar prefijo I, C o D
+validar que tenga parte numérica
+parsear número
+definir tablas fijas de equivalencia
+resolver virtual key según familia y rango
+guardar resultado
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-10-11">CID-10-11</a> a <a href="#cid-10-18">CID-10-18</a>.
+* Es llamado desde <a href="#cid-10-20">CID-10-20</a>.
+
+---
+
+### <a id="cid-10-11"></a>CID-10-11
+
+**Qué hace:**
+Rechaza tokens vacíos después de la limpieza inicial.
+
+**Cómo funciona:**
+Comprueba si el token quedó vacío tras `TrimWideInPlace`. Si es así, escribe el error correspondiente y devuelve `false`.
+
+**Pseudocódigo:**
+
+```text
+si el token está vacío:
+    guardar error de token vacío
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-05">CID-10-05</a>.
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+
+---
+
+### <a id="cid-10-12"></a>CID-10-12
+
+**Qué hace:**
+Normaliza y valida el prefijo de familia `I`, `C` o `D`.
+
+**Cómo funciona:**
+Toma el primer carácter del token, lo convierte a mayúscula si venía en minúscula ASCII y comprueba que pertenezca a una de las tres familias válidas. Si no pertenece, produce un error.
+
+**Pseudocódigo:**
+
+```text
+leer primer carácter del token
+si es minúscula ASCII:
+    convertir a mayúscula
+
+si no es I, C ni D:
+    guardar error de prefijo inválido
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+* Precede a <a href="#cid-10-13">CID-10-13</a>.
+
+---
+
+### <a id="cid-10-13"></a>CID-10-13
+
+**Qué hace:**
+Rechaza tokens que no contienen parte numérica tras el prefijo.
+
+**Cómo funciona:**
+Comprueba si la longitud del token es menor que 2. Si lo es, significa que solo existe el prefijo y falta el número, por lo que se genera un error.
+
+**Pseudocódigo:**
+
+```text
+si el token no tiene caracteres después del prefijo:
+    guardar error de número ausente
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+* Precede a <a href="#cid-10-14">CID-10-14</a>.
+
+---
+
+### <a id="cid-10-14"></a>CID-10-14
+
+**Qué hace:**
+Parsea y valida el número de tecla dentro del token textual.
+
+**Cómo funciona:**
+Recorre todos los caracteres desde la posición posterior al prefijo. Si alguno no es un dígito decimal ASCII, produce error. Si todos lo son, construye el valor entero acumulando cada cifra.
+
+**Pseudocódigo:**
+
+```text
+inicializar número a cero
+para cada carácter después del prefijo:
+    si no es dígito:
+        guardar error de número inválido
+        devolver falso
+    actualizar número acumulado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-09">CID-10-09</a>.
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+* Precede a <a href="#cid-10-15">CID-10-15</a>.
+
+---
+
+### <a id="cid-10-15"></a>CID-10-15
+
+**Qué hace:**
+Define las tablas fijas que convierten nombres CID en virtual keys oficiales.
+
+**Cómo funciona:**
+Declara tres arrays estáticos: uno para la familia `I`, otro para `C` y otro para `D`. Cada posición del array representa el número textual de la tecla y contiene la virtual key Win32 correspondiente.
+
+**Pseudocódigo:**
+
+```text
+definir tabla fija para familia I
+definir tabla fija para familia C
+definir tabla fija para familia D
+inicializar vk a cero
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+* Es utilizado por <a href="#cid-10-16">CID-10-16</a>, <a href="#cid-10-17">CID-10-17</a> y <a href="#cid-10-18">CID-10-18</a>.
+
+---
+
+### <a id="cid-10-16"></a>CID-10-16
+
+**Qué hace:**
+Resuelve y valida tokens de la familia `I` dentro del rango permitido.
+
+**Cómo funciona:**
+Comprueba que el número esté entre 1 y 10. Si no lo está, produce error. Si sí lo está, usa la tabla `VK_I` para obtener la virtual key correspondiente.
+
+**Pseudocódigo:**
+
+```text
+si la familia es I:
+    si el número no está entre 1 y 10:
+        guardar error de rango
+        devolver falso
+    obtener vk desde tabla I
+```
+
+**Relaciones:**
+
+* Usa las tablas declaradas en <a href="#cid-10-15">CID-10-15</a>.
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+
+---
+
+### <a id="cid-10-17"></a>CID-10-17
+
+**Qué hace:**
+Resuelve y valida tokens de la familia `C` dentro del rango permitido.
+
+**Cómo funciona:**
+Comprueba que el número esté entre 1 y 6. Si el valor cae fuera del rango, produce error. Si es válido, usa la tabla `VK_C` para obtener la virtual key.
+
+**Pseudocódigo:**
+
+```text
+si la familia es C:
+    si el número no está entre 1 y 6:
+        guardar error de rango
+        devolver falso
+    obtener vk desde tabla C
+```
+
+**Relaciones:**
+
+* Usa las tablas declaradas en <a href="#cid-10-15">CID-10-15</a>.
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+
+---
+
+### <a id="cid-10-18"></a>CID-10-18
+
+**Qué hace:**
+Resuelve y valida tokens de la familia `D` dentro del rango permitido.
+
+**Cómo funciona:**
+Al llegar a esta rama, la familia restante es `D`. Comprueba que el número esté entre 1 y 10. Si no cumple el rango, produce error; si lo cumple, usa la tabla `VK_D` para resolver la virtual key final.
+
+**Pseudocódigo:**
+
+```text
+si la familia es D:
+    si el número no está entre 1 y 10:
+        guardar error de rango
+        devolver falso
+    obtener vk desde tabla D
+guardar vk en salida
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa las tablas declaradas en <a href="#cid-10-15">CID-10-15</a>.
+* Forma parte de <a href="#cid-10-10">CID-10-10</a>.
+
+---
+
+### <a id="cid-10-19"></a>CID-10-19
+
+**Qué hace:**
+Normaliza un acorde textual a su forma canónica oficial basada en nombres del mapa CID.
+
+**Cómo funciona:**
+Separa primero el acorde en partes con `SplitPlus` y rechaza el caso vacío. Después convierte cada nombre textual en virtual key, detecta repeticiones, ordena las teclas con el criterio canónico del mapa y reconstruye la cadena final usando los nombres oficiales devueltos por `NombreTeclaCID`.
+
+**Pseudocódigo:**
+
+```text
+dividir acorde en partes
+si no hay partes:
+    guardar error de acorde vacío
+    devolver falso
+
+convertir cada parte a virtual key
+rechazar teclas duplicadas
+ordenar teclas según orden canónico
+reconstruir acorde canónico con nombres oficiales
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-10-20">CID-10-20</a> a <a href="#cid-10-23">CID-10-23</a>.
+* Es llamado desde <a href="#cid-10-33">CID-10-33</a>.
+
+---
+
+### <a id="cid-10-20"></a>CID-10-20
+
+**Qué hace:**
+Convierte cada nombre de tecla del acorde en su virtual key oficial.
+
+**Cómo funciona:**
+Recorre todas las partes del acorde. Para cada una intenta parsearla con `ParsearTokenTeclaCID`. Si alguna falla, genera un error y detiene la normalización. Si tiene éxito, añade la virtual key al vector acumulado.
+
+**Pseudocódigo:**
+
+```text
+para cada nombre de tecla:
+    intentar parsearlo a virtual key
+    si falla:
+        guardar error de tecla desconocida
+        devolver falso
+    guardar virtual key
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-10">CID-10-10</a>.
+* Forma parte de <a href="#cid-10-19">CID-10-19</a>.
+
+---
+
+### <a id="cid-10-21"></a>CID-10-21
+
+**Qué hace:**
+Rechaza acordes con teclas duplicadas dentro de la misma combinación.
+
+**Cómo funciona:**
+Ordena el vector de virtual keys en orden numérico simple y luego recorre sus vecinos inmediatos. Si encuentra dos valores iguales consecutivos, concluye que el acorde contenía una tecla repetida y devuelve error.
+
+**Pseudocódigo:**
+
+```text
+ordenar virtual keys
+recorrer vecinos consecutivos
+si dos vecinos son iguales:
+    guardar error de tecla repetida
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-19">CID-10-19</a>.
+* Precede a <a href="#cid-10-22">CID-10-22</a>.
+
+---
+
+### <a id="cid-10-22"></a>CID-10-22
+
+**Qué hace:**
+Ordena las teclas del acorde según el orden canónico oficial del mapa CID.
+
+**Cómo funciona:**
+Vuelve a ordenar el vector de virtual keys, esta vez usando un comparador que consulta `OrdenTeclaCID`. De este modo, cualquier acorde válido queda representado siempre en la misma secuencia oficial, independientemente del orden en que se escribiera en el archivo.
+
+**Pseudocódigo:**
+
+```text
+ordenar virtual keys según orden oficial CID
+```
+
+**Relaciones:**
+
+* Usa `OrdenTeclaCID` del mapa incluido en <a href="#cid-10-02">CID-10-02</a>.
+* Forma parte de <a href="#cid-10-19">CID-10-19</a>.
+* Precede a <a href="#cid-10-23">CID-10-23</a>.
+
+---
+
+### <a id="cid-10-23"></a>CID-10-23
+
+**Qué hace:**
+Reconstruye la clave canónica final usando los nombres oficiales del mapa.
+
+**Cómo funciona:**
+Vacía la salida final y recorre las virtual keys ya ordenadas canónicamente. Para cada una obtiene su nombre oficial con `NombreTeclaCID`; si alguna no tiene nombre, produce error. Si todo es válido, concatena los nombres usando `+` como separador.
+
+**Pseudocódigo:**
+
+```text
+vaciar acorde de salida
+para cada virtual key ordenada:
+    obtener nombre oficial
+    si no existe:
+        guardar error de inconsistencia del mapa
+        devolver falso
+    añadir separador si hace falta
+    añadir nombre al acorde
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa `NombreTeclaCID` del mapa incluido en <a href="#cid-10-02">CID-10-02</a>.
+* Forma parte de <a href="#cid-10-19">CID-10-19</a>.
+
+---
+
+### <a id="cid-10-24"></a>CID-10-24
+
+**Qué hace:**
+Carga el diccionario CID desde archivo validando formato, codificación y unicidad de acordes.
+
+**Cómo funciona:**
+Limpia primero el mapa interno, intenta abrir el archivo y, si tiene éxito, lo recorre línea a línea. En cada línea útil elimina artefactos de formato, separa campos, convierte texto a Unicode, limpia espacios raros, parsea el número tildal, normaliza el acorde y comprueba que no esté duplicado. Si todo va bien, crea la entrada y la inserta en el mapa. Si algo falla en cualquier punto, devuelve `false` con un mensaje detallado.
+
+**Pseudocódigo:**
+
+```text
+vaciar mapa interno
+abrir archivo
+si no se puede abrir:
+    devolver error
+
+recorrer archivo línea a línea
+ignorar líneas irrelevantes
+separar campos
+convertir a Unicode
+limpiar campos Unicode
+parsear número tildal
+normalizar acorde
+rechazar duplicados
+crear entrada
+insertarla en el mapa
+
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-10-25">CID-10-25</a> a <a href="#cid-10-35">CID-10-35</a>.
+* Implementa un método declarado en <code>diccionario_cid.h</code>.
+* Es consumido por el arranque del motor al cargar el archivo base del diccionario.
+
+---
+
+### <a id="cid-10-25"></a>CID-10-25
+
+**Qué hace:**
+Recorre el archivo línea a línea y procesa solo entradas útiles del diccionario.
+
+**Cómo funciona:**
+Usa `std::getline` dentro de un bucle. En cada iteración incrementa el contador de línea para poder reportar errores con referencia exacta. Todo el procesamiento posterior se aplica solo sobre la línea actual.
+
+**Pseudocódigo:**
+
+```text
+mientras se pueda leer una línea:
+    incrementar contador de línea
+    procesar la línea actual
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Contiene el flujo donde viven <a href="#cid-10-26">CID-10-26</a> a <a href="#cid-10-35">CID-10-35</a>.
+
+---
+
+### <a id="cid-10-26"></a>CID-10-26
+
+**Qué hace:**
+Limpia el retorno de carro final conservado por lecturas CRLF.
+
+**Cómo funciona:**
+Comprueba si la línea no está vacía y si su último carácter es `'\r'`. Si ambas condiciones se cumplen, elimina ese carácter para dejar la línea normalizada antes de seguir procesándola.
+
+**Pseudocódigo:**
+
+```text
+si la línea termina en retorno de carro:
+    eliminar último carácter
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-27">CID-10-27</a>.
+
+---
+
+### <a id="cid-10-27"></a>CID-10-27
+
+**Qué hace:**
+Ignora líneas vacías tras la limpieza superficial.
+
+**Cómo funciona:**
+Copia la línea actual a una variable temporal, le recorta espacios ASCII y, si queda vacía, continúa con la siguiente iteración sin intentar separarla en campos.
+
+**Pseudocódigo:**
+
+```text
+copiar línea a temporal
+recortar espacios
+si queda vacía:
+    continuar con la siguiente línea
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-04">CID-10-04</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-28">CID-10-28</a>.
+
+---
+
+### <a id="cid-10-28"></a>CID-10-28
+
+**Qué hace:**
+Ignora comentarios de línea con prefijo almohadilla o doble barra.
+
+**Cómo funciona:**
+Comprueba primero si la línea limpia empieza por `#`. Después comprueba el caso de dos caracteres iniciales `/` y `/`. Si se da cualquiera de esos patrones, la línea se descarta y el bucle continúa.
+
+**Pseudocódigo:**
+
+```text
+si la línea empieza por #:
+    continuar
+si la línea empieza por //:
+    continuar
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-29">CID-10-29</a>.
+
+---
+
+### <a id="cid-10-29"></a>CID-10-29
+
+**Qué hace:**
+Separa los tres campos esperados de la línea actual del diccionario.
+
+**Cómo funciona:**
+Declara variables locales para acorde, resultado y número. Después llama a `SepararCampos`. Si esa llamada falla, construye un error con el número de línea y aborta la carga completa.
+
+**Pseudocódigo:**
+
+```text
+declarar campos acorde, resultado y número
+intentar separar campos
+si falla:
+    guardar error de formato inválido con número de línea
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-07">CID-10-07</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-30">CID-10-30</a>.
+
+---
+
+### <a id="cid-10-30"></a>CID-10-30
+
+**Qué hace:**
+Convierte acorde, resultado y número a Unicode usando UTF-8 con fallback a CP1252.
+
+**Cómo funciona:**
+Intenta convertir cada campo con `CP_UTF8`. Si el resultado queda vacío pese a que el campo original no estaba vacío, reintenta con la code page 1252. Así tolera tanto archivos UTF-8 como ciertos archivos heredados en codificación occidental.
+
+**Pseudocódigo:**
+
+```text
+convertir acorde a Unicode con UTF-8
+convertir resultado a Unicode con UTF-8
+convertir número a Unicode con UTF-8
+
+si algún campo no vacío quedó vacío:
+    reintentar ese campo con CP1252
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-06">CID-10-06</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-31">CID-10-31</a>.
+
+---
+
+### <a id="cid-10-31"></a>CID-10-31
+
+**Qué hace:**
+Limpia BOM y espacios raros de los tres campos ya convertidos a Unicode.
+
+**Cómo funciona:**
+Aplica `TrimWideInPlace` al acorde, al resultado y al número. De este modo elimina residuos como BOM, NBSP o saltos de línea que hayan sobrevivido a la lectura y a la conversión.
+
+**Pseudocódigo:**
+
+```text
+limpiar acorde Unicode
+limpiar resultado Unicode
+limpiar número Unicode
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-05">CID-10-05</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-32">CID-10-32</a>.
+
+---
+
+### <a id="cid-10-32"></a>CID-10-32
+
+**Qué hace:**
+Parsea el número tildal y falla si el campo no es un entero válido.
+
+**Cómo funciona:**
+Inicializa el número a un valor inválido y llama a `std::stoi` dentro de un `try`. Si la conversión lanza una excepción, genera un mensaje de error con el número de línea y aborta la carga.
+
+**Pseudocódigo:**
+
+```text
+inicializar número tildal
+intentar convertir texto a entero
+si falla:
+    guardar error de número tildal inválido
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-33">CID-10-33</a>.
+
+---
+
+### <a id="cid-10-33"></a>CID-10-33
+
+**Qué hace:**
+Normaliza el acorde textual a su clave canónica oficial para almacenarlo en el mapa.
+
+**Cómo funciona:**
+Declara variables para la clave de acorde y el posible error. Luego llama a `NormalizarAcordeDesdeNombres`. Si esa operación falla, compone un mensaje con el número de línea y el motivo concreto recibido y aborta la carga.
+
+**Pseudocódigo:**
+
+```text
+declarar clave canónica y buffer de error
+intentar normalizar acorde textual
+si falla:
+    guardar error con número de línea y detalle
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-10-19">CID-10-19</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-34">CID-10-34</a>.
+
+---
+
+### <a id="cid-10-34"></a>CID-10-34
+
+**Qué hace:**
+Rechaza acordes duplicados ya presentes en el diccionario cargado.
+
+**Cómo funciona:**
+Consulta `m_map` con la clave canónica recién construida. Si la encuentra, genera un error que indica el acorde duplicado y la línea donde se detectó el conflicto.
+
+**Pseudocódigo:**
+
+```text
+si el acorde canónico ya existe en el mapa:
+    guardar error de acorde duplicado con número de línea
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa la clave producida en <a href="#cid-10-33">CID-10-33</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+* Precede a <a href="#cid-10-35">CID-10-35</a>.
+
+---
+
+### <a id="cid-10-35"></a>CID-10-35
+
+**Qué hace:**
+Construye la entrada final del diccionario y la inserta en el mapa por acorde canónico.
+
+**Cómo funciona:**
+Crea una instancia local de `EntradaDiccionarioCID`, copia en ella el resultado crudo y el número tildal ya validados y, finalmente, la inserta en `m_map` usando como clave el acorde canónico.
+
+**Pseudocódigo:**
+
+```text
+crear entrada de diccionario
+guardar resultado crudo
+guardar número tildal
+insertar entrada en el mapa con la clave canónica
+```
+
+**Relaciones:**
+
+* Usa los datos preparados en <a href="#cid-10-32">CID-10-32</a> y <a href="#cid-10-33">CID-10-33</a>.
+* Forma parte de <a href="#cid-10-24">CID-10-24</a>.
+
+---
+
+### <a id="cid-10-36"></a>CID-10-36
+
+**Qué hace:**
+Busca una entrada del diccionario por acorde ya normalizado y devuelve su contenido si existe.
+
+**Cómo funciona:**
+Consulta `m_map` con la clave recibida. Si no encuentra coincidencia, devuelve `false`. Si la encuentra, copia la entrada en el parámetro de salida y devuelve `true`.
+
+**Pseudocódigo:**
+
+```text
+buscar acorde en el mapa
+si no existe:
+    devolver falso
+copiar entrada encontrada a salida
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Implementa un método declarado en <code>diccionario_cid.h</code>.
+* Usa el mapa construido por <a href="#cid-10-24">CID-10-24</a>.
+
+
+## CID-11
+
+La referencia <a href="#cid-11">CID-11</a> corresponde al archivo <code>diccionario_cid.h</code>. Este archivo actúa como interfaz pública del diccionario CID. Su responsabilidad principal es definir la estructura de entrada que representa cada acorde cargado y exponer la clase encargada de cargar el diccionario desde archivo y consultar sus entradas mediante acordes ya normalizados.
+
+Dentro de <a href="#cid-11">CID-11</a> también se fija el contrato mínimo entre el subsistema de diccionario y el resto del motor. Por eso aquí no aparece la lógica de parsing, normalización o validación del archivo, sino únicamente los tipos y métodos públicos necesarios para interactuar con el diccionario cargado. En términos prácticos, <a href="#cid-11">CID-11</a> es la puerta pública de acceso al almacenamiento de acordes canónicos y sus resultados lingüísticos asociados.
+
+### Índice interno de bloques
+
+* <a href="#cid-11-01">CID-11-01</a>
+* <a href="#cid-11-02">CID-11-02</a>
+* <a href="#cid-11-03">CID-11-03</a>
+* <a href="#cid-11-04">CID-11-04</a>
+* <a href="#cid-11-05">CID-11-05</a>
+* <a href="#cid-11-06">CID-11-06</a>
+
+---
+
+### <a id="cid-11-01"></a>CID-11-01
+
+**Qué hace:**
+Previene inclusiones múltiples de la interfaz pública del diccionario CID.
+
+**Cómo funciona:**
+Usa `#pragma once` para indicar al compilador que esta cabecera debe procesarse una sola vez por unidad de traducción. Así se evitan redefiniciones de tipos y conflictos por inclusión repetida.
+
+**Pseudocódigo:**
+
+```text
+marcar esta cabecera para inclusión única
+```
+
+**Relaciones:**
+
+* Protege todo <a href="#cid-11">CID-11</a>.
+* Asegura que <a href="#cid-11-03">CID-11-03</a> a <a href="#cid-11-06">CID-11-06</a> no se dupliquen al incluir esta cabecera desde distintos módulos.
+
+---
+
+### <a id="cid-11-02"></a>CID-11-02
+
+**Qué hace:**
+Incluye los tipos de texto y mapa hash usados por la interfaz del diccionario.
+
+**Cómo funciona:**
+Incorpora `<string>` para disponer de `std::wstring` y `<unordered_map>` para poder declarar el contenedor hash interno del diccionario. No contiene lógica ejecutable, pero prepara las dependencias mínimas necesarias para compilar esta interfaz.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de cadenas anchas
+incluir soporte de mapa hash
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-11">CID-11</a>.
+* Da soporte directo a <a href="#cid-11-03">CID-11-03</a> y <a href="#cid-11-06">CID-11-06</a>.
+
+---
+
+### <a id="cid-11-03"></a>CID-11-03
+
+**Qué hace:**
+Define la entrada pública del diccionario con resultado crudo y número tildal asociado.
+
+**Cómo funciona:**
+Declara la estructura `EntradaDiccionarioCID`, que contiene el texto bruto resultante de una entrada del diccionario y el número tildal que la acompaña. El campo numérico se inicializa por defecto a `-1`, de modo que el tipo tenga un estado inicial claro incluso antes de rellenarse con datos válidos.
+
+**Pseudocódigo:**
+
+```text
+definir estructura de entrada del diccionario
+guardar resultado crudo
+guardar número tildal con valor inicial -1
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-11-05">CID-11-05</a> y <a href="#cid-11-06">CID-11-06</a>.
+* Su contenido es rellenado durante la carga implementada en <a href="#cid-10-35">CID-10-35</a>.
+
+---
+
+### <a id="cid-11-04"></a>CID-11-04
+
+**Qué hace:**
+Declara la clase que carga y consulta el diccionario normalizado de acordes CID.
+
+**Cómo funciona:**
+Define la clase `DiccionarioCID`, separando su interfaz pública de su almacenamiento interno. La parte pública expone operaciones de carga y búsqueda, mientras que la parte privada conserva el mapa hash que contiene las entradas ya validadas y normalizadas.
+
+**Pseudocódigo:**
+
+```text
+declarar clase DiccionarioCID
+exponer operaciones públicas
+reservar almacenamiento interno privado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-11-05">CID-11-05</a> y <a href="#cid-11-06">CID-11-06</a>.
+* Su implementación concreta vive en <a href="#cid-10">CID-10</a>.
+
+---
+
+### <a id="cid-11-05"></a>CID-11-05
+
+**Qué hace:**
+Declara la carga desde archivo y la búsqueda por acorde ya normalizado.
+
+**Cómo funciona:**
+Expone dos métodos públicos. `CargarDesdeArchivo` permite leer y validar el contenido del diccionario desde una ruta dada, con buffer opcional de error. `Buscar` permite consultar una entrada usando un acorde ya normalizado y, si existe, copiarla al parámetro de salida.
+
+**Pseudocódigo:**
+
+```text
+declarar método para cargar diccionario desde archivo
+declarar método para buscar entrada por acorde normalizado
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-10-24">CID-10-24</a> y <a href="#cid-10-36">CID-10-36</a>.
+* Usa el tipo de salida definido en <a href="#cid-11-03">CID-11-03</a>.
+* Forma parte de la interfaz pública de <a href="#cid-11-04">CID-11-04</a>.
+
+---
+
+### <a id="cid-11-06"></a>CID-11-06
+
+**Qué hace:**
+Almacena el mapa interno de acordes canónicos hacia sus entradas de diccionario.
+
+**Cómo funciona:**
+Declara un `std::unordered_map` privado cuya clave es el acorde CID ya normalizado y cuyo valor es una `EntradaDiccionarioCID`. Este contenedor actúa como almacenamiento central del diccionario cargado y permite búsquedas directas por clave.
+
+**Pseudocódigo:**
+
+```text
+declarar mapa hash privado
+usar acorde canónico como clave
+usar entrada de diccionario como valor
+```
+
+**Relaciones:**
+
+* Pertenece a la clase declarada en <a href="#cid-11-04">CID-11-04</a>.
+* Es llenado durante <a href="#cid-10-24">CID-10-24</a> y consultado en <a href="#cid-10-36">CID-10-36</a>.
+
+
+## CID-12
+
+La referencia <a href="#cid-12">CID-12</a> corresponde al archivo <code>superposicion_cid.cpp</code>. Este archivo implementa la superposición visual del sistema CID. Su responsabilidad principal es crear y mantener la ventana flotante que representa el estado visual de la bitácora, el último asentado, el modo QWERTY compacto y los efectos visuales temporales como el error de acorde.
+
+Dentro de <a href="#cid-12">CID-12</a> también se concentra toda la lógica de sincronización, layout, posicionamiento respecto al caret o control activo, dibujo en backbuffer y proyección del estado visual moderno o legado hacia la interfaz. Por eso aquí conviven la ventana popup, el temporizador de animación, los recursos tipográficos, la lógica de filas visibles y el render completo del panel. En términos prácticos, <a href="#cid-12">CID-12</a> es la pieza que convierte el estado interno del motor CID en una representación visual estable, legible y actualizable en tiempo real.
+
+### Índice interno de bloques
+
+* <a href="#cid-12-01">CID-12-01</a>
+* <a href="#cid-12-02">CID-12-02</a>
+* <a href="#cid-12-03">CID-12-03</a>
+* <a href="#cid-12-04">CID-12-04</a>
+* <a href="#cid-12-05">CID-12-05</a>
+* <a href="#cid-12-06">CID-12-06</a>
+* <a href="#cid-12-07">CID-12-07</a>
+* <a href="#cid-12-08">CID-12-08</a>
+* <a href="#cid-12-09">CID-12-09</a>
+* <a href="#cid-12-10">CID-12-10</a>
+* <a href="#cid-12-11">CID-12-11</a>
+* <a href="#cid-12-12">CID-12-12</a>
+* <a href="#cid-12-13">CID-12-13</a>
+* <a href="#cid-12-14">CID-12-14</a>
+* <a href="#cid-12-15">CID-12-15</a>
+* <a href="#cid-12-16">CID-12-16</a>
+* <a href="#cid-12-17">CID-12-17</a>
+* <a href="#cid-12-18">CID-12-18</a>
+* <a href="#cid-12-19">CID-12-19</a>
+* <a href="#cid-12-20">CID-12-20</a>
+* <a href="#cid-12-21">CID-12-21</a>
+* <a href="#cid-12-22">CID-12-22</a>
+* <a href="#cid-12-23">CID-12-23</a>
+* <a href="#cid-12-24">CID-12-24</a>
+* <a href="#cid-12-25">CID-12-25</a>
+* <a href="#cid-12-26">CID-12-26</a>
+* <a href="#cid-12-27">CID-12-27</a>
+* <a href="#cid-12-28">CID-12-28</a>
+* <a href="#cid-12-29">CID-12-29</a>
+* <a href="#cid-12-30">CID-12-30</a>
+* <a href="#cid-12-31">CID-12-31</a>
+* <a href="#cid-12-32">CID-12-32</a>
+* <a href="#cid-12-33">CID-12-33</a>
+* <a href="#cid-12-34">CID-12-34</a>
+* <a href="#cid-12-35">CID-12-35</a>
+* <a href="#cid-12-36">CID-12-36</a>
+* <a href="#cid-12-37">CID-12-37</a>
+* <a href="#cid-12-38">CID-12-38</a>
+* <a href="#cid-12-39">CID-12-39</a>
+* <a href="#cid-12-40">CID-12-40</a>
+* <a href="#cid-12-41">CID-12-41</a>
+* <a href="#cid-12-42">CID-12-42</a>
+* <a href="#cid-12-43">CID-12-43</a>
+* <a href="#cid-12-44">CID-12-44</a>
+* <a href="#cid-12-45">CID-12-45</a>
+* <a href="#cid-12-46">CID-12-46</a>
+* <a href="#cid-12-47">CID-12-47</a>
+* <a href="#cid-12-48">CID-12-48</a>
+* <a href="#cid-12-49">CID-12-49</a>
+* <a href="#cid-12-50">CID-12-50</a>
+* <a href="#cid-12-51">CID-12-51</a>
+* <a href="#cid-12-52">CID-12-52</a>
+* <a href="#cid-12-53">CID-12-53</a>
+* <a href="#cid-12-54">CID-12-54</a>
+* <a href="#cid-12-55">CID-12-55</a>
+* <a href="#cid-12-56">CID-12-56</a>
+* <a href="#cid-12-57">CID-12-57</a>
+* <a href="#cid-12-58">CID-12-58</a>
+* <a href="#cid-12-59">CID-12-59</a>
+* <a href="#cid-12-60">CID-12-60</a>
+* <a href="#cid-12-61">CID-12-61</a>
+* <a href="#cid-12-62">CID-12-62</a>
+* <a href="#cid-12-63">CID-12-63</a>
+* <a href="#cid-12-64">CID-12-64</a>
+
+---
+
+### <a id="cid-12-01"></a>CID-12-01
+
+**Qué hace:**
+Incluye la implementación de la superposición visual del sistema CID a partir de su interfaz pública.
+
+**Cómo funciona:**
+Este bloque incorpora `superposicion_cid.h`, que declara los tipos y funciones públicas del subsistema de superposición. Gracias a esta inclusión, el archivo puede definir la lógica completa de creación, actualización y destrucción de la ventana visual.
+
+**Pseudocódigo:**
+
+```text
+incluir interfaz pública de la superposición CID
+habilitar definición de sus funciones y tipos asociados
+```
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-12">CID-12</a>.
+* Da soporte directo a <a href="#cid-12-53">CID-12-53</a> a <a href="#cid-12-64">CID-12-64</a>.
+
+---
+
+### <a id="cid-12-02"></a>CID-12-02
+
+**Qué hace:**
+Incluye cabeceras del sistema y utilidades de texto, contenedores y caracteres usadas por la superposición.
+
+**Cómo funciona:**
+Este bloque habilita el acceso a la API Win32, a `std::wstring`, a `std::vector` y a funciones de transformación de caracteres anchos. No contiene lógica ejecutable, pero prepara el entorno de compilación necesario para el resto del archivo.
+
+**Pseudocódigo:**
+
+```text
+incluir API de Windows
+incluir soporte de cadenas anchas
+incluir soporte de vectores
+incluir utilidades de caracteres anchos
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para todo <a href="#cid-12">CID-12</a>.
+* Da soporte indirecto a <a href="#cid-12-18">CID-12-18</a>, <a href="#cid-12-41">CID-12-41</a>, <a href="#cid-12-53">CID-12-53</a> y al resto de bloques con lógica Win32 o texto.
+
+---
+
+### <a id="cid-12-03"></a>CID-12-03
+
+**Qué hace:**
+Declara el estado global de la ventana principal de la superposición CID.
+
+**Cómo funciona:**
+Mantiene un `HWND` global inicialmente nulo que representa la ventana popup real del panel. Este handle permite mostrarla, ocultarla, invalidarla, reposicionarla y destruirla cuando corresponda.
+
+**Pseudocódigo:**
+
+```text
+declarar handle global de ventana
+inicializarlo a nulo
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-22">CID-12-22</a>, <a href="#cid-12-23">CID-12-23</a>, <a href="#cid-12-28">CID-12-28</a>, <a href="#cid-12-52">CID-12-52</a>, <a href="#cid-12-55">CID-12-55</a> y <a href="#cid-12-57">CID-12-57</a>.
+
+---
+
+### <a id="cid-12-04"></a>CID-12-04
+
+**Qué hace:**
+Declara el estado global de sincronización que protege el acceso concurrente a la superposición.
+
+**Cómo funciona:**
+Reserva una sección crítica global y una bandera que indica si ya ha sido inicializada. Esa sección crítica protege el acceso a los datos compartidos del panel entre el hilo de ventana y las llamadas externas del sistema.
+
+**Pseudocódigo:**
+
+```text
+declarar sección crítica global
+declarar bandera de inicialización
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-12-42">CID-12-42</a>, <a href="#cid-12-44">CID-12-44</a>, <a href="#cid-12-46">CID-12-46</a>, <a href="#cid-12-53">CID-12-53</a>, <a href="#cid-12-57">CID-12-57</a> y <a href="#cid-12-58">CID-12-58</a> a <a href="#cid-12-64">CID-12-64</a>.
+
+---
+
+### <a id="cid-12-05"></a>CID-12-05
+
+**Qué hace:**
+Mantiene el estado textual legado de la bitácora y de la última línea asentada mostrada en el pie del panel.
+
+**Cómo funciona:**
+Declara dos cadenas anchas globales: una para la bitácora textual antigua y otra para la línea asentada más reciente. Estos valores permiten sostener compatibilidad con el flujo visual legado y alimentar el pie informativo del panel.
+
+**Pseudocódigo:**
+
+```text
+declarar texto global de bitácora legacy
+declarar texto global del último asentado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-26">CID-12-26</a>, <a href="#cid-12-46">CID-12-46</a>, <a href="#cid-12-56">CID-12-56</a>, <a href="#cid-12-58">CID-12-58</a> y <a href="#cid-12-59">CID-12-59</a>.
+
+---
+
+### <a id="cid-12-06"></a>CID-12-06
+
+**Qué hace:**
+Mantiene el estado visual autoritativo de la bitácora y una bandera que indica si el modo visual moderno ya está activo.
+
+**Cómo funciona:**
+Declara un `EstadoVisualBitacoraCID` global y una bandera booleana inicialmente falsa. Cuando el sistema moderno proporciona un estado visual completo, este pasa a ser la fuente autoritativa y el flujo legacy deja de proyectarse sobre él.
+
+**Pseudocódigo:**
+
+```text
+declarar estado visual global de bitácora
+declarar bandera de modo visual autoritativo
+inicializar la bandera como falsa
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-24">CID-12-24</a>, <a href="#cid-12-26">CID-12-26</a>, <a href="#cid-12-27">CID-12-27</a>, <a href="#cid-12-46">CID-12-46</a>, <a href="#cid-12-56">CID-12-56</a> y <a href="#cid-12-60">CID-12-60</a>.
+
+---
+
+### <a id="cid-12-07"></a>CID-12-07
+
+**Qué hace:**
+Declara el estado temporal del efecto visual de error de acorde y su duración configurada.
+
+**Cómo funciona:**
+Mantiene un tick absoluto hasta el que debe seguir vivo el efecto de error y una constante fija de duración en milisegundos. El panel usa esta información para animar sacudida e indicadores rojos durante un intervalo breve.
+
+**Pseudocódigo:**
+
+```text
+declarar tick global de fin de error visual
+definir duración fija del error visual
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-19">CID-12-19</a>, <a href="#cid-12-44">CID-12-44</a>, <a href="#cid-12-46">CID-12-46</a>, <a href="#cid-12-56">CID-12-56</a> y <a href="#cid-12-61">CID-12-61</a>.
+
+---
+
+### <a id="cid-12-08"></a>CID-12-08
+
+**Qué hace:**
+Declara los recursos tipográficos usados por el panel principal y por la línea de información.
+
+**Cómo funciona:**
+Mantiene dos handles globales de fuente: uno para tokens principales y otro para información secundaria. Ambas fuentes se crean al iniciar la superposición y se liberan al detenerla.
+
+**Pseudocódigo:**
+
+```text
+declarar fuente global para tokens
+declarar fuente global para información secundaria
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-47">CID-12-47</a>, <a href="#cid-12-49">CID-12-49</a>, <a href="#cid-12-50">CID-12-50</a>, <a href="#cid-12-54">CID-12-54</a> y <a href="#cid-12-57">CID-12-57</a>.
+
+---
+
+### <a id="cid-12-09"></a>CID-12-09
+
+**Qué hace:**
+Define la identidad de clase de ventana y el identificador del temporizador interno de animación.
+
+**Cómo funciona:**
+Declara un nombre fijo de clase Win32 para registrar la ventana de la superposición y un identificador entero para el temporizador usado en la animación del efecto de error.
+
+**Pseudocódigo:**
+
+```text
+definir nombre de clase de ventana
+definir identificador del temporizador de animación
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-44">CID-12-44</a>, <a href="#cid-12-52">CID-12-52</a>, <a href="#cid-12-55">CID-12-55</a> y <a href="#cid-12-57">CID-12-57</a>.
+
+---
+
+### <a id="cid-12-10"></a>CID-12-10
+
+**Qué hace:**
+Define mensajes internos que fuerzan layout e invalidación siempre en el hilo de la ventana.
+
+**Cómo funciona:**
+Declara dos mensajes personalizados basados en `WM_APP`: uno para aplicar layout y otro para invalidar. Estos mensajes permiten pedir cambios de interfaz de forma asíncrona sin manipular directamente la ventana desde hilos externos.
+
+**Pseudocódigo:**
+
+```text
+definir mensaje interno para aplicar layout
+definir mensaje interno para invalidar ventana
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-22">CID-12-22</a>, <a href="#cid-12-23">CID-12-23</a>, <a href="#cid-12-42">CID-12-42</a> y <a href="#cid-12-43">CID-12-43</a>.
+
+---
+
+### <a id="cid-12-11"></a>CID-12-11
+
+**Qué hace:**
+Define las dimensiones y la posición base del panel grande de modo CID.
+
+**Cómo funciona:**
+Declara constantes de posición inicial y tamaño por defecto para el panel completo cuando el modo visual activo es el panel CID grande.
+
+**Pseudocódigo:**
+
+```text
+definir posición base X e Y del panel grande
+definir ancho y alto del panel grande
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-28">CID-12-28</a> y <a href="#cid-12-55">CID-12-55</a>.
+
+---
+
+### <a id="cid-12-12"></a>CID-12-12
+
+**Qué hace:**
+Define las dimensiones del panel reducido usado en modo QWERTY.
+
+**Cómo funciona:**
+Declara el ancho y el alto del panel compacto que se muestra cuando la superposición entra en modo QWERTY.
+
+**Pseudocódigo:**
+
+```text
+definir ancho del panel QWERTY
+definir alto del panel QWERTY
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-28">CID-12-28</a> y afecta al render específico de <a href="#cid-12-47">CID-12-47</a>.
+
+---
+
+### <a id="cid-12-13"></a>CID-12-13
+
+**Qué hace:**
+Define márgenes de pantalla y separación visual respecto al rectángulo de anclaje.
+
+**Cómo funciona:**
+Declara constantes empleadas al posicionar el panel cerca del caret o control activo, manteniendo separación visual razonable y evitando que el panel quede pegado al borde del monitor.
+
+**Pseudocódigo:**
+
+```text
+definir margen mínimo a bordes de pantalla
+definir separación visual respecto al anclaje
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-28">CID-12-28</a> y <a href="#cid-12-29">CID-12-29</a>.
+
+---
+
+### <a id="cid-12-14"></a>CID-12-14
+
+**Qué hace:**
+Define los límites del historial visual y el número de líneas visibles simultáneamente.
+
+**Cómo funciona:**
+Declara un máximo seguro para líneas cerradas retenidas por la UI y un número fijo de filas visibles en pantalla. Estos valores gobiernan tanto el almacenamiento visual recortado como la composición final del panel.
+
+**Pseudocódigo:**
+
+```text
+definir máximo de líneas cerradas visibles para UI
+definir número fijo de líneas visibles
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-24">CID-12-24</a>, <a href="#cid-12-27">CID-12-27</a>, <a href="#cid-12-49">CID-12-49</a> y <a href="#cid-12-60">CID-12-60</a>.
+
+---
+
+### <a id="cid-12-15"></a>CID-12-15
+
+**Qué hace:**
+Declara el estado deseado de visibilidad, anclaje y modo QWERTY de la superposición.
+
+**Cómo funciona:**
+Mantiene banderas globales para la visibilidad deseada, la existencia de un rectángulo de anclaje válido y la activación del modo QWERTY, además del propio rectángulo de anclaje. Estas variables determinan cómo y dónde debe mostrarse el panel.
+
+**Pseudocódigo:**
+
+```text
+declarar visibilidad deseada
+declarar si existe rectángulo de anclaje
+declarar rectángulo de anclaje
+declarar modo QWERTY
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-28">CID-12-28</a>, <a href="#cid-12-46">CID-12-46</a>, <a href="#cid-12-47">CID-12-47</a>, <a href="#cid-12-56">CID-12-56</a>, <a href="#cid-12-62">CID-12-62</a>, <a href="#cid-12-63">CID-12-63</a> y <a href="#cid-12-64">CID-12-64</a>.
+
+---
+
+### <a id="cid-12-16"></a>CID-12-16
+
+**Qué hace:**
+Interpola linealmente un byte entre dos extremos para construir colores intermedios.
+
+**Cómo funciona:**
+Recibe dos valores de byte y una fracción expresada como `t/den`. Calcula el desplazamiento proporcional desde `a` hacia `b` y devuelve el byte resultante. Es una utilidad base para construir degradados.
+
+**Pseudocódigo:**
+
+```text
+calcular byte intermedio entre dos extremos
+devolver resultado interpolado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-17">CID-12-17</a>.
+
+---
+
+### <a id="cid-12-17"></a>CID-12-17
+
+**Qué hace:**
+Interpola linealmente un color RGB completo a partir de dos colores base.
+
+**Cómo funciona:**
+Extrae por separado los componentes rojo, verde y azul de ambos colores, interpola cada canal con `LerpByte` y recompone el color final con `RGB`.
+
+**Pseudocódigo:**
+
+```text
+interpolar componente roja
+interpolar componente verde
+interpolar componente azul
+reconstruir color RGB final
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-16">CID-12-16</a>.
+* Es usado por <a href="#cid-12-32">CID-12-32</a>.
+
+---
+
+### <a id="cid-12-18"></a>CID-12-18
+
+**Qué hace:**
+Convierte una cadena completa a mayúsculas para su representación visual en el panel.
+
+**Cómo funciona:**
+Copia la cadena de entrada, la recorre carácter a carácter y aplica `towupper` a cada elemento. Devuelve el resultado transformado sin modificar la cadena original.
+
+**Pseudocódigo:**
+
+```text
+copiar cadena de entrada
+para cada carácter:
+    convertirlo a mayúscula
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-36">CID-12-36</a>.
+
+---
+
+### <a id="cid-12-19"></a>CID-12-19
+
+**Qué hace:**
+Indica si el efecto visual de error sigue activo en el instante actual.
+
+**Cómo funciona:**
+Compara el tick actual con el tick global hasta el que el error debe durar. Si el reloj actual todavía es menor, el efecto sigue activo.
+
+**Pseudocódigo:**
+
+```text
+comparar tick actual con tick de fin de error
+devolver si el error sigue activo
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-12-07">CID-12-07</a>.
+* Es usado por <a href="#cid-12-44">CID-12-44</a> y <a href="#cid-12-46">CID-12-46</a>.
+
+---
+
+### <a id="cid-12-20"></a>CID-12-20
+
+**Qué hace:**
+Comprueba si un rectángulo tiene dimensiones positivas utilizables.
+
+**Cómo funciona:**
+Verifica que `right` sea mayor que `left` y que `bottom` sea mayor que `top`. Solo en ese caso el rectángulo se considera válido para posicionamiento.
+
+**Pseudocódigo:**
+
+```text
+devolver si el rectángulo tiene ancho y alto positivos
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-21">CID-12-21</a>, <a href="#cid-12-28">CID-12-28</a> y <a href="#cid-12-63">CID-12-63</a>.
+
+---
+
+### <a id="cid-12-21"></a>CID-12-21
+
+**Qué hace:**
+Aplica una heurística para detectar si un rectángulo de anclaje parece representar un caret de texto.
+
+**Cómo funciona:**
+Comprueba primero que el rectángulo sea válido. Después evalúa si su anchura es pequeña, concretamente de diez píxeles o menos. Si se cumple esa condición, lo trata como un caret estrecho.
+
+**Pseudocódigo:**
+
+```text
+si el rectángulo no es válido:
+    devolver falso
+devolver si su anchura es muy pequeña
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-20">CID-12-20</a>.
+* Es usado por <a href="#cid-12-29">CID-12-29</a>.
+
+---
+
+### <a id="cid-12-22"></a>CID-12-22
+
+**Qué hace:**
+Solicita un repintado asíncrono de la ventana de superposición en su propio hilo.
+
+**Cómo funciona:**
+Si la ventana existe, publica el mensaje interno de invalidación mediante `PostMessageW`. Así el repintado se procesa de forma segura en el hilo de la propia ventana.
+
+**Pseudocódigo:**
+
+```text
+si existe ventana:
+    publicar mensaje interno de invalidación
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-03">CID-12-03</a> y <a href="#cid-12-10">CID-12-10</a>.
+* Es llamado desde <a href="#cid-12-56">CID-12-56</a> y <a href="#cid-12-58">CID-12-58</a> a <a href="#cid-12-64">CID-12-64</a>.
+
+---
+
+### <a id="cid-12-23"></a>CID-12-23
+
+**Qué hace:**
+Solicita un recálculo asíncrono de layout y posición de la superposición en su propio hilo.
+
+**Cómo funciona:**
+Si la ventana existe, publica el mensaje interno de aplicar layout. Esto desplaza el cálculo de visibilidad, tamaño y posición al hilo de la ventana.
+
+**Pseudocódigo:**
+
+```text
+si existe ventana:
+    publicar mensaje interno de aplicar layout
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-03">CID-12-03</a> y <a href="#cid-12-10">CID-12-10</a>.
+* Es llamado desde <a href="#cid-12-56">CID-12-56</a>, <a href="#cid-12-58">CID-12-58</a>, <a href="#cid-12-60">CID-12-60</a>, <a href="#cid-12-62">CID-12-62</a>, <a href="#cid-12-63">CID-12-63</a> y <a href="#cid-12-64">CID-12-64</a>.
+
+---
+
+### <a id="cid-12-24"></a>CID-12-24
+
+**Qué hace:**
+Recorta el historial visual cerrado a un máximo seguro para la interfaz.
+
+**Cómo funciona:**
+Comprueba si el número de líneas cerradas supera el límite de UI. Si lo supera, calcula el exceso y elimina las más antiguas del inicio del vector, conservando solo las más recientes.
+
+**Pseudocódigo:**
+
+```text
+si hay más líneas cerradas que el máximo:
+    calcular exceso
+    borrar las más antiguas
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-06">CID-12-06</a> y <a href="#cid-12-14">CID-12-14</a>.
+* Es llamado desde <a href="#cid-12-26">CID-12-26</a> y <a href="#cid-12-60">CID-12-60</a>.
+
+---
+
+### <a id="cid-12-25"></a>CID-12-25
+
+**Qué hace:**
+Convierte la bitácora textual antigua entre corchetes en tokens visuales básicos de piezas.
+
+**Cómo funciona:**
+Parte de una cadena de texto legacy, elimina corchetes de apertura y cierre si existen, recorre su contenido por segmentos separados por espacios o tabuladores y convierte cada segmento no vacío en un `TokenVisualCID` de tipo `Pieza`.
+
+**Pseudocódigo:**
+
+```text
+crear vector de salida
+si el texto es demasiado corto:
+    devolver vacío
+
+copiar texto
+quitar corchetes externos si existen
+
+recorrer texto por fragmentos no vacíos
+para cada fragmento:
+    crear token visual de tipo pieza
+    añadirlo a salida
+
+devolver tokens
+```
+
+**Relaciones:**
+
+* Es llamado desde <a href="#cid-12-26">CID-12-26</a>.
+* Produce `TokenVisualCID` usados por el estado visual definido en <a href="#cid-12-06">CID-12-06</a>.
+
+---
+
+### <a id="cid-12-26"></a>CID-12-26
+
+**Qué hace:**
+Traduce la bitácora textual heredada al estado visual interno mientras no exista modo autoritativo.
+
+**Cómo funciona:**
+Si el modo visual autoritativo ya está activo, no hace nada. Si no lo está, parsea la cadena legacy a tokens visuales. Si no obtiene tokens y la línea actual contenía algo, la cierra visualmente y vacía la línea viva. Si sí obtiene tokens, reemplaza la línea actual del estado visual con ellos.
+
+**Pseudocódigo:**
+
+```text
+si el modo visual autoritativo está activo:
+    salir
+
+parsear tokens legacy
+
+si no hay tokens:
+    si la línea actual no está vacía:
+        moverla a líneas cerradas
+        recortar historial
+    vaciar línea actual
+    salir
+
+usar tokens como nueva línea actual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-06">CID-12-06</a>, <a href="#cid-12-24">CID-12-24</a> y <a href="#cid-12-25">CID-12-25</a>.
+* Es llamado desde <a href="#cid-12-58">CID-12-58</a>.
+
+---
+
+### <a id="cid-12-27"></a>CID-12-27
+
+**Qué hace:**
+Construye las filas visibles finales combinando líneas cerradas recientes y la línea actual.
+
+**Cómo funciona:**
+Parte del estado visual actual, selecciona las líneas cerradas más recientes que caben junto a la línea activa, añade la línea actual, rellena con filas vacías por arriba si faltan y recorta por delante si sobran. Finalmente devuelve también el índice de la fila activa.
+
+**Pseudocódigo:**
+
+```text
+vaciar filas de salida
+calcular desde qué línea cerrada empezar
+copiar líneas cerradas recientes
+añadir línea actual
+rellenar con líneas vacías por arriba si faltan
+recortar por arriba si sobran
+marcar índice de la fila activa
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-14">CID-12-14</a>.
+* Es llamado desde <a href="#cid-12-49">CID-12-49</a>.
+
+---
+
+### <a id="cid-12-28"></a>CID-12-28
+
+**Qué hace:**
+Aplica visibilidad, tamaño y posición de la ventana según modo, anclaje y monitor activo.
+
+**Cómo funciona:**
+Si no existe ventana, no hace nada. Si la visibilidad deseada está desactivada, oculta la ventana. Si debe mostrarse, elige el tamaño según el modo QWERTY o CID, calcula una posición base y, si existe un rectángulo de anclaje válido, delega el ajuste fino en lógica relativa al caret, al control y al área útil del monitor. Finalmente llama a `SetWindowPos` para aplicar el resultado.
+
+**Pseudocódigo:**
+
+```text
+si no existe ventana:
+    salir
+
+si no debe ser visible:
+    ocultar ventana
+    salir
+
+elegir tamaño según modo visual
+partir de posición base
+
+si existe rectángulo de anclaje válido:
+    calcular mejor posición relativa
+
+aplicar posición y tamaño a la ventana
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-12-29">CID-12-29</a>.
+* Usa <a href="#cid-12-03">CID-12-03</a>, <a href="#cid-12-11">CID-12-11</a>, <a href="#cid-12-12">CID-12-12</a>, <a href="#cid-12-13">CID-12-13</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-20">CID-12-20</a> y <a href="#cid-12-21">CID-12-21</a>.
+* Es llamado desde <a href="#cid-12-42">CID-12-42</a>.
+
+---
+
+### <a id="cid-12-29"></a>CID-12-29
+
+**Qué hace:**
+Si existe un rectángulo de anclaje válido, calcula la mejor posición relativa al caret o control.
+
+**Cómo funciona:**
+Busca el monitor más cercano al rectángulo de anclaje y recupera su área de trabajo. Si el rectángulo parece un caret, centra el panel respecto a él; si no, lo alinea con margen respecto al control. Luego calcula el espacio libre arriba y abajo y decide si mostrar el panel por debajo o por encima. Finalmente limita la posición a los márgenes seguros del monitor.
+
+**Pseudocódigo:**
+
+```text
+si hay rectángulo de anclaje válido:
+    obtener monitor más cercano
+    obtener área útil de trabajo
+
+    si parece caret:
+        centrar horizontalmente respecto al caret
+    si no:
+        alinear respecto al control
+
+    calcular espacio arriba y abajo
+    decidir si colocar arriba o abajo
+
+    limitar posición a márgenes seguros de pantalla
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-13">CID-12-13</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-20">CID-12-20</a> y <a href="#cid-12-21">CID-12-21</a>.
+* Forma parte de <a href="#cid-12-28">CID-12-28</a>.
+
+---
+
+### <a id="cid-12-30"></a>CID-12-30
+
+**Qué hace:**
+Rellena un rectángulo completo con un color sólido.
+
+**Cómo funciona:**
+Crea un pincel sólido con el color indicado, llama a `FillRect` sobre el rectángulo y luego libera el pincel temporal.
+
+**Pseudocódigo:**
+
+```text
+crear pincel sólido del color pedido
+rellenar rectángulo
+liberar pincel
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-45">CID-12-45</a>, <a href="#cid-12-47">CID-12-47</a> y <a href="#cid-12-48">CID-12-48</a>.
+
+---
+
+### <a id="cid-12-31"></a>CID-12-31
+
+**Qué hace:**
+Dibuja el borde de un rectángulo usando un color de línea simple.
+
+**Cómo funciona:**
+Crea un lápiz del color indicado, selecciona un pincel hueco para evitar relleno, traza el contorno rectangular y después restaura y libera los recursos GDI usados.
+
+**Pseudocódigo:**
+
+```text
+crear lápiz del color de borde
+seleccionar lápiz y pincel hueco
+dibujar contorno rectangular
+restaurar objetos previos
+liberar lápiz
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-47">CID-12-47</a> y <a href="#cid-12-48">CID-12-48</a>.
+
+---
+
+### <a id="cid-12-32"></a>CID-12-32
+
+**Qué hace:**
+Dibuja un degradado vertical por líneas interpolando entre tres colores.
+
+**Cómo funciona:**
+Calcula la altura del rectángulo y su mitad. Recorre cada línea horizontal del rectángulo, interpolando de `top` a `mid` en la primera mitad y de `mid` a `bottom` en la segunda. Para cada línea crea un lápiz del color correspondiente y traza un segmento horizontal.
+
+**Pseudocódigo:**
+
+```text
+calcular altura del rectángulo
+si la altura no es válida:
+    salir
+
+calcular mitad del rectángulo
+para cada línea vertical:
+    elegir color interpolado entre top, mid y bottom
+    crear lápiz de ese color
+    dibujar una línea horizontal
+    liberar lápiz
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-17">CID-12-17</a>.
+* Es llamado desde <a href="#cid-12-33">CID-12-33</a> y <a href="#cid-12-47">CID-12-47</a>.
+
+---
+
+### <a id="cid-12-33"></a>CID-12-33
+
+**Qué hace:**
+Dibuja una fila del panel con estilo distinto según esté activa o alternada.
+
+**Cómo funciona:**
+Selecciona una paleta de colores según si la fila está activa, si es alterna o si es una fila normal. Después dibuja el degradado de fondo y una línea inferior de borde para separar visualmente la fila.
+
+**Pseudocódigo:**
+
+```text
+elegir colores según tipo de fila
+dibujar degradado de fondo
+dibujar línea inferior de borde
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-32">CID-12-32</a>.
+* Es llamado desde <a href="#cid-12-49">CID-12-49</a>.
+
+---
+
+### <a id="cid-12-34"></a>CID-12-34
+
+**Qué hace:**
+Devuelve el ancho aproximado de un carácter monoespaciado para cálculos de wrapping.
+
+**Cómo funciona:**
+Mide el ancho visual de la letra `M` con `GetTextExtentPoint32W`. Si la medida es válida, la devuelve; si no, usa un ancho por defecto de 8 píxeles.
+
+**Pseudocódigo:**
+
+```text
+medir ancho de un carácter de referencia
+si la medida es válida:
+    devolverla
+devolver ancho por defecto
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-36">CID-12-36</a>.
+
+---
+
+### <a id="cid-12-35"></a>CID-12-35
+
+**Qué hace:**
+Parte un token largo en varias líneas cuando no contiene espacios y supera el ancho útil.
+
+**Cómo funciona:**
+Asegura un mínimo razonable de caracteres por línea. Luego comprueba si el texto contiene espacios o si ya cabe en una sola línea. Si debe partirlo, inserta saltos de línea cada `maxCharsPorLinea` caracteres.
+
+**Pseudocódigo:**
+
+```text
+asegurar mínimo de caracteres por línea
+
+si el texto tiene espacios o ya cabe:
+    devolver texto sin cambios
+
+crear salida vacía
+recorrer caracteres
+insertar salto de línea cada cierto número de caracteres
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-36">CID-12-36</a>.
+
+---
+
+### <a id="cid-12-36"></a>CID-12-36
+
+**Qué hace:**
+Dibuja texto centrado y con wrapping dentro de una caja calculando su altura visual real.
+
+**Cómo funciona:**
+Calcula el ancho aproximado por carácter y estima cuántos caracteres caben por línea. Convierte el texto a mayúsculas, parte tokens largos si es necesario y usa `DrawTextW` primero en modo de cálculo para medir la altura real del bloque. Después centra verticalmente el resultado dentro de la caja y lo dibuja definitivamente.
+
+**Pseudocódigo:**
+
+```text
+calcular ancho aproximado por carácter
+estimar máximo de caracteres por línea
+convertir texto a mayúsculas
+partir token largo si hace falta
+
+medir altura real del bloque de texto
+calcular desplazamiento vertical para centrar
+dibujar texto centrado y con wrapping
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-18">CID-12-18</a>, <a href="#cid-12-34">CID-12-34</a> y <a href="#cid-12-35">CID-12-35</a>.
+* Es llamado desde <a href="#cid-12-38">CID-12-38</a> y <a href="#cid-12-39">CID-12-39</a>.
+
+---
+
+### <a id="cid-12-37"></a>CID-12-37
+
+**Qué hace:**
+Dibuja los tokens de una línea distribuyéndolos de forma equilibrada dentro de su fila.
+
+**Cómo funciona:**
+Si la línea no tiene tokens, no hace nada. Si tiene uno solo, delega a un caso especial que ocupa todo el ancho útil. Si tiene varios, calcula espacios, anchura de celdas y posición de inicio para centrar el conjunto, y después dibuja cada token dentro de su caja horizontal correspondiente.
+
+**Pseudocódigo:**
+
+```text
+si no hay tokens:
+    salir
+
+configurar estilo de texto
+calcular área útil interna
+
+si hay un solo token:
+    dibujarlo ocupando todo el ancho útil
+    salir
+
+calcular separación y anchura de celdas
+centrar bloque de tokens
+dibujar cada token en su celda
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-12-38">CID-12-38</a> y <a href="#cid-12-39">CID-12-39</a>.
+* Usa <a href="#cid-12-36">CID-12-36</a>.
+* Es llamado desde <a href="#cid-12-49">CID-12-49</a>.
+
+---
+
+### <a id="cid-12-38"></a>CID-12-38
+
+**Qué hace:**
+Gestiona el caso especial de una sola pieza ocupando visualmente todo el ancho útil de la fila.
+
+**Cómo funciona:**
+Construye un rectángulo que cubre toda la zona útil de la fila y delega el dibujo del texto en la función centrada con wrapping.
+
+**Pseudocódigo:**
+
+```text
+si solo hay un token:
+    construir caja de ancho completo
+    dibujar texto centrado dentro de ella
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-36">CID-12-36</a>.
+* Forma parte de <a href="#cid-12-37">CID-12-37</a>.
+
+---
+
+### <a id="cid-12-39"></a>CID-12-39
+
+**Qué hace:**
+Dibuja cada token de la línea en su celda horizontal correspondiente.
+
+**Cómo funciona:**
+Recorre el conjunto de tokens, construye para cada uno un rectángulo de celda según la posición actual, lo dibuja centrado y luego avanza la coordenada horizontal sumando ancho de celda y separación.
+
+**Pseudocódigo:**
+
+```text
+para cada token:
+    construir rectángulo de celda
+    dibujar texto centrado en la celda
+    avanzar posición horizontal
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-36">CID-12-36</a>.
+* Forma parte de <a href="#cid-12-37">CID-12-37</a>.
+
+---
+
+### <a id="cid-12-40"></a>CID-12-40
+
+**Qué hace:**
+Dibuja las marcas diagonales rojas en las esquinas cuando hay error visual activo.
+
+**Cómo funciona:**
+Crea un lápiz rojo y traza pequeñas diagonales repetidas en las cuatro esquinas del rectángulo del panel, generando un adorno visual agresivo que comunica error de acorde.
+
+**Pseudocódigo:**
+
+```text
+crear lápiz rojo
+dibujar diagonales en esquina superior izquierda
+dibujar diagonales en esquina superior derecha
+dibujar diagonales en esquina inferior izquierda
+dibujar diagonales en esquina inferior derecha
+restaurar y liberar lápiz
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-12-51">CID-12-51</a>.
+
+---
+
+### <a id="cid-12-41"></a>CID-12-41
+
+**Qué hace:**
+Define el procedimiento principal de ventana que procesa entrada, temporización, layout y repintado.
+
+**Cómo funciona:**
+Implementa el `WndProc` de la superposición. Gestiona mensajes de activación del ratón, borrado de fondo, layout interno, invalidación, temporizador, pintado completo y destrucción. Para ello delega en funciones auxiliares y usa el estado protegido del subsistema.
+
+**Pseudocódigo:**
+
+```text
+según el mensaje recibido:
+    ignorar activación
+    suprimir borrado de fondo
+    aplicar layout
+    invalidar ventana
+    procesar temporizador
+    pintar ventana
+    limpiar al destruir
+    delegar en comportamiento por defecto en otros casos
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-12-42">CID-12-42</a> a <a href="#cid-12-52">CID-12-52</a>.
+* Es registrado como callback de la clase de ventana en <a href="#cid-12-55">CID-12-55</a>.
+
+---
+
+### <a id="cid-12-42"></a>CID-12-42
+
+**Qué hace:**
+Aplica layout y posición solicitados de forma segura en el hilo de la ventana.
+
+**Cómo funciona:**
+Cuando llega el mensaje interno correspondiente, comprueba que la sincronización esté iniciada, entra en la sección crítica, recalcula visibilidad y posición mediante el helper correspondiente y sale del bloqueo.
+
+**Pseudocódigo:**
+
+```text
+si la sincronización está iniciada:
+    entrar en sección crítica
+    aplicar visibilidad y posición
+    salir de sección crítica
+devolver procesado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-10">CID-12-10</a> y <a href="#cid-12-28">CID-12-28</a>.
+* Forma parte de <a href="#cid-12-41">CID-12-41</a>.
+
+---
+
+### <a id="cid-12-43"></a>CID-12-43
+
+**Qué hace:**
+Invalida completamente la ventana para solicitar un nuevo repintado.
+
+**Cómo funciona:**
+Responde al mensaje interno de invalidación llamando a `InvalidateRect` sobre toda la ventana, forzando que Windows programe un nuevo `WM_PAINT`.
+
+**Pseudocódigo:**
+
+```text
+invalidar toda la ventana
+devolver procesado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-10">CID-12-10</a>.
+* Forma parte de <a href="#cid-12-41">CID-12-41</a>.
+
+---
+
+### <a id="cid-12-44"></a>CID-12-44
+
+**Qué hace:**
+Anima repintados periódicos solo mientras siga vivo el efecto visual de error.
+
+**Cómo funciona:**
+Cuando llega el `WM_TIMER` del temporizador de animación, comprueba si se trata del temporizador propio del panel. Si es así, lee bajo protección si el efecto de error sigue activo y, solo en ese caso, invalida la ventana para que continúe la animación.
+
+**Pseudocódigo:**
+
+```text
+si el temporizador es el de animación:
+    leer si el error sigue activo
+    si sigue activo:
+        invalidar ventana
+devolver procesado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-09">CID-12-09</a> y <a href="#cid-12-19">CID-12-19</a>.
+* Forma parte de <a href="#cid-12-41">CID-12-41</a>.
+
+---
+
+### <a id="cid-12-45"></a>CID-12-45
+
+**Qué hace:**
+Dibuja el panel completo en backbuffer y lo copia luego a pantalla para evitar parpadeos.
+
+**Cómo funciona:**
+Abre el ciclo de pintado con `BeginPaint`, crea un DC compatible y un bitmap temporal como backbuffer, captura una instantánea local del estado protegido, pinta el fondo, calcula posible sacudida por error y después dibuja el panel en modo QWERTY o en modo CID grande. Al final copia el backbuffer a pantalla con `BitBlt` y libera todos los recursos temporales.
+
+**Pseudocódigo:**
+
+```text
+iniciar pintado
+crear backbuffer compatible
+capturar instantánea local del estado
+dibujar fondo base
+calcular desplazamiento visual por error
+
+si el modo es QWERTY:
+    dibujar panel compacto
+si no:
+    dibujar panel grande con filas y pie
+
+copiar backbuffer a pantalla
+liberar recursos temporales
+cerrar pintado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-12-46">CID-12-46</a> a <a href="#cid-12-51">CID-12-51</a>.
+* Usa múltiples helpers gráficos y de layout definidos en <a href="#cid-12-27">CID-12-27</a>, <a href="#cid-12-30">CID-12-30</a>, <a href="#cid-12-31">CID-12-31</a>, <a href="#cid-12-33">CID-12-33</a>, <a href="#cid-12-37">CID-12-37</a> y <a href="#cid-12-40">CID-12-40</a>.
+* Forma parte de <a href="#cid-12-41">CID-12-41</a>.
+
+---
+
+### <a id="cid-12-46"></a>CID-12-46
+
+**Qué hace:**
+Captura una instantánea local del estado protegido antes de dibujar.
+
+**Cómo funciona:**
+Entra en la sección crítica, copia el estado visual, el último asentado, la bandera de error activo y el modo QWERTY a variables locales y sale del bloqueo. Esto evita mantener la sección crítica tomada durante todo el render.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+copiar estado visual a variables locales
+copiar texto asentado
+copiar estado de error visual
+copiar modo QWERTY
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-05">CID-12-05</a>, <a href="#cid-12-06">CID-12-06</a>, <a href="#cid-12-15">CID-12-15</a> y <a href="#cid-12-19">CID-12-19</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+
+---
+
+### <a id="cid-12-47"></a>CID-12-47
+
+**Qué hace:**
+Dibuja el panel compacto de modo QWERTY cuando ese modo está activo.
+
+**Cómo funciona:**
+Traza una sombra, dibuja un panel con degradado y borde, selecciona la fuente de información y escribe el texto fijo `MODO QWERTY` centrado. Después vuelca el backbuffer, libera recursos y termina el pintado sin seguir por el camino del panel grande.
+
+**Pseudocódigo:**
+
+```text
+dibujar sombra del panel compacto
+dibujar fondo degradado y borde
+seleccionar fuente de información
+dibujar texto "MODO QWERTY" centrado
+copiar backbuffer a pantalla
+liberar recursos temporales
+terminar pintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-08">CID-12-08</a>, <a href="#cid-12-30">CID-12-30</a>, <a href="#cid-12-31">CID-12-31</a> y <a href="#cid-12-32">CID-12-32</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+
+---
+
+### <a id="cid-12-48"></a>CID-12-48
+
+**Qué hace:**
+Dibuja la caja general del panel grande del modo CID con sombra y borde.
+
+**Cómo funciona:**
+Genera una sombra desplazada del panel, rellena el fondo del panel principal y dibuja su borde exterior. Después prepara los rectángulos internos de líneas y de pie informativo para el resto del render.
+
+**Pseudocódigo:**
+
+```text
+dibujar sombra del panel grande
+rellenar fondo del panel
+dibujar borde exterior
+calcular rectángulo de líneas
+calcular rectángulo de pie
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-30">CID-12-30</a> y <a href="#cid-12-31">CID-12-31</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+* Precede a <a href="#cid-12-49">CID-12-49</a> y <a href="#cid-12-50">CID-12-50</a>.
+
+---
+
+### <a id="cid-12-49"></a>CID-12-49
+
+**Qué hace:**
+Dibuja cada fila visible del historial y la línea activa con sus tokens.
+
+**Cómo funciona:**
+Construye primero las filas visibles y el índice activo. Luego calcula la altura por fila, selecciona la fuente principal y recorre todas las filas visibles dibujando el fondo de cada una y, si existe contenido para esa posición, también sus tokens.
+
+**Pseudocódigo:**
+
+```text
+construir filas visibles e índice activo
+calcular altura de fila
+seleccionar fuente principal
+
+para cada fila visible:
+    calcular rectángulo de fila
+    decidir si está activa o alterna
+    dibujar fondo de fila
+    dibujar tokens si existen
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-08">CID-12-08</a>, <a href="#cid-12-14">CID-12-14</a>, <a href="#cid-12-27">CID-12-27</a>, <a href="#cid-12-33">CID-12-33</a> y <a href="#cid-12-37">CID-12-37</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+
+---
+
+### <a id="cid-12-50"></a>CID-12-50
+
+**Qué hace:**
+Dibuja la línea divisoria y el texto informativo del último asentado en el pie del panel.
+
+**Cómo funciona:**
+Crea una línea horizontal separadora en la parte superior del pie, selecciona la fuente secundaria, construye el texto informativo si existe un último asentado y lo dibuja alineado a la izquierda con elipsis al final si no cabe.
+
+**Pseudocódigo:**
+
+```text
+dibujar línea divisoria del pie
+seleccionar fuente secundaria
+si hay texto asentado:
+    construir texto "ASENTADO: ..."
+dibujar texto informativo con elipsis si hace falta
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-08">CID-12-08</a> y el estado textual copiado en <a href="#cid-12-46">CID-12-46</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+
+---
+
+### <a id="cid-12-51"></a>CID-12-51
+
+**Qué hace:**
+Dibuja el adorno de error visual sobre el panel cuando el estado de error está activo.
+
+**Cómo funciona:**
+Comprueba la bandera local de error visual y, si está activa, llama a la rutina que dibuja las esquinas diagonales rojas encima del panel.
+
+**Pseudocódigo:**
+
+```text
+si el error visual está activo:
+    dibujar esquinas de error
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-40">CID-12-40</a>.
+* Forma parte de <a href="#cid-12-45">CID-12-45</a>.
+
+---
+
+### <a id="cid-12-52"></a>CID-12-52
+
+**Qué hace:**
+Limpia el temporizador y la referencia global cuando la ventana es destruida.
+
+**Cómo funciona:**
+Mata el temporizador de animación asociado a la ventana y pone a nulo el handle global de la superposición. No realiza aquí la liberación de fuentes ni de la sección crítica, porque eso se hace en el cierre explícito del subsistema.
+
+**Pseudocódigo:**
+
+```text
+detener temporizador de animación
+poner handle global de ventana a nulo
+devolver procesado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-03">CID-12-03</a> y <a href="#cid-12-09">CID-12-09</a>.
+* Forma parte de <a href="#cid-12-41">CID-12-41</a>.
+* Es complementado por <a href="#cid-12-57">CID-12-57</a>.
+
+---
+
+### <a id="cid-12-53"></a>CID-12-53
+
+**Qué hace:**
+Inicializa la clase de ventana, los recursos gráficos y el estado base de la superposición CID.
+
+**Cómo funciona:**
+Asegura primero la inicialización de la sección crítica. Después crea las dos fuentes del panel, registra la clase de ventana, crea la ventana popup transparente, configura atributos visuales y temporizador, inicializa el estado interno protegido y finalmente deja la ventana oculta, pidiendo layout e invalidación iniciales.
+
+**Pseudocódigo:**
+
+```text
+inicializar sección crítica si hace falta
+crear fuentes del panel
+registrar clase de ventana
+crear ventana popup transparente
+si falla la creación:
+    devolver falso
+
+configurar transparencia y temporizador
+inicializar estado interno base
+ocultar ventana
+solicitar layout inicial
+solicitar repintado inicial
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-12-54">CID-12-54</a> a <a href="#cid-12-56">CID-12-56</a>.
+* Es una de las funciones públicas declaradas por <code>superposicion_cid.h</code>.
+* Su cierre natural es <a href="#cid-12-57">CID-12-57</a>.
+
+---
+
+### <a id="cid-12-54"></a>CID-12-54
+
+**Qué hace:**
+Construye las dos fuentes usadas por el panel para tokens e información secundaria.
+
+**Cómo funciona:**
+Rellena dos estructuras `LOGFONTW`, una para una fuente monoespaciada de tokens y otra para una fuente de interfaz ligera. Después crea ambos recursos con `CreateFontIndirectW` y los almacena globalmente.
+
+**Pseudocódigo:**
+
+```text
+configurar fuente de tokens
+configurar fuente de información
+crear ambas fuentes
+guardar handles globales
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-08">CID-12-08</a>.
+* Forma parte de <a href="#cid-12-53">CID-12-53</a>.
+
+---
+
+### <a id="cid-12-55"></a>CID-12-55
+
+**Qué hace:**
+Registra la clase de ventana y crea la ventana popup transparente de la superposición.
+
+**Cómo funciona:**
+Prepara una estructura `WNDCLASSEXW` con el `WndProc` del panel, registra la clase con `RegisterClassExW` y crea la ventana con `CreateWindowExW` usando estilos topmost, toolwindow, layered y no activable. Si la creación falla, devuelve error. Si tiene éxito, configura opacidad alfa y arranca el temporizador de animación.
+
+**Pseudocódigo:**
+
+```text
+configurar clase de ventana
+registrar clase
+crear ventana popup transparente
+si no se crea:
+    devolver falso
+
+configurar transparencia
+arrancar temporizador de animación
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-03">CID-12-03</a>, <a href="#cid-12-09">CID-12-09</a>, <a href="#cid-12-11">CID-12-11</a> y <a href="#cid-12-41">CID-12-41</a>.
+* Forma parte de <a href="#cid-12-53">CID-12-53</a>.
+
+---
+
+### <a id="cid-12-56"></a>CID-12-56
+
+**Qué hace:**
+Inicializa el estado interno base de la superposición tras crear la ventana.
+
+**Cómo funciona:**
+Entra en la sección crítica y restablece todos los campos globales relevantes: bitácora legacy, último asentado, estado visual, modo autoritativo, tick de error, visibilidad, anclaje y modo QWERTY. Después deja la ventana oculta y solicita tanto layout como repintado inicial.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+restablecer texto legacy y último asentado
+vaciar estado visual
+desactivar modo autoritativo
+apagar error visual
+restablecer visibilidad y anclaje
+desactivar modo QWERTY
+salir de sección crítica
+
+ocultar ventana
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-05">CID-12-05</a>, <a href="#cid-12-06">CID-12-06</a>, <a href="#cid-12-07">CID-12-07</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Forma parte de <a href="#cid-12-53">CID-12-53</a>.
+
+---
+
+### <a id="cid-12-57"></a>CID-12-57
+
+**Qué hace:**
+Detiene la superposición liberando ventana, fuentes y sincronización interna.
+
+**Cómo funciona:**
+Si la ventana existe, la destruye. Después libera ambas fuentes si estaban creadas y, por último, borra la sección crítica si había sido inicializada.
+
+**Pseudocódigo:**
+
+```text
+si existe ventana:
+    destruirla
+
+si existe fuente de tokens:
+    liberarla
+
+si existe fuente de información:
+    liberarla
+
+si la sección crítica estaba iniciada:
+    borrarla
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-03">CID-12-03</a>, <a href="#cid-12-04">CID-12-04</a> y <a href="#cid-12-08">CID-12-08</a>.
+* Es la contraparte de arranque de <a href="#cid-12-53">CID-12-53</a>.
+
+---
+
+### <a id="cid-12-58"></a>CID-12-58
+
+**Qué hace:**
+Actualiza la bitácora textual heredada y la proyecta al estado visual cuando procede.
+
+**Cómo funciona:**
+Si la sincronización no está inicializada, no hace nada. Si sí lo está, entra en la sección crítica, actualiza la cadena legacy de bitácora y la proyecta sobre el estado visual mientras no exista modo autoritativo. Después solicita recálculo de layout e invalidación.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+guardar nueva bitácora textual
+aplicarla al estado visual legacy si procede
+salir de sección crítica
+
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-05">CID-12-05</a>, <a href="#cid-12-26">CID-12-26</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-59"></a>CID-12-59
+
+**Qué hace:**
+Actualiza el texto mostrado como último asentado en el pie del panel.
+
+**Cómo funciona:**
+Si la sincronización no está activa, no hace nada. Si lo está, entra en la sección crítica, sustituye el valor global del último asentado y sale. Después solicita solo repintado, ya que no necesita recalcular layout.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+guardar nuevo texto asentado
+salir de sección crítica
+
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-05">CID-12-05</a> y <a href="#cid-12-22">CID-12-22</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-60"></a>CID-12-60
+
+**Qué hace:**
+Sustituye el estado visual completo por uno autoritativo proveniente de la bitácora moderna.
+
+**Cómo funciona:**
+Si la sincronización no está activa, sale. Si está activa, entra en la sección crítica, reemplaza el estado visual completo, activa el modo autoritativo y recorta las líneas cerradas al máximo permitido. Después solicita layout e invalidación.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+copiar estado visual completo
+activar modo visual autoritativo
+recortar líneas cerradas a máximo UI
+salir de sección crítica
+
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-06">CID-12-06</a>, <a href="#cid-12-24">CID-12-24</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-61"></a>CID-12-61
+
+**Qué hace:**
+Activa temporalmente el efecto visual de error de acorde.
+
+**Cómo funciona:**
+Si la sincronización no está activa, no hace nada. Si está activa, entra en la sección crítica, fija el tick de fin del error al tiempo actual más la duración configurada y sale. Después solicita un repintado inmediato.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+fijar fin del error visual a ahora + duración
+salir de sección crítica
+
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-07">CID-12-07</a> y <a href="#cid-12-22">CID-12-22</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-62"></a>CID-12-62
+
+**Qué hace:**
+Establece la visibilidad deseada del panel y solicita recalcular layout.
+
+**Cómo funciona:**
+Si la sincronización no está activa, sale. Si está activa, entra en la sección crítica, actualiza la bandera de visibilidad deseada y sale. Después solicita layout e invalidación para reflejar el cambio.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+guardar nueva visibilidad deseada
+salir de sección crítica
+
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-63"></a>CID-12-63
+
+**Qué hace:**
+Actualiza el rectángulo de anclaje usado para posicionar el panel cerca del caret o control activo.
+
+**Cómo funciona:**
+Si la sincronización no está activa, no hace nada. Si está activa, entra en la sección crítica y valida el rectángulo recibido. Si es válido, lo guarda como anclaje activo. Si no lo es, desactiva el anclaje y reinicia el rectángulo a cero. Después solicita layout e invalidación.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+si el rectángulo es válido:
+    activar anclaje y guardar rectángulo
+si no:
+    desactivar anclaje y reiniciar rectángulo
+salir de sección crítica
+
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-20">CID-12-20</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+---
+
+### <a id="cid-12-64"></a>CID-12-64
+
+**Qué hace:**
+Activa o desactiva el modo visual compacto QWERTY de la superposición.
+
+**Cómo funciona:**
+Si la sincronización no está activa, no hace nada. Si está activa, entra en la sección crítica, actualiza la bandera global de modo QWERTY y sale. Después solicita layout e invalidación para aplicar el nuevo formato visual.
+
+**Pseudocódigo:**
+
+```text
+si no hay sincronización iniciada:
+    salir
+
+entrar en sección crítica
+guardar nuevo estado de modo QWERTY
+salir de sección crítica
+
+solicitar layout
+solicitar repintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-12-04">CID-12-04</a>, <a href="#cid-12-15">CID-12-15</a>, <a href="#cid-12-22">CID-12-22</a> y <a href="#cid-12-23">CID-12-23</a>.
+* Es una de las funciones públicas del subsistema de superposición.
+
+
+## CID-13
+
+La referencia <a href="#cid-13">CID-13</a> corresponde al archivo <code>superposicion_cid.h</code>. Este archivo actúa como interfaz pública de la superposición CID. Su responsabilidad principal es exponer al resto del motor las funciones necesarias para iniciar y detener el panel visual, actualizar su contenido, notificar errores visuales y controlar su visibilidad, anclaje y modo compacto QWERTY.
+
+Dentro de <a href="#cid-13">CID-13</a> también se define el contrato entre la superposición y el resto de subsistemas del motor. Por eso aquí no aparece la lógica interna de ventana, layout, dibujo o animación, sino únicamente las declaraciones públicas que permiten interactuar con ese comportamiento sin conocer su implementación. En términos prácticos, <a href="#cid-13">CID-13</a> es la puerta pública de acceso al subsistema visual principal de CID.
+
+### Índice interno de bloques
+
+* <a href="#cid-13-01">CID-13-01</a>
+* <a href="#cid-13-02">CID-13-02</a>
+* <a href="#cid-13-03">CID-13-03</a>
+* <a href="#cid-13-04">CID-13-04</a>
+* <a href="#cid-13-05">CID-13-05</a>
+* <a href="#cid-13-06">CID-13-06</a>
+* <a href="#cid-13-07">CID-13-07</a>
+* <a href="#cid-13-08">CID-13-08</a>
+* <a href="#cid-13-09">CID-13-09</a>
+
+---
+
+### <a id="cid-13-01"></a>CID-13-01
+
+**Qué hace:**
+Previene inclusiones múltiples de la interfaz pública de la superposición CID.
+
+**Cómo funciona:**
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Con ello se evitan redefiniciones de declaraciones y conflictos por inclusión repetida.
+
+**Pseudocódigo:**
+
+```text
+marcar esta cabecera para inclusión única
+```
+
+**Relaciones:**
+
+* Protege todo <a href="#cid-13">CID-13</a>.
+* Asegura que <a href="#cid-13-05">CID-13-05</a> a <a href="#cid-13-09">CID-13-09</a> no se dupliquen al incluir la cabecera desde varios módulos.
+
+---
+
+### <a id="cid-13-02"></a>CID-13-02
+
+**Qué hace:**
+Incluye los tipos de texto usados por la interfaz pública del panel.
+
+**Cómo funciona:**
+Incorpora `<string>` para disponer de `std::wstring`, tipo usado en varias funciones públicas de la superposición para recibir texto legado y el último asentado mostrado en el panel.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de cadenas anchas
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-13">CID-13</a>.
+* Da soporte directo a <a href="#cid-13-06">CID-13-06</a>.
+
+---
+
+### <a id="cid-13-03"></a>CID-13-03
+
+**Qué hace:**
+Incluye los tipos base de Windows usados para ventana, instancia y rectángulos.
+
+**Cómo funciona:**
+Incorpora `<windows.h>` para disponer de tipos como `HINSTANCE` y `RECT`, necesarios en varias firmas públicas de la superposición.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-13">CID-13</a>.
+* Da soporte directo a <a href="#cid-13-05">CID-13-05</a> y <a href="#cid-13-08">CID-13-08</a>.
+
+---
+
+### <a id="cid-13-04"></a>CID-13-04
+
+**Qué hace:**
+Incluye la definición del estado visual de bitácora consumido por la superposición.
+
+**Cómo funciona:**
+Conecta esta interfaz con `bitacora_cid.h`, desde donde se obtiene la definición completa de `EstadoVisualBitacoraCID`. Gracias a ello, la superposición puede exponer una API moderna basada en estado visual autoritativo.
+
+**Pseudocódigo:**
+
+```text
+incluir definición del estado visual de bitácora
+```
+
+**Relaciones:**
+
+* Da soporte directo a <a href="#cid-13-07">CID-13-07</a>.
+* Enlaza esta cabecera con el módulo <code>bitacora_cid.h</code>.
+
+---
+
+### <a id="cid-13-05"></a>CID-13-05
+
+**Qué hace:**
+Declara el arranque y la detención de la superposición visual principal del sistema CID.
+
+**Cómo funciona:**
+Expone dos funciones públicas: `IniciarSuperposicionCID`, que recibe la instancia del proceso para crear y preparar la ventana visual, y `DetenerSuperposicionCID`, que apaga el subsistema y libera sus recursos internos.
+
+**Pseudocódigo:**
+
+```text
+declarar función para iniciar la superposición
+declarar función para detener la superposición
+```
+
+**Relaciones:**
+
+* Usa el tipo Win32 incluido en <a href="#cid-13-03">CID-13-03</a>.
+* Se implementa en <a href="#cid-12-53">CID-12-53</a> y <a href="#cid-12-57">CID-12-57</a>.
+* Forma parte del ciclo de vida público del subsistema visual.
+
+---
+
+### <a id="cid-13-06"></a>CID-13-06
+
+**Qué hace:**
+Declara la compatibilidad temporal con el flujo heredado basado en texto simple.
+
+**Cómo funciona:**
+Expone dos funciones públicas que aceptan cadenas anchas: una para actualizar la bitácora textual heredada y otra para actualizar el último asentado visible. Estas funciones permiten mantener el panel compatible con el flujo antiguo mientras convive con la API visual moderna.
+
+**Pseudocódigo:**
+
+```text
+declarar función para actualizar bitácora textual heredada
+declarar función para actualizar último asentado textual
+```
+
+**Relaciones:**
+
+* Usa el soporte de texto incluido en <a href="#cid-13-02">CID-13-02</a>.
+* Se implementa en <a href="#cid-12-58">CID-12-58</a> y <a href="#cid-12-59">CID-12-59</a>.
+* Representa la capa legacy frente a la API moderna de <a href="#cid-13-07">CID-13-07</a>.
+
+---
+
+### <a id="cid-13-07"></a>CID-13-07
+
+**Qué hace:**
+Declara la API visual moderna basada en estado autoritativo y notificación de error.
+
+**Cómo funciona:**
+Expone una función para sustituir el estado visual completo de la superposición mediante un `EstadoVisualBitacoraCID` y otra para activar temporalmente el efecto visual de error de acorde. Esto permite que el panel trabaje con una representación rica y autoritativa de la bitácora moderna.
+
+**Pseudocódigo:**
+
+```text
+declarar función para fijar estado visual autoritativo
+declarar función para notificar error visual de acorde
+```
+
+**Relaciones:**
+
+* Usa el tipo incluido en <a href="#cid-13-04">CID-13-04</a>.
+* Se implementa en <a href="#cid-12-60">CID-12-60</a> y <a href="#cid-12-61">CID-12-61</a>.
+* Sustituye progresivamente el flujo textual heredado de <a href="#cid-13-06">CID-13-06</a>.
+
+---
+
+### <a id="cid-13-08"></a>CID-13-08
+
+**Qué hace:**
+Declara la API de visibilidad y posicionamiento del panel respecto al contexto activo.
+
+**Cómo funciona:**
+Expone una función para establecer si el panel debe estar visible y otra para actualizar el rectángulo de anclaje usado al colocarlo cerca del caret o del control activo. Estas llamadas no dibujan directamente, sino que comunican el estado deseado al subsistema visual.
+
+**Pseudocódigo:**
+
+```text
+declarar función para fijar visibilidad del panel
+declarar función para fijar rectángulo de anclaje
+```
+
+**Relaciones:**
+
+* Usa el tipo `RECT` incluido en <a href="#cid-13-03">CID-13-03</a>.
+* Se implementa en <a href="#cid-12-62">CID-12-62</a> y <a href="#cid-12-63">CID-12-63</a>.
+* Controla parte del layout y posicionamiento ejecutado internamente por la superposición.
+
+---
+
+### <a id="cid-13-09"></a>CID-13-09
+
+**Qué hace:**
+Declara el cambio al modo visual compacto que sustituye el panel grande por un aviso mínimo.
+
+**Cómo funciona:**
+Expone una función pública que activa o desactiva el modo QWERTY compacto. Cuando este estado cambia, la implementación ajusta el tamaño, el contenido y el estilo visual del panel para mostrar una versión reducida.
+
+**Pseudocódigo:**
+
+```text
+declarar función para activar o desactivar modo QWERTY compacto
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-12-64">CID-12-64</a>.
+* Completa junto a <a href="#cid-13-08">CID-13-08</a> la API pública de control visual del panel.
 
