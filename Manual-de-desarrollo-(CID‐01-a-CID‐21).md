@@ -85,9 +85,9 @@ Después de esa cabecera, la plantilla se organiza en cuatro apartados. El apart
 
 ## CID-01
 
-La referencia <a href="#cid-01">CID-01</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/main.cpp"><code>main.cpp</code></a>. Este archivo actúa como punto de entrada del motor CID. Su responsabilidad principal es preparar el entorno de arranque, validar los recursos base necesarios, iniciar los módulos principales del sistema y mantener el bucle principal de mensajes de Windows hasta el cierre del proceso.
+La referencia <a href="#cid-01">CID-01</a> corresponde al archivo <code>main.cpp</code>. Este archivo actúa como punto de entrada del motor CID. Su responsabilidad principal es preparar el entorno de arranque, validar los recursos base necesarios, iniciar los módulos principales del sistema y mantener el bucle principal de mensajes de Windows hasta el cierre del proceso.
 
-Dentro de <a href="#cid-01">CID-01</a> también se centraliza la secuencia de apagado ordenado del motor. Por eso aquí se concentran tanto la resolución de rutas críticas como el arranque de la superposición, el panel contextual, el teclado, el detector de acordes, el gestor de asentado y el diccionario base. En términos prácticos, <a href="#cid-01">CID-01</a> es la pieza que ensambla el resto del sistema y coordina su ciclo de vida.
+Dentro de <a href="#cid-01">CID-01</a> también se centraliza la secuencia de apagado ordenado del motor. Por eso aquí se concentran tanto la resolución de rutas críticas como el arranque de la superposición, el panel contextual, el teclado, el detector de acordes, el gestor de asentado y el diccionario base. En esta versión, además, <a href="#cid-01">CID-01</a> incorpora el control de instancia única del proceso para impedir que varias copias del motor se ejecuten a la vez y provoquen comportamientos erráticos en la captura e inyección de entrada.
 
 ### Índice interno de bloques
 
@@ -135,28 +135,32 @@ Dentro de <a href="#cid-01">CID-01</a> también se centraliza la secuencia de ap
 * <a href="#cid-01-42">CID-01-42</a>
 * <a href="#cid-01-43">CID-01-43</a>
 * <a href="#cid-01-44">CID-01-44</a>
+* <a href="#cid-01-45">CID-01-45</a>
+* <a href="#cid-01-46">CID-01-46</a>
+* <a href="#cid-01-47">CID-01-47</a>
 
 ---
 
 ### <a id="cid-01-01"></a>CID-01-01
 
-**Qué hace:**  
+**Qué hace:**
 Incluye las cabeceras base del sistema y de la biblioteca estándar que necesita el punto de entrada del motor para trabajar con Windows, cadenas y contenedores simples.
 
-**Cómo funciona:**  
+**Cómo funciona:**
 Este bloque habilita el acceso a la API Win32 y a tipos estándar usados en el resto del archivo, como `std::wstring`. No contiene lógica ejecutable, pero define dependencias mínimas necesarias para compilar el arranque del motor.
 
-**Pseudocódigo:**  
-```text
+**Pseudocódigo:**
+
+```text id="cid0101"
 incluir API de Windows
 incluir soporte de cadenas
 incluir soporte de vectores
-````
+```
 
 **Relaciones:**
 
 * Prepara el entorno de compilación para todo <a href="#cid-01">CID-01</a>.
-* Da soporte indirecto a <a href="#cid-01-04">CID-01-04</a>, <a href="#cid-01-05">CID-01-05</a>, <a href="#cid-01-06">CID-01-06</a> y el resto de bloques con lógica Win32.
+* Da soporte indirecto a <a href="#cid-01-05">CID-01-05</a>, <a href="#cid-01-06">CID-01-06</a>, <a href="#cid-01-07">CID-01-07</a> y al resto de bloques con lógica Win32.
 
 ---
 
@@ -170,15 +174,14 @@ Este bloque conecta `main.cpp` con los subsistemas principales: teclado, detecto
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0102"
 incluir módulos internos del motor
 habilitar acceso a arranque, parada y conexión entre subsistemas
 ```
 
 **Relaciones:**
 
-* Da acceso a <a href="#cid-01-11">CID-01-11</a>, <a href="#cid-01-16">CID-01-16</a>, <a href="#cid-01-17">CID-01-17</a>, <a href="#cid-01-22">CID-01-22</a>, <a href="#cid-01-23">CID-01-23</a>, <a href="#cid-01-32">CID-01-32</a>, <a href="#cid-01-33">CID-01-33</a>, <a href="#cid-01-34">CID-01-34</a> y <a href="#cid-01-35">CID-01-35</a>.
-* Enlaza con archivos como <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Da acceso a <a href="#cid-01-12">CID-01-12</a>, <a href="#cid-01-18">CID-01-18</a>, <a href="#cid-01-19">CID-01-19</a>, <a href="#cid-01-24">CID-01-24</a>, <a href="#cid-01-25">CID-01-25</a>, <a href="#cid-01-34">CID-01-34</a>, <a href="#cid-01-35">CID-01-35</a>, <a href="#cid-01-36">CID-01-36</a> y <a href="#cid-01-37">CID-01-37</a>.
 
 ---
 
@@ -192,49 +195,70 @@ Se asignan dos constantes enteras estables que luego se usan al registrar las ho
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0103"
 definir ID de hotkey de salida
 definir ID de hotkey de cambio de modo
 ```
 
 **Relaciones:**
 
-* Usado por <a href="#cid-01-14">CID-01-14</a>, <a href="#cid-01-15">CID-01-15</a>, <a href="#cid-01-39">CID-01-39</a>, <a href="#cid-01-40">CID-01-40</a> y <a href="#cid-01-43">CID-01-43</a>.
+* Usado por <a href="#cid-01-12">CID-01-12</a>, <a href="#cid-01-16">CID-01-16</a>, <a href="#cid-01-17">CID-01-17</a>, <a href="#cid-01-41">CID-01-41</a>, <a href="#cid-01-42">CID-01-42</a> y <a href="#cid-01-45">CID-01-45</a>.
 
 ---
 
 ### <a id="cid-01-04"></a>CID-01-04
 
 **Qué hace:**
-Proporciona una función auxiliar mínima para escribir mensajes de depuración en la salida del depurador de Windows.
+Define el nombre global del mutex que impide ejecutar varias instancias simultáneas del motor.
 
 **Cómo funciona:**
-Recibe una cadena ancha, la envía mediante `OutputDebugStringW` y añade un salto de línea como segunda escritura. Con esto unifica el registro básico del archivo sin repetir código de depuración cada vez.
+Declara una cadena constante usada al crear el mutex de instancia única. Ese nombre actúa como identidad compartida del proceso en el sistema local, permitiendo detectar si ya existe otra instancia activa del motor.
 
 **Pseudocódigo:**
 
-```text
-enviar texto al depurador
-enviar salto de línea
+```text id="cid0104"
+definir nombre global del mutex de instancia única
 ```
 
 **Relaciones:**
 
-* Usado por <a href="#cid-01-13">CID-01-13</a>, <a href="#cid-01-21">CID-01-21</a>, <a href="#cid-01-24">CID-01-24</a>, <a href="#cid-01-29">CID-01-29</a>, <a href="#cid-01-39">CID-01-39</a> y <a href="#cid-01-44">CID-01-44</a>.
+* Es usado por <a href="#cid-01-15">CID-01-15</a>.
+* Introduce la política de instancia única dentro de <a href="#cid-01">CID-01</a>.
 
 ---
 
 ### <a id="cid-01-05"></a>CID-01-05
 
 **Qué hace:**
-Valida si una ruta existe y corresponde a un archivo real, no a un directorio.
+Envía una línea de texto al depurador de Windows para registrar actividad interna.
+
+**Cómo funciona:**
+Recibe una cadena ancha, la envía mediante `OutputDebugStringW` y añade un salto de línea como segunda escritura. Con esto unifica el registro básico del archivo sin repetir código de depuración cada vez.
+
+**Pseudocódigo:**
+
+```text id="cid0105"
+enviar texto al depurador
+enviar salto de línea
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-01-14">CID-01-14</a>, <a href="#cid-01-23">CID-01-23</a>, <a href="#cid-01-26">CID-01-26</a>, <a href="#cid-01-31">CID-01-31</a>, <a href="#cid-01-41">CID-01-41</a> y <a href="#cid-01-47">CID-01-47</a>.
+
+---
+
+### <a id="cid-01-06"></a>CID-01-06
+
+**Qué hace:**
+Comprueba si una ruta apunta a un archivo existente y descarta directorios.
 
 **Cómo funciona:**
 Consulta los atributos del sistema de archivos con `GetFileAttributesW`. Si la consulta falla, la ruta no existe. Si la consulta tiene éxito pero el atributo indica directorio, la ruta tampoco se acepta como archivo válido.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0106"
 leer atributos de la ruta
 si la ruta no existe:
     devolver falso
@@ -245,21 +269,21 @@ devolver verdadero
 
 **Relaciones:**
 
-* Usado por <a href="#cid-01-08">CID-01-08</a>, <a href="#cid-01-20">CID-01-20</a> y <a href="#cid-01-22">CID-01-22</a>.
+* Usado por <a href="#cid-01-09">CID-01-09</a>, <a href="#cid-01-22">CID-01-22</a> y <a href="#cid-01-24">CID-01-24</a>.
 
 ---
 
-### <a id="cid-01-06"></a>CID-01-06
+### <a id="cid-01-07"></a>CID-01-07
 
 **Qué hace:**
-Resuelve la carpeta base desde la que se ejecuta el motor.
+Obtiene el directorio donde se encuentra el ejecutable actual del motor.
 
 **Cómo funciona:**
 Obtiene la ruta completa del ejecutable actual con `GetModuleFileNameW`, la convierte en `std::wstring` y elimina el nombre del archivo para quedarse solo con el directorio contenedor. Esa carpeta sirve como base para construir rutas relativas a recursos críticos.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0107"
 obtener ruta completa del ejecutable
 quedarse con el directorio padre
 devolver directorio
@@ -267,21 +291,21 @@ devolver directorio
 
 **Relaciones:**
 
-* Usado por <a href="#cid-01-08">CID-01-08</a>, <a href="#cid-01-09">CID-01-09</a>, <a href="#cid-01-10">CID-01-10</a> y <a href="#cid-01-28">CID-01-28</a>.
+* Usado por <a href="#cid-01-09">CID-01-09</a>, <a href="#cid-01-10">CID-01-10</a>, <a href="#cid-01-11">CID-01-11</a> y <a href="#cid-01-30">CID-01-30</a>.
 
 ---
 
-### <a id="cid-01-07"></a>CID-01-07
+### <a id="cid-01-08"></a>CID-01-08
 
 **Qué hace:**
-Construye rutas completas a partir de dos fragmentos, asegurando que el separador entre ambos sea correcto.
+Une dos fragmentos de ruta garantizando un separador válido entre ambos.
 
 **Cómo funciona:**
 Si la primera parte está vacía devuelve directamente la segunda. Si la primera ya termina en barra o contrabarra, concatena sin añadir nada. En caso contrario inserta una contrabarra intermedia.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0108"
 si la primera parte está vacía:
     devolver la segunda
 si la primera parte ya termina en separador:
@@ -291,21 +315,21 @@ devolver primera parte + separador + segunda parte
 
 **Relaciones:**
 
-* Usado por <a href="#cid-01-08">CID-01-08</a>, <a href="#cid-01-09">CID-01-09</a> y <a href="#cid-01-10">CID-01-10</a>.
+* Usado por <a href="#cid-01-09">CID-01-09</a>, <a href="#cid-01-10">CID-01-10</a> y <a href="#cid-01-11">CID-01-11</a>.
 
 ---
 
-### <a id="cid-01-08"></a>CID-01-08
+### <a id="cid-01-09"></a>CID-01-09
 
 **Qué hace:**
-Intenta localizar el diccionario base del motor en la ruta esperada y, opcionalmente, registra qué ruta se ha probado.
+Resuelve la ruta del diccionario base `cid0.cid` y devuelve también el trazado probado.
 
 **Cómo funciona:**
 Parte del directorio del ejecutable, construye la ruta `Diccionarios\cid0.cid` y la escribe en el buffer de trazado si este existe. Después comprueba si el archivo está presente. Si lo está, devuelve la ruta válida; si no, devuelve una cadena vacía.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0109"
 obtener directorio del ejecutable
 construir ruta a Diccionarios/cid0.cid
 si hay buffer de trazado:
@@ -317,22 +341,22 @@ devolver vacío
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-05">CID-01-05</a>, <a href="#cid-01-06">CID-01-06</a> y <a href="#cid-01-07">CID-01-07</a>.
-* Es llamado desde <a href="#cid-01-27">CID-01-27</a>.
+* Usa <a href="#cid-01-06">CID-01-06</a>, <a href="#cid-01-07">CID-01-07</a> y <a href="#cid-01-08">CID-01-08</a>.
+* Es llamado desde <a href="#cid-01-29">CID-01-29</a>.
 
 ---
 
-### <a id="cid-01-09"></a>CID-01-09
+### <a id="cid-01-10"></a>CID-01-10
 
 **Qué hace:**
-Construye la ruta esperada del archivo `keyboard-layout.json`.
+Resuelve la ruta del archivo de layout visual del teclado CID.
 
 **Cómo funciona:**
 Toma como base el directorio del ejecutable y concatena el nombre del archivo de layout. No valida su existencia; solo resuelve la ubicación esperada.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0110"
 obtener directorio del ejecutable
 unir con keyboard-layout.json
 devolver ruta
@@ -340,22 +364,22 @@ devolver ruta
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-06">CID-01-06</a> y <a href="#cid-01-07">CID-01-07</a>.
-* Es llamado desde <a href="#cid-01-19">CID-01-19</a>.
+* Usa <a href="#cid-01-07">CID-01-07</a> y <a href="#cid-01-08">CID-01-08</a>.
+* Es llamado desde <a href="#cid-01-21">CID-01-21</a>.
 
 ---
 
-### <a id="cid-01-10"></a>CID-01-10
+### <a id="cid-01-11"></a>CID-01-11
 
 **Qué hace:**
-Construye la ruta esperada del archivo `keyboard-calibration.json`.
+Resuelve la ruta del archivo de calibración persistente del teclado CID.
 
 **Cómo funciona:**
 Usa el directorio del ejecutable como base y concatena el nombre del archivo de calibración persistente. Su cometido es centralizar la ruta para evitar duplicación dentro del arranque.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0111"
 obtener directorio del ejecutable
 unir con keyboard-calibration.json
 devolver ruta
@@ -363,22 +387,22 @@ devolver ruta
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-06">CID-01-06</a> y <a href="#cid-01-07">CID-01-07</a>.
-* Es llamado desde <a href="#cid-01-19">CID-01-19</a>.
+* Usa <a href="#cid-01-07">CID-01-07</a> y <a href="#cid-01-08">CID-01-08</a>.
+* Es llamado desde <a href="#cid-01-21">CID-01-21</a>.
 
 ---
 
-### <a id="cid-01-11"></a>CID-01-11
+### <a id="cid-01-12"></a>CID-01-12
 
 **Qué hace:**
-Centraliza la secuencia de limpieza de emergencia usada cuando el arranque falla tras haber iniciado parcialmente algunos módulos.
+Ejecuta la limpieza de emergencia deteniendo módulos activos, liberando hotkeys y soltando el mutex.
 
 **Cómo funciona:**
-Detiene explícitamente los subsistemas que pueden haber quedado activos y luego libera las hotkeys registradas, pero solo si cada una se registró correctamente. Así evita fugas de estado parcial antes de abandonar el proceso.
+Detiene explícitamente los subsistemas que pueden haber quedado activos, libera las hotkeys si llegaron a registrarse y cierra el handle del mutex de instancia única si existe. Así evita dejar recursos vivos cuando el arranque falla a mitad de camino.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0112"
 detener teclado
 detener detector
 detener gestor de asentado
@@ -388,27 +412,30 @@ si la hotkey de salida existe:
     liberarla
 si la hotkey de cambio de modo existe:
     liberarla
+si existe mutex de instancia:
+    cerrarlo
 ```
 
 **Relaciones:**
 
-* Llama a funciones de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/gestor_asentado.h"><code>gestor_asentado.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
-* Es usado por <a href="#cid-01-20">CID-01-20</a>, <a href="#cid-01-22">CID-01-22</a>, <a href="#cid-01-23">CID-01-23</a>, <a href="#cid-01-28">CID-01-28</a>, <a href="#cid-01-31">CID-01-31</a>, <a href="#cid-01-32">CID-01-32</a>, <a href="#cid-01-33">CID-01-33</a> y <a href="#cid-01-35">CID-01-35</a>.
+* Es usado por <a href="#cid-01-22">CID-01-22</a>, <a href="#cid-01-24">CID-01-24</a>, <a href="#cid-01-25">CID-01-25</a>, <a href="#cid-01-30">CID-01-30</a>, <a href="#cid-01-33">CID-01-33</a>, <a href="#cid-01-34">CID-01-34</a>, <a href="#cid-01-35">CID-01-35</a> y <a href="#cid-01-37">CID-01-37</a>.
+* Amplía la limpieza fatal anterior incorporando el recurso de instancia única.
 
 ---
 
-### <a id="cid-01-12"></a>CID-01-12
+### <a id="cid-01-13"></a>CID-01-13
 
 **Qué hace:**
 Define el punto de entrada real del proceso y concentra toda la secuencia de arranque, operación y cierre del motor CID.
 
 **Cómo funciona:**
-La función `wWinMain` ejecuta el flujo completo del proceso: registra trazas iniciales, intenta reservar hotkeys, inicia la UI de soporte, comprueba recursos obligatorios, ejecuta setup si hace falta, carga calibración y diccionario, arranca los subsistemas principales, entra en el bucle de mensajes y, al salir, detiene y libera todo de forma ordenada.
+La función `wWinMain` ejecuta el flujo completo del proceso: registra trazas iniciales, asegura instancia única, intenta reservar hotkeys, inicia la UI de soporte, comprueba recursos obligatorios, ejecuta setup si hace falta, carga calibración y diccionario, arranca los subsistemas principales, entra en el bucle de mensajes y, al salir, detiene y libera todo de forma ordenada.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0113"
 registrar estado inicial
+asegurar instancia única
 registrar hotkeys
 iniciar superposición y panel
 validar layout y calibración
@@ -418,17 +445,18 @@ entrar en bucle de mensajes
 al salir:
     detener módulos
     liberar hotkeys
+    cerrar mutex
     terminar
 ```
 
 **Relaciones:**
 
-* Contiene internamente <a href="#cid-01-13">CID-01-13</a> a <a href="#cid-01-44">CID-01-44</a>.
-* Usa como helpers previos <a href="#cid-01-04">CID-01-04</a> a <a href="#cid-01-11">CID-01-11</a>.
+* Contiene internamente <a href="#cid-01-14">CID-01-14</a> a <a href="#cid-01-47">CID-01-47</a>.
+* Usa como helpers previos <a href="#cid-01-05">CID-01-05</a> a <a href="#cid-01-12">CID-01-12</a>.
 
 ---
 
-### <a id="cid-01-13"></a>CID-01-13
+### <a id="cid-01-14"></a>CID-01-14
 
 **Qué hace:**
 Emite las primeras trazas de depuración del proceso para dejar constancia del arranque y de los atajos principales disponibles.
@@ -438,7 +466,7 @@ Llama varias veces al helper de log con mensajes fijos que describen el inicio d
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0114"
 escribir mensaje de arranque
 escribir hotkey de salida
 escribir hotkey de cambio de modo
@@ -447,22 +475,51 @@ escribir dónde ver logs
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-04">CID-01-04</a>.
-* Está dentro de <a href="#cid-01-12">CID-01-12</a>.
+* Usa <a href="#cid-01-05">CID-01-05</a>.
+* Está dentro de <a href="#cid-01-13">CID-01-13</a>.
 
 ---
 
-### <a id="cid-01-14"></a>CID-01-14
+### <a id="cid-01-15"></a>CID-01-15
 
 **Qué hace:**
-Intenta registrar la combinación global de salida del motor.
+Crea el mutex de instancia única y aborta si ya existe otro Motor CID activo.
+
+**Cómo funciona:**
+Llama a `CreateMutexW` con el nombre global del motor. Si ni siquiera puede crear el mutex, muestra un error y termina. Si el mutex existe pero `GetLastError()` informa `ERROR_ALREADY_EXISTS`, concluye que ya hay otra instancia abierta, informa al usuario y sale sin arrancar una copia nueva.
+
+**Pseudocódigo:**
+
+```text id="cid0115"
+crear mutex de instancia única
+si no se pudo crear:
+    mostrar error
+    salir con error
+si el mutex ya existía:
+    informar que el motor ya está abierto
+    cerrar mutex
+    salir normalmente
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-01-04">CID-01-04</a>.
+* Precede a <a href="#cid-01-16">CID-01-16</a>.
+* Es el bloque nuevo que evita las múltiples instancias simultáneas del motor.
+
+---
+
+### <a id="cid-01-16"></a>CID-01-16
+
+**Qué hace:**
+Registra la hotkey global de salida y avisa si no se puede reservar.
 
 **Cómo funciona:**
 Llama a `RegisterHotKey` con el identificador de salida y la combinación `Ctrl + Shift + F9`. Guarda el resultado en una bandera booleana y, si falla, registra una advertencia pero no aborta el arranque.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0116"
 intentar registrar hotkey de salida
 si falla:
     escribir advertencia
@@ -470,22 +527,22 @@ si falla:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-03">CID-01-03</a> y <a href="#cid-01-04">CID-01-04</a>.
-* Su resultado se usa en <a href="#cid-01-11">CID-01-11</a>, <a href="#cid-01-16">CID-01-16</a>, <a href="#cid-01-17">CID-01-17</a>, <a href="#cid-01-39">CID-01-39</a> y <a href="#cid-01-43">CID-01-43</a>.
+* Usa <a href="#cid-01-03">CID-01-03</a> y <a href="#cid-01-05">CID-01-05</a>.
+* Su resultado se usa en <a href="#cid-01-12">CID-01-12</a>, <a href="#cid-01-18">CID-01-18</a>, <a href="#cid-01-19">CID-01-19</a>, <a href="#cid-01-41">CID-01-41</a> y <a href="#cid-01-45">CID-01-45</a>.
 
 ---
 
-### <a id="cid-01-15"></a>CID-01-15
+### <a id="cid-01-17"></a>CID-01-17
 
 **Qué hace:**
-Intenta registrar la combinación global que alterna entre modo CID y modo QWERTY.
+Registra la hotkey global de cambio de modo y avisa si no se puede reservar.
 
 **Cómo funciona:**
 Registra la hotkey `Ctrl + Shift + F11`, almacena el resultado y, si no puede reservarla, emite una advertencia pero permite que el motor siga arrancando.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0117"
 intentar registrar hotkey de cambio de modo
 si falla:
     escribir advertencia
@@ -493,72 +550,73 @@ si falla:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-03">CID-01-03</a> y <a href="#cid-01-04">CID-01-04</a>.
-* Su resultado se usa en <a href="#cid-01-11">CID-01-11</a>, <a href="#cid-01-16">CID-01-16</a>, <a href="#cid-01-17">CID-01-17</a>, <a href="#cid-01-40">CID-01-40</a> y <a href="#cid-01-43">CID-01-43</a>.
-
----
-
-### <a id="cid-01-16"></a>CID-01-16
-
-**Qué hace:**
-Arranca la superposición visual principal del motor y detiene el inicio si ese componente no puede crearse.
-
-**Cómo funciona:**
-Invoca `IniciarSuperposicionCID` con la instancia del proceso. Si el arranque falla, muestra un mensaje de error, libera las hotkeys que se hubieran reservado y termina el proceso con código de error.
-
-**Pseudocódigo:**
-
-```text
-si no se puede iniciar la superposición:
-    mostrar error
-    liberar hotkeys si existen
-    salir con error
-```
-
-**Relaciones:**
-
-* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
-* Usa resultados de <a href="#cid-01-14">CID-01-14</a> y <a href="#cid-01-15">CID-01-15</a>.
-* Precede a <a href="#cid-01-17">CID-01-17</a>.
-
----
-
-### <a id="cid-01-17"></a>CID-01-17
-
-**Qué hace:**
-Arranca el panel contextual de texto, que complementa a la superposición principal.
-
-**Cómo funciona:**
-Llama a `IniciarPanelContextoTexto`. Si falla, muestra un mensaje de error, detiene la superposición ya iniciada, libera hotkeys y termina el proceso con error.
-
-**Pseudocódigo:**
-
-```text
-si no se puede iniciar el panel contextual:
-    mostrar error
-    detener superposición
-    liberar hotkeys si existen
-    salir con error
-```
-
-**Relaciones:**
-
-* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
-* Depende de que <a href="#cid-01-16">CID-01-16</a> haya tenido éxito.
+* Usa <a href="#cid-01-03">CID-01-03</a> y <a href="#cid-01-05">CID-01-05</a>.
+* Su resultado se usa en <a href="#cid-01-12">CID-01-12</a>, <a href="#cid-01-18">CID-01-18</a>, <a href="#cid-01-19">CID-01-19</a>, <a href="#cid-01-42">CID-01-42</a> y <a href="#cid-01-45">CID-01-45</a>.
 
 ---
 
 ### <a id="cid-01-18"></a>CID-01-18
 
 **Qué hace:**
-Establece el estado visual inicial que la superposición debe mostrar justo después de arrancar.
+Inicia la superposición visual principal y aborta si no puede arrancar.
+
+**Cómo funciona:**
+Invoca `IniciarSuperposicionCID` con la instancia del proceso. Si el arranque falla, muestra un mensaje de error, libera las hotkeys que se hubieran reservado, cierra el mutex y termina el proceso con código de error.
+
+**Pseudocódigo:**
+
+```text id="cid0118"
+si no se puede iniciar la superposición:
+    mostrar error
+    liberar hotkeys si existen
+    cerrar mutex
+    salir con error
+```
+
+**Relaciones:**
+
+* Usa resultados de <a href="#cid-01-16">CID-01-16</a> y <a href="#cid-01-17">CID-01-17</a>.
+* Depende de que <a href="#cid-01-15">CID-01-15</a> haya permitido continuar.
+
+---
+
+### <a id="cid-01-19"></a>CID-01-19
+
+**Qué hace:**
+Inicia el panel contextual de texto y revierte la superposición si falla.
+
+**Cómo funciona:**
+Llama a `IniciarPanelContextoTexto`. Si falla, muestra un mensaje de error, detiene la superposición ya iniciada, libera hotkeys, cierra el mutex y termina el proceso con error.
+
+**Pseudocódigo:**
+
+```text id="cid0119"
+si no se puede iniciar el panel contextual:
+    mostrar error
+    detener superposición
+    liberar hotkeys si existen
+    cerrar mutex
+    salir con error
+```
+
+**Relaciones:**
+
+* Depende de que <a href="#cid-01-18">CID-01-18</a> haya tenido éxito.
+* Usa el mismo patrón de liberación temprana que el resto del arranque.
+
+---
+
+### <a id="cid-01-20"></a>CID-01-20
+
+**Qué hace:**
+Inicializa el estado visual base de la superposición según el modo activo actual.
 
 **Cómo funciona:**
 Inicializa la bitácora visual como vacía, actualiza el texto del último asentado con el modo actual y sincroniza la bandera visual de modo QWERTY según el estado interno del sistema.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0120"
 mostrar bitácora vacía
 mostrar modo actual
 actualizar bandera visual de modo QWERTY
@@ -566,23 +624,22 @@ actualizar bandera visual de modo QWERTY
 
 **Relaciones:**
 
-* Usa funciones de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
-* Consulta el estado de modo del teclado.
-* Prepara el estado antes de <a href="#cid-01-19">CID-01-19</a>.
+* Usa funciones de la superposición.
+* Prepara el estado antes de <a href="#cid-01-21">CID-01-21</a>.
 
 ---
 
-### <a id="cid-01-19"></a>CID-01-19
+### <a id="cid-01-21"></a>CID-01-21
 
 **Qué hace:**
-Obtiene las rutas base necesarias para trabajar con el layout visual del teclado y su calibración persistente.
+Resuelve las rutas de layout visual y calibración necesarias para el sistema de teclado.
 
 **Cómo funciona:**
 Llama a los helpers de resolución de rutas y guarda los resultados en constantes locales que se reutilizan en los bloques posteriores de validación, setup y carga de calibración.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0121"
 resolver ruta del layout
 resolver ruta de la calibración
 guardar ambas rutas
@@ -590,22 +647,22 @@ guardar ambas rutas
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-09">CID-01-09</a> y <a href="#cid-01-10">CID-01-10</a>.
-* Alimenta a <a href="#cid-01-20">CID-01-20</a>, <a href="#cid-01-21">CID-01-21</a>, <a href="#cid-01-22">CID-01-22</a>, <a href="#cid-01-23">CID-01-23</a> y <a href="#cid-01-24">CID-01-24</a>.
+* Usa <a href="#cid-01-10">CID-01-10</a> y <a href="#cid-01-11">CID-01-11</a>.
+* Alimenta a <a href="#cid-01-22">CID-01-22</a> a <a href="#cid-01-26">CID-01-26</a>.
 
 ---
 
-### <a id="cid-01-20"></a>CID-01-20
+### <a id="cid-01-22"></a>CID-01-22
 
 **Qué hace:**
-Comprueba que el archivo `keyboard-layout.json` exista antes de intentar cualquier operación de setup o calibración.
+Verifica que exista el layout visual del teclado antes de continuar con setup o calibración.
 
 **Cómo funciona:**
 Valida la ruta resuelta del layout. Si el archivo falta, construye un mensaje detallado con la ruta esperada, informa al usuario y ejecuta una limpieza fatal antes de abortar el arranque.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0122"
 si no existe el layout:
     construir mensaje con ruta esperada
     mostrar error
@@ -615,44 +672,44 @@ si no existe el layout:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-05">CID-01-05</a>, <a href="#cid-01-11">CID-01-11</a> y datos de <a href="#cid-01-19">CID-01-19</a>.
-* Precede a <a href="#cid-01-21">CID-01-21</a>.
+* Usa <a href="#cid-01-06">CID-01-06</a>, <a href="#cid-01-12">CID-01-12</a> y datos de <a href="#cid-01-21">CID-01-21</a>.
+* Precede a <a href="#cid-01-23">CID-01-23</a>.
 
 ---
 
-### <a id="cid-01-21"></a>CID-01-21
+### <a id="cid-01-23"></a>CID-01-23
 
 **Qué hace:**
-Deja constancia en la salida de depuración de la ruta exacta del layout visual encontrado.
+Registra la ruta detectada del layout visual del teclado.
 
 **Cómo funciona:**
 Compone un mensaje con la ruta ya validada y lo envía al helper de log. Sirve como traza útil para inspección y diagnóstico del arranque.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0123"
 construir mensaje con ruta de layout
 escribir log
 ```
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-04">CID-01-04</a>.
-* Se apoya en la ruta validada por <a href="#cid-01-20">CID-01-20</a>.
+* Usa <a href="#cid-01-05">CID-01-05</a>.
+* Se apoya en la ruta validada por <a href="#cid-01-22">CID-01-22</a>.
 
 ---
 
-### <a id="cid-01-22"></a>CID-01-22
+### <a id="cid-01-24"></a>CID-01-24
 
 **Qué hace:**
-Lanza el proceso de setup del teclado cuando todavía no existe una calibración persistente.
+Ejecuta el setup de teclado si aún no existe un archivo de calibración persistido.
 
 **Cómo funciona:**
 Comprueba si `keyboard-calibration.json` existe. Si no existe, llama al módulo de setup con la ruta objetivo de calibración y un buffer de error. Si el setup falla, informa al usuario, ejecuta limpieza fatal y aborta.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0124"
 si no existe archivo de calibración:
     ejecutar setup de teclado
     si falla:
@@ -663,23 +720,22 @@ si no existe archivo de calibración:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-05">CID-01-05</a>, <a href="#cid-01-11">CID-01-11</a> y datos de <a href="#cid-01-19">CID-01-19</a>.
-* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/setup_teclado_cid.h"><code>setup_teclado_cid.h</code></a>.
-* Precede a <a href="#cid-01-23">CID-01-23</a>.
+* Usa <a href="#cid-01-06">CID-01-06</a>, <a href="#cid-01-12">CID-01-12</a> y datos de <a href="#cid-01-21">CID-01-21</a>.
+* Precede a <a href="#cid-01-25">CID-01-25</a>.
 
 ---
 
-### <a id="cid-01-23"></a>CID-01-23
+### <a id="cid-01-25"></a>CID-01-25
 
 **Qué hace:**
-Carga la calibración persistida del teclado y detiene el arranque si el archivo no puede interpretarse correctamente.
+Carga la calibración de teclado desde disco y aborta si el archivo es inválido o inaccesible.
 
 **Cómo funciona:**
 Llama a `CargarCalibracionTeclado` con la ruta de calibración y un buffer de error. Si la operación falla, construye un mensaje completo con ruta y motivo, lo muestra y ejecuta la limpieza fatal.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0125"
 intentar cargar calibración
 si falla:
     construir mensaje con ruta y error
@@ -690,45 +746,44 @@ si falla:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-11">CID-01-11</a> y datos de <a href="#cid-01-19">CID-01-19</a>.
-* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>.
-* Precede a <a href="#cid-01-24">CID-01-24</a>.
+* Usa <a href="#cid-01-12">CID-01-12</a> y datos de <a href="#cid-01-21">CID-01-21</a>.
+* Precede a <a href="#cid-01-26">CID-01-26</a>.
 
 ---
 
-### <a id="cid-01-24"></a>CID-01-24
+### <a id="cid-01-26"></a>CID-01-26
 
 **Qué hace:**
-Emite una traza de depuración indicando desde qué archivo se cargó la calibración válida.
+Registra la ruta desde la que se cargó correctamente la calibración del teclado.
 
 **Cómo funciona:**
 Compone un mensaje con la ruta de calibración y lo envía al helper de log. Da visibilidad al origen efectivo de la configuración cargada.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0126"
 construir mensaje con ruta de calibración
 escribir log
 ```
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-04">CID-01-04</a>.
-* Se apoya en el éxito de <a href="#cid-01-23">CID-01-23</a>.
+* Usa <a href="#cid-01-05">CID-01-05</a>.
+* Se apoya en el éxito de <a href="#cid-01-25">CID-01-25</a>.
 
 ---
 
-### <a id="cid-01-25"></a>CID-01-25
+### <a id="cid-01-27"></a>CID-01-27
 
 **Qué hace:**
-Crea la bitácora principal del motor y la configura con sus límites iniciales.
+Construye la bitácora principal y ajusta sus límites de historial y líneas visibles.
 
 **Cómo funciona:**
 Instancia un objeto `BitacoraCID`, ajusta el máximo de entradas almacenadas y el número máximo de líneas visibles para la representación en pantalla.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0127"
 crear bitácora
 configurar máximo de historial
 configurar máximo de líneas visuales
@@ -736,44 +791,43 @@ configurar máximo de líneas visuales
 
 **Relaciones:**
 
-* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.h"><code>bitacora_cid.h</code></a>.
-* Su objeto se usa en <a href="#cid-01-26">CID-01-26</a>, <a href="#cid-01-32">CID-01-32</a> y <a href="#cid-01-34">CID-01-34</a>.
+* Su objeto se usa en <a href="#cid-01-28">CID-01-28</a>, <a href="#cid-01-34">CID-01-34</a> y <a href="#cid-01-36">CID-01-36</a>.
 
 ---
 
-### <a id="cid-01-26"></a>CID-01-26
+### <a id="cid-01-28"></a>CID-01-28
 
 **Qué hace:**
-Actualiza la superposición con el estado visual inicial de la bitácora recién creada.
+Sincroniza la superposición con el estado visual inicial vacío de la bitácora.
 
 **Cómo funciona:**
 Consulta el estado visual actual de la bitácora y lo envía a la superposición para que ambos sistemas arranquen sincronizados desde el principio.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0128"
 obtener estado visual de la bitácora
 enviarlo a la superposición
 ```
 
 **Relaciones:**
 
-* Depende de <a href="#cid-01-25">CID-01-25</a>.
-* Usa funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Depende de <a href="#cid-01-27">CID-01-27</a>.
+* Prepara la UI antes de la carga del diccionario.
 
 ---
 
-### <a id="cid-01-27"></a>CID-01-27
+### <a id="cid-01-29"></a>CID-01-29
 
 **Qué hace:**
-Recupera la ruta efectiva del diccionario base y conserva la información de trazado usada para diagnosticar fallos.
+Resuelve la ruta del diccionario base `cid0.cid` y guarda el trazado probado.
 
 **Cómo funciona:**
 Declara buffers locales de trazado y ruta, y delega la resolución al helper específico del diccionario base.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0129"
 crear buffer de trazado
 resolver ruta de cid0
 guardar ruta y trazado
@@ -781,22 +835,22 @@ guardar ruta y trazado
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-08">CID-01-08</a>.
-* Sus resultados se usan en <a href="#cid-01-28">CID-01-28</a>, <a href="#cid-01-29">CID-01-29</a> y <a href="#cid-01-31">CID-01-31</a>.
+* Usa <a href="#cid-01-09">CID-01-09</a>.
+* Sus resultados se usan en <a href="#cid-01-30">CID-01-30</a>, <a href="#cid-01-31">CID-01-31</a> y <a href="#cid-01-33">CID-01-33</a>.
 
 ---
 
-### <a id="cid-01-28"></a>CID-01-28
+### <a id="cid-01-30"></a>CID-01-30
 
 **Qué hace:**
-Interrumpe el arranque cuando no se puede encontrar el diccionario base obligatorio.
+Aborta el arranque si no se localiza el diccionario base requerido por el motor.
 
 **Cómo funciona:**
 Comprueba si la ruta resuelta del diccionario está vacía. Si lo está, construye un mensaje detallado con el directorio del ejecutable y el trazado intentado, lo muestra y ejecuta limpieza fatal.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0130"
 si la ruta del diccionario está vacía:
     construir mensaje con directorio y trazado
     mostrar error
@@ -806,66 +860,65 @@ si la ruta del diccionario está vacía:
 
 **Relaciones:**
 
-* Usa datos de <a href="#cid-01-27">CID-01-27</a>, <a href="#cid-01-06">CID-01-06</a> y <a href="#cid-01-11">CID-01-11</a>.
-* Precede a <a href="#cid-01-29">CID-01-29</a> y <a href="#cid-01-31">CID-01-31</a>.
-
----
-
-### <a id="cid-01-29"></a>CID-01-29
-
-**Qué hace:**
-Emite una traza de depuración con la ruta final del diccionario base encontrado.
-
-**Cómo funciona:**
-Compone un mensaje informativo a partir de la ruta válida y lo envía al sistema de log.
-
-**Pseudocódigo:**
-
-```text
-construir mensaje con ruta del diccionario
-escribir log
-```
-
-**Relaciones:**
-
-* Usa <a href="#cid-01-04">CID-01-04</a>.
-* Se apoya en el éxito de <a href="#cid-01-28">CID-01-28</a>.
-
----
-
-### <a id="cid-01-30"></a>CID-01-30
-
-**Qué hace:**
-Crea el objeto de diccionario que se usará durante la ejecución y prepara un buffer para posibles errores de carga.
-
-**Cómo funciona:**
-Instancia `DiccionarioCID` y declara una cadena ancha para recibir mensajes de error procedentes del proceso de carga desde archivo.
-
-**Pseudocódigo:**
-
-```text
-crear objeto diccionario
-crear buffer de error
-```
-
-**Relaciones:**
-
-* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/diccionario_cid.h"><code>diccionario_cid.h</code></a>.
-* Precede a <a href="#cid-01-31">CID-01-31</a> y <a href="#cid-01-34">CID-01-34</a>.
+* Usa datos de <a href="#cid-01-29">CID-01-29</a>, <a href="#cid-01-07">CID-01-07</a> y <a href="#cid-01-12">CID-01-12</a>.
+* Precede a <a href="#cid-01-31">CID-01-31</a> y <a href="#cid-01-33">CID-01-33</a>.
 
 ---
 
 ### <a id="cid-01-31"></a>CID-01-31
 
 **Qué hace:**
-Carga el diccionario base desde disco y detiene el arranque si el archivo existe pero no puede interpretarse correctamente.
+Registra la ruta válida encontrada para el diccionario base del sistema.
+
+**Cómo funciona:**
+Compone un mensaje informativo a partir de la ruta válida y lo envía al sistema de log.
+
+**Pseudocódigo:**
+
+```text id="cid0131"
+construir mensaje con ruta del diccionario
+escribir log
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-01-05">CID-01-05</a>.
+* Se apoya en el éxito de <a href="#cid-01-30">CID-01-30</a>.
+
+---
+
+### <a id="cid-01-32"></a>CID-01-32
+
+**Qué hace:**
+Instancia el diccionario CID y prepara el buffer de error de carga.
+
+**Cómo funciona:**
+Instancia `DiccionarioCID` y declara una cadena ancha para recibir mensajes de error procedentes del proceso de carga desde archivo.
+
+**Pseudocódigo:**
+
+```text id="cid0132"
+crear objeto diccionario
+crear buffer de error
+```
+
+**Relaciones:**
+
+* Precede a <a href="#cid-01-33">CID-01-33</a> y <a href="#cid-01-36">CID-01-36</a>.
+
+---
+
+### <a id="cid-01-33"></a>CID-01-33
+
+**Qué hace:**
+Carga el diccionario base desde archivo y aborta si el contenido no es válido.
 
 **Cómo funciona:**
 Invoca `CargarDesdeArchivo` sobre el objeto diccionario. Si la operación falla, muestra un mensaje con la ruta y el error recibido, ejecuta limpieza fatal y termina el proceso.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0133"
 intentar cargar diccionario desde archivo
 si falla:
     construir mensaje con ruta y error
@@ -876,23 +929,22 @@ si falla:
 
 **Relaciones:**
 
-* Depende de <a href="#cid-01-27">CID-01-27</a> y <a href="#cid-01-30">CID-01-30</a>.
-* Usa <a href="#cid-01-11">CID-01-11</a>.
-* Precede a <a href="#cid-01-34">CID-01-34</a>.
+* Depende de <a href="#cid-01-29">CID-01-29</a> y <a href="#cid-01-32">CID-01-32</a>.
+* Usa <a href="#cid-01-12">CID-01-12</a>.
 
 ---
 
-### <a id="cid-01-32"></a>CID-01-32
+### <a id="cid-01-34"></a>CID-01-34
 
 **Qué hace:**
-Arranca el gestor de asentado con una configuración inicial de retardo y acceso a la bitácora principal.
+Inicia el gestor de asentado con retardo base y acceso a la bitácora principal.
 
 **Cómo funciona:**
 Llama a `IniciarGestorAsentado` con un retardo base de 400 ms y la referencia a la bitácora. Si el módulo no puede iniciarse, muestra un error, ejecuta limpieza fatal y aborta.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0134"
 iniciar gestor de asentado con retardo y bitácora
 si falla:
     mostrar error
@@ -902,23 +954,22 @@ si falla:
 
 **Relaciones:**
 
-* Usa la bitácora creada en <a href="#cid-01-25">CID-01-25</a>.
-* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/gestor_asentado.h"><code>gestor_asentado.h</code></a>.
-* Precede a <a href="#cid-01-33">CID-01-33</a>.
+* Usa la bitácora creada en <a href="#cid-01-27">CID-01-27</a>.
+* Precede a <a href="#cid-01-35">CID-01-35</a>.
 
 ---
 
-### <a id="cid-01-33"></a>CID-01-33
+### <a id="cid-01-35"></a>CID-01-35
 
 **Qué hace:**
-Arranca el detector de acordes con la ventana temporal usada para agrupar pulsaciones.
+Inicia el detector de acordes con su ventana temporal de reconocimiento.
 
 **Cómo funciona:**
 Llama a `IniciarDetectorAcorde` con un valor de 60 ms. Si falla, informa al usuario, ejecuta limpieza fatal y detiene el arranque.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0135"
 iniciar detector de acordes con ventana temporal
 si falla:
     mostrar error
@@ -928,23 +979,22 @@ si falla:
 
 **Relaciones:**
 
-* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a>.
-* Usa <a href="#cid-01-11">CID-01-11</a>.
-* Precede a <a href="#cid-01-34">CID-01-34</a>.
+* Usa <a href="#cid-01-12">CID-01-12</a>.
+* Precede a <a href="#cid-01-36">CID-01-36</a>.
 
 ---
 
-### <a id="cid-01-34"></a>CID-01-34
+### <a id="cid-01-36"></a>CID-01-36
 
 **Qué hace:**
-Enlaza los objetos y callbacks principales necesarios para que el flujo del motor funcione de forma integrada.
+Conecta la bitácora, el diccionario y el callback de teclado al flujo del motor.
 
 **Cómo funciona:**
 Entrega al sistema el puntero a la bitácora, el puntero al diccionario cargado y el callback que debe recibir los eventos de teclado CID. Este bloque no arranca módulos nuevos, pero establece las conexiones lógicas entre los ya preparados.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0136"
 conectar bitácora al sistema
 conectar diccionario al sistema
 registrar callback de teclado
@@ -952,23 +1002,22 @@ registrar callback de teclado
 
 **Relaciones:**
 
-* Usa la bitácora de <a href="#cid-01-25">CID-01-25</a> y el diccionario de <a href="#cid-01-30">CID-01-30</a>.
-* Llama a funciones de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.h"><code>bitacora_cid.h</code></a>, <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/diccionario_cid.h"><code>diccionario_cid.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>.
-* Precede a <a href="#cid-01-35">CID-01-35</a>.
+* Usa la bitácora de <a href="#cid-01-27">CID-01-27</a> y el diccionario de <a href="#cid-01-32">CID-01-32</a>.
+* Precede a <a href="#cid-01-37">CID-01-37</a>.
 
 ---
 
-### <a id="cid-01-35"></a>CID-01-35
+### <a id="cid-01-37"></a>CID-01-37
 
 **Qué hace:**
-Arranca el subsistema de teclado CID, último paso principal antes de entrar en el bucle de mensajes.
+Inicia el módulo de teclado CID y aborta si no puede enganchar la captura de entrada.
 
 **Cómo funciona:**
 Invoca `IniciarTecladoCID`. Si el módulo no puede iniciar la captura de entrada, informa al usuario, ejecuta limpieza fatal y aborta.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0137"
 iniciar módulo de teclado CID
 si falla:
     mostrar error
@@ -978,43 +1027,42 @@ si falla:
 
 **Relaciones:**
 
-* Usa funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>.
-* Depende de la conexión previa realizada en <a href="#cid-01-34">CID-01-34</a>.
-* Precede a <a href="#cid-01-36">CID-01-36</a>.
+* Depende de la conexión previa realizada en <a href="#cid-01-36">CID-01-36</a>.
+* Precede a <a href="#cid-01-38">CID-01-38</a>.
 
 ---
 
-### <a id="cid-01-36"></a>CID-01-36
+### <a id="cid-01-38"></a>CID-01-38
 
 **Qué hace:**
-Reserva la estructura `MSG` que se utilizará durante el bucle principal de mensajes.
+Declara la estructura de mensajes usada por el bucle principal de Windows.
 
 **Cómo funciona:**
 Declara una variable local `MSG msg;` que actuará como contenedor de cada mensaje recuperado por `GetMessageW`.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0138"
 declarar estructura de mensaje de Windows
 ```
 
 **Relaciones:**
 
-* Prepara <a href="#cid-01-37">CID-01-37</a>.
+* Prepara <a href="#cid-01-39">CID-01-39</a>.
 
 ---
 
-### <a id="cid-01-37"></a>CID-01-37
+### <a id="cid-01-39"></a>CID-01-39
 
 **Qué hace:**
-Ejecuta el bucle principal del proceso Windows mientras existan mensajes válidos por procesar.
+Mantiene el bucle de mensajes del proceso mientras el sistema siga activo.
 
 **Cómo funciona:**
 Llama repetidamente a `GetMessageW`. Mientras esta función devuelva un valor positivo, el motor procesa el mensaje, primero verificando si es una hotkey propia y, en caso contrario, reenviándolo al sistema.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0139"
 mientras haya mensajes válidos:
     revisar si es hotkey del motor
     si no lo es:
@@ -1023,44 +1071,44 @@ mientras haya mensajes válidos:
 
 **Relaciones:**
 
-* Contiene internamente <a href="#cid-01-38">CID-01-38</a>, <a href="#cid-01-39">CID-01-39</a>, <a href="#cid-01-40">CID-01-40</a> y <a href="#cid-01-41">CID-01-41</a>.
-* Precede al cierre ordenado de <a href="#cid-01-42">CID-01-42</a>.
+* Contiene internamente <a href="#cid-01-40">CID-01-40</a> a <a href="#cid-01-43">CID-01-43</a>.
+* Precede al cierre ordenado de <a href="#cid-01-44">CID-01-44</a>.
 
 ---
 
-### <a id="cid-01-38"></a>CID-01-38
+### <a id="cid-01-40"></a>CID-01-40
 
 **Qué hace:**
-Detecta dentro del bucle principal si el mensaje actual corresponde a una hotkey del motor.
+Filtra y procesa las hotkeys globales registradas por el motor.
 
 **Cómo funciona:**
 Comprueba si el tipo de mensaje es `WM_HOTKEY`. Si lo es, entra en la rama de gestión propia del motor, donde se evaluará si la hotkey corresponde a salida o a cambio de modo.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0140"
 si el mensaje es una hotkey:
     procesar ramas internas del motor
 ```
 
 **Relaciones:**
 
-* Forma parte de <a href="#cid-01-37">CID-01-37</a>.
-* Da paso a <a href="#cid-01-39">CID-01-39</a> y <a href="#cid-01-40">CID-01-40</a>.
+* Forma parte de <a href="#cid-01-39">CID-01-39</a>.
+* Da paso a <a href="#cid-01-41">CID-01-41</a> y <a href="#cid-01-42">CID-01-42</a>.
 
 ---
 
-### <a id="cid-01-39"></a>CID-01-39
+### <a id="cid-01-41"></a>CID-01-41
 
 **Qué hace:**
-Cierra el motor cuando se activa la hotkey de salida registrada.
+Finaliza el bucle principal cuando se activa la hotkey global de salida.
 
 **Cómo funciona:**
 Comprueba que la hotkey de salida se haya registrado correctamente y que el identificador del mensaje coincida con el de salida. Si ambas condiciones se cumplen, registra una traza y rompe el bucle principal.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0141"
 si existe hotkey de salida y el mensaje es esa hotkey:
     escribir log
     salir del bucle
@@ -1068,22 +1116,22 @@ si existe hotkey de salida y el mensaje es esa hotkey:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-03">CID-01-03</a>, <a href="#cid-01-04">CID-01-04</a> y el resultado de <a href="#cid-01-14">CID-01-14</a>.
-* Está dentro de <a href="#cid-01-38">CID-01-38</a>.
+* Usa <a href="#cid-01-03">CID-01-03</a>, <a href="#cid-01-05">CID-01-05</a> y el resultado de <a href="#cid-01-16">CID-01-16</a>.
+* Está dentro de <a href="#cid-01-40">CID-01-40</a>.
 
 ---
 
-### <a id="cid-01-40"></a>CID-01-40
+### <a id="cid-01-42"></a>CID-01-42
 
 **Qué hace:**
-Gestiona la hotkey que alterna el modo de entrada y sincroniza el cambio con la UI.
+Alterna entre modo CID y QWERTY y actualiza la superposición visual.
 
 **Cómo funciona:**
 Comprueba que la hotkey de cambio de modo exista y que el mensaje actual corresponda a ella. Si es así, alterna el modo interno, actualiza el texto de estado mostrado por la superposición y refresca la bandera visual de modo QWERTY. Finalmente consume el mensaje con `continue`.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0142"
 si existe hotkey de cambio de modo y el mensaje es esa hotkey:
     alternar modo interno
     actualizar texto visual del modo
@@ -1093,45 +1141,44 @@ si existe hotkey de cambio de modo y el mensaje es esa hotkey:
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-03">CID-01-03</a> y el resultado de <a href="#cid-01-15">CID-01-15</a>.
-* Llama a funciones visuales de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
-* Está dentro de <a href="#cid-01-38">CID-01-38</a>.
+* Usa <a href="#cid-01-03">CID-01-03</a> y el resultado de <a href="#cid-01-17">CID-01-17</a>.
+* Está dentro de <a href="#cid-01-40">CID-01-40</a>.
 
 ---
 
-### <a id="cid-01-41"></a>CID-01-41
+### <a id="cid-01-43"></a>CID-01-43
 
 **Qué hace:**
-Permite que el resto de mensajes del proceso sigan el flujo estándar de Windows cuando no corresponden a hotkeys propias o no han sido consumidos.
+Reenvía al sistema los mensajes que no fueron consumidos por las hotkeys del motor.
 
 **Cómo funciona:**
 Llama a `TranslateMessage` y `DispatchMessageW` con el mensaje actual. Así mantiene el comportamiento normal del bucle de mensajes para todo lo que no sea lógica específica del motor.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0143"
 traducir mensaje
 despachar mensaje
 ```
 
 **Relaciones:**
 
-* Forma parte de <a href="#cid-01-37">CID-01-37</a>.
-* Se ejecuta cuando <a href="#cid-01-38">CID-01-38</a> no consume el mensaje.
+* Forma parte de <a href="#cid-01-39">CID-01-39</a>.
+* Se ejecuta cuando <a href="#cid-01-40">CID-01-40</a> no consume el mensaje.
 
 ---
 
-### <a id="cid-01-42"></a>CID-01-42
+### <a id="cid-01-44"></a>CID-01-44
 
 **Qué hace:**
-Ejecuta la secuencia normal de apagado de los módulos activos cuando el proceso abandona el bucle principal.
+Detiene de forma ordenada todos los módulos activos al salir del bucle principal.
 
 **Cómo funciona:**
 Detiene explícitamente el teclado, el detector, el gestor de asentado, el panel contextual y la superposición. A diferencia de la limpieza fatal, aquí se trata del camino normal de cierre del proceso.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0144"
 detener teclado
 detener detector
 detener gestor de asentado
@@ -1141,22 +1188,22 @@ detener superposición
 
 **Relaciones:**
 
-* Usa los mismos subsistemas que <a href="#cid-01-11">CID-01-11</a>, pero en el cierre normal.
-* Precede a <a href="#cid-01-43">CID-01-43</a>.
+* Usa los mismos subsistemas que <a href="#cid-01-12">CID-01-12</a>, pero en el cierre normal.
+* Precede a <a href="#cid-01-45">CID-01-45</a>.
 
 ---
 
-### <a id="cid-01-43"></a>CID-01-43
+### <a id="cid-01-45"></a>CID-01-45
 
 **Qué hace:**
-Libera las hotkeys globales al final del cierre normal del proceso.
+Libera las hotkeys globales que hubieran sido registradas con éxito.
 
 **Cómo funciona:**
 Comprueba las banderas de registro de cada hotkey y llama a `UnregisterHotKey` solo cuando la reserva correspondiente se realizó con éxito.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0145"
 si la hotkey de salida existe:
     liberarla
 si la hotkey de cambio de modo existe:
@@ -1165,31 +1212,53 @@ si la hotkey de cambio de modo existe:
 
 **Relaciones:**
 
-* Usa resultados de <a href="#cid-01-14">CID-01-14</a> y <a href="#cid-01-15">CID-01-15</a>.
-* Precede a <a href="#cid-01-44">CID-01-44</a>.
+* Usa resultados de <a href="#cid-01-16">CID-01-16</a> y <a href="#cid-01-17">CID-01-17</a>.
+* Precede a <a href="#cid-01-46">CID-01-46</a>.
 
 ---
 
-### <a id="cid-01-44"></a>CID-01-44
+### <a id="cid-01-46"></a>CID-01-46
 
 **Qué hace:**
-Cierra formalmente la ejecución del motor registrando una traza final y devolviendo un código de salida exitoso.
+Libera el mutex de instancia única al cerrar normalmente el motor.
+
+**Cómo funciona:**
+Comprueba si el handle del mutex existe y, si existe, lo cierra con `CloseHandle`. Esto completa la liberación del recurso de instancia única en la salida normal del proceso.
+
+**Pseudocódigo:**
+
+```text id="cid0146"
+si existe mutex de instancia:
+    cerrarlo
+```
+
+**Relaciones:**
+
+* Usa el recurso creado en <a href="#cid-01-15">CID-01-15</a>.
+* Complementa la variante de limpieza de emergencia descrita en <a href="#cid-01-12">CID-01-12</a>.
+* Precede a <a href="#cid-01-47">CID-01-47</a>.
+
+---
+
+### <a id="cid-01-47"></a>CID-01-47
+
+**Qué hace:**
+Registra el cierre normal del motor y devuelve código de salida correcto.
 
 **Cómo funciona:**
 Escribe un último mensaje de depuración indicando que el motor ha terminado y devuelve `0` como señal de finalización correcta del proceso.
 
 **Pseudocódigo:**
 
-```text
+```text id="cid0147"
 escribir log de cierre
 devolver éxito
 ```
 
 **Relaciones:**
 
-* Usa <a href="#cid-01-04">CID-01-04</a>.
-* Es el cierre final de <a href="#cid-01-12">CID-01-12</a>.
-
+* Usa <a href="#cid-01-05">CID-01-05</a>.
+* Es el cierre final de <a href="#cid-01-13">CID-01-13</a>.
 
 ## CID-02
 
