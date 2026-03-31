@@ -2515,3 +2515,1753 @@ declarar función para fijar modo explícito
 
 * Se implementa en <a href="#cid-02-46">CID-02-46</a>, <a href="#cid-02-47">CID-02-47</a> y <a href="#cid-02-48">CID-02-48</a>.
 * Es usado desde <a href="#cid-01-18">CID-01-18</a> y <a href="#cid-01-40">CID-01-40</a>.
+
+
+## CID-04
+
+La referencia <a href="#cid-04">CID-04</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.cpp"><code>detector_acorde.cpp</code></a>. Este archivo implementa el detector de acordes de CID. Su responsabilidad principal es recibir los eventos filtrados por el módulo de teclado, agrupar las teclas dentro de una ventana temporal, convertir esa agrupación en un acorde textual, resolverlo contra el diccionario y aplicar el resultado sobre la bitácora y la superposición visual.
+
+Dentro de <a href="#cid-04">CID-04</a> también se mantiene el estado interno necesario para sincronizar accesos concurrentes, gestionar la ventana temporal del acorde, distinguir pedales de teclas normales, aplicar el modificador D10, evitar capturas erróneas durante la inyección de texto y coordinarse con el gestor de asentado y con el panel contextual. En términos prácticos, <a href="#cid-04">CID-04</a> es el módulo que transforma pulsaciones físicas CID en piezas lingüísticas reconocidas por el sistema.
+
+### Índice interno de bloques
+
+* <a href="#cid-04-01">CID-04-01</a>
+* <a href="#cid-04-02">CID-04-02</a>
+* <a href="#cid-04-03">CID-04-03</a>
+* <a href="#cid-04-04">CID-04-04</a>
+* <a href="#cid-04-05">CID-04-05</a>
+* <a href="#cid-04-06">CID-04-06</a>
+* <a href="#cid-04-07">CID-04-07</a>
+* <a href="#cid-04-08">CID-04-08</a>
+* <a href="#cid-04-09">CID-04-09</a>
+* <a href="#cid-04-10">CID-04-10</a>
+* <a href="#cid-04-11">CID-04-11</a>
+* <a href="#cid-04-12">CID-04-12</a>
+* <a href="#cid-04-13">CID-04-13</a>
+* <a href="#cid-04-14">CID-04-14</a>
+* <a href="#cid-04-15">CID-04-15</a>
+* <a href="#cid-04-16">CID-04-16</a>
+* <a href="#cid-04-17">CID-04-17</a>
+* <a href="#cid-04-18">CID-04-18</a>
+* <a href="#cid-04-19">CID-04-19</a>
+* <a href="#cid-04-20">CID-04-20</a>
+* <a href="#cid-04-21">CID-04-21</a>
+* <a href="#cid-04-22">CID-04-22</a>
+* <a href="#cid-04-23">CID-04-23</a>
+* <a href="#cid-04-24">CID-04-24</a>
+* <a href="#cid-04-25">CID-04-25</a>
+* <a href="#cid-04-26">CID-04-26</a>
+* <a href="#cid-04-27">CID-04-27</a>
+* <a href="#cid-04-28">CID-04-28</a>
+* <a href="#cid-04-29">CID-04-29</a>
+* <a href="#cid-04-30">CID-04-30</a>
+* <a href="#cid-04-31">CID-04-31</a>
+* <a href="#cid-04-32">CID-04-32</a>
+* <a href="#cid-04-33">CID-04-33</a>
+* <a href="#cid-04-34">CID-04-34</a>
+* <a href="#cid-04-35">CID-04-35</a>
+* <a href="#cid-04-36">CID-04-36</a>
+* <a href="#cid-04-37">CID-04-37</a>
+* <a href="#cid-04-38">CID-04-38</a>
+* <a href="#cid-04-39">CID-04-39</a>
+* <a href="#cid-04-40">CID-04-40</a>
+* <a href="#cid-04-41">CID-04-41</a>
+* <a href="#cid-04-42">CID-04-42</a>
+* <a href="#cid-04-43">CID-04-43</a>
+* <a href="#cid-04-44">CID-04-44</a>
+* <a href="#cid-04-45">CID-04-45</a>
+* <a href="#cid-04-46">CID-04-46</a>
+* <a href="#cid-04-47">CID-04-47</a>
+* <a href="#cid-04-48">CID-04-48</a>
+* <a href="#cid-04-49">CID-04-49</a>
+* <a href="#cid-04-50">CID-04-50</a>
+* <a href="#cid-04-51">CID-04-51</a>
+* <a href="#cid-04-52">CID-04-52</a>
+* <a href="#cid-04-53">CID-04-53</a>
+* <a href="#cid-04-54">CID-04-54</a>
+* <a href="#cid-04-55">CID-04-55</a>
+* <a href="#cid-04-56">CID-04-56</a>
+* <a href="#cid-04-57">CID-04-57</a>
+* <a href="#cid-04-58">CID-04-58</a>
+* <a href="#cid-04-59">CID-04-59</a>
+* <a href="#cid-04-60">CID-04-60</a>
+* <a href="#cid-04-61">CID-04-61</a>
+* <a href="#cid-04-62">CID-04-62</a>
+* <a href="#cid-04-63">CID-04-63</a>
+* <a href="#cid-04-64">CID-04-64</a>
+* <a href="#cid-04-65">CID-04-65</a>
+* <a href="#cid-04-66">CID-04-66</a>
+* <a href="#cid-04-67">CID-04-67</a>
+* <a href="#cid-04-68">CID-04-68</a>
+* <a href="#cid-04-69">CID-04-69</a>
+* <a href="#cid-04-70">CID-04-70</a>
+
+---
+
+### <a id="cid-04-01"></a>CID-04-01
+
+**Qué hace:**  
+Incluye la interfaz pública del detector de acordes.
+
+**Cómo funciona:**  
+Importa la cabecera del propio módulo para que la implementación de este archivo coincida con las declaraciones públicas que expone al resto del sistema.
+
+**Pseudocódigo:**  
+```text
+incluir interfaz pública del detector de acordes
+````
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-04">CID-04</a>.
+* Se corresponde con <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a>.
+
+---
+
+### <a id="cid-04-02"></a>CID-04-02
+
+**Qué hace:**
+Incluye módulos del motor usados para bitácora, diccionario, mapas, calibración y asentado.
+
+**Cómo funciona:**
+Este bloque conecta el detector con los subsistemas que necesita para resolver acordes, consultar nombres CID, aplicar resultados sobre la bitácora y coordinar el flujo con el asentado.
+
+**Pseudocódigo:**
+
+```text
+incluir bitácora
+incluir diccionario
+incluir mapa de teclas CID
+incluir calibración
+incluir gestor de asentado
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-04-11">CID-04-11</a>, <a href="#cid-04-16">CID-04-16</a>, <a href="#cid-04-18">CID-04-18</a>, <a href="#cid-04-19">CID-04-19</a>, <a href="#cid-04-25">CID-04-25</a>, <a href="#cid-04-30">CID-04-30</a>, <a href="#cid-04-32">CID-04-32</a>, <a href="#cid-04-49">CID-04-49</a>, <a href="#cid-04-51">CID-04-51</a>, <a href="#cid-04-52">CID-04-52</a> y <a href="#cid-04-61">CID-04-61</a>.
+
+---
+
+### <a id="cid-04-03"></a>CID-04-03
+
+**Qué hace:**
+Incluye módulos auxiliares para inyección, superposición, modo de teclado y panel contextual.
+
+**Cómo funciona:**
+Permite que el detector evite procesar texto inyectado por el propio sistema, actualice la superposición visual, consulte o coordine el modo del teclado y despierte el panel contextual cuando detecta actividad escribible.
+
+**Pseudocódigo:**
+
+```text
+incluir inyección de texto
+incluir superposición
+incluir teclado CID
+incluir panel contextual
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-04-23">CID-04-23</a>, <a href="#cid-04-24">CID-04-24</a>, <a href="#cid-04-26">CID-04-26</a>, <a href="#cid-04-28">CID-04-28</a>, <a href="#cid-04-29">CID-04-29</a>, <a href="#cid-04-57">CID-04-57</a> y <a href="#cid-04-58">CID-04-58</a>.
+
+---
+
+### <a id="cid-04-04"></a>CID-04-04
+
+**Qué hace:**
+Incluye cabeceras del sistema y utilidades necesarias para temporización, vectores y texto.
+
+**Cómo funciona:**
+Aporta acceso a la API de Windows, al manejo de vectores, a algoritmos de ordenación y a cadenas anchas, que son la base del temporizador, el formateo de acordes y el registro interno del detector.
+
+**Pseudocódigo:**
+
+```text
+incluir API de Windows
+incluir vectores
+incluir algoritmos
+incluir cadenas
+```
+
+**Relaciones:**
+
+* Da soporte general a todo <a href="#cid-04">CID-04</a>, especialmente a <a href="#cid-04-05">CID-04-05</a>, <a href="#cid-04-19">CID-04-19</a>, <a href="#cid-04-39">CID-04-39</a> y <a href="#cid-04-44">CID-04-44</a>.
+
+---
+
+### <a id="cid-04-05"></a>CID-04-05
+
+**Qué hace:**
+Envía mensajes de depuración del detector de acordes al visor de salida de Windows.
+
+**Cómo funciona:**
+Recibe una cadena `std::wstring`, añade un salto de línea y la manda al depurador mediante `OutputDebugStringW`. Sirve para registrar errores, arranques y acordes rechazados.
+
+**Pseudocódigo:**
+
+```text
+añadir salto de línea al mensaje
+enviar mensaje al depurador
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-38">CID-04-38</a>, <a href="#cid-04-39">CID-04-39</a>, <a href="#cid-04-48">CID-04-48</a>, <a href="#cid-04-50">CID-04-50</a>, <a href="#cid-04-51">CID-04-51</a>, <a href="#cid-04-68">CID-04-68</a> y <a href="#cid-04-69">CID-04-69</a>.
+
+---
+
+### <a id="cid-04-06"></a>CID-04-06
+
+**Qué hace:**
+Define el estado global de sincronización que protege el acceso concurrente al detector.
+
+**Cómo funciona:**
+Mantiene una sección crítica y una bandera que indica si esa sección ya fue inicializada. Toda la lógica sensible del detector usa esta sincronización para evitar estados inconsistentes entre el hook de teclado y el temporizador.
+
+**Pseudocódigo:**
+
+```text
+crear sección crítica global
+guardar bandera de inicialización
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-30">CID-04-30</a>, <a href="#cid-04-32">CID-04-32</a>, <a href="#cid-04-34">CID-04-34</a>, <a href="#cid-04-40">CID-04-40</a>, <a href="#cid-04-44">CID-04-44</a> y <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-07"></a>CID-04-07
+
+**Qué hace:**
+Mantiene el estado interno de teclas físicas presionadas y de teclas acumuladas dentro de la ventana del acorde.
+
+**Cómo funciona:**
+Usa dos buffers booleanos de 256 posiciones. `g_presionada` representa el estado físico actual de las teclas; `g_enVentana` representa las teclas candidatas acumuladas dentro de la ventana temporal del acorde.
+
+**Pseudocódigo:**
+
+```text
+crear buffer de teclas físicamente presionadas
+crear buffer de teclas acumuladas en la ventana
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-13">CID-04-13</a>, <a href="#cid-04-14">CID-04-14</a>, <a href="#cid-04-18">CID-04-18</a>, <a href="#cid-04-19">CID-04-19</a>, <a href="#cid-04-36">CID-04-36</a>, <a href="#cid-04-45">CID-04-45</a>, <a href="#cid-04-46">CID-04-46</a>, <a href="#cid-04-54">CID-04-54</a>, <a href="#cid-04-64">CID-04-64</a>, <a href="#cid-04-65">CID-04-65</a>, <a href="#cid-04-67">CID-04-67</a> y <a href="#cid-04-70">CID-04-70</a>.
+
+---
+
+### <a id="cid-04-08"></a>CID-04-08
+
+**Qué hace:**
+Guarda la duración configurada de la ventana temporal usada para capturar cada acorde.
+
+**Cómo funciona:**
+Mantiene en milisegundos el tiempo máximo durante el cual se acumulan teclas dentro de una misma ventana de acorde antes de cerrar y resolver la captura.
+
+**Pseudocódigo:**
+
+```text
+guardar duración de ventana de acorde en milisegundos
+```
+
+**Relaciones:**
+
+* Se establece en <a href="#cid-04-36">CID-04-36</a>.
+* Se usa en <a href="#cid-04-39">CID-04-39</a> y <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-09"></a>CID-04-09
+
+**Qué hace:**
+Mantiene el estado de actividad de la ventana de acorde y del bloqueo hasta liberar todas las teclas.
+
+**Cómo funciona:**
+`g_ventana_activa` indica si el detector está acumulando teclas dentro de una ventana abierta. `g_esperando_liberacion` bloquea la apertura de una nueva ventana hasta que se hayan soltado todas las teclas del acorde anterior.
+
+**Pseudocódigo:**
+
+```text
+guardar si la ventana del acorde está activa
+guardar si el detector espera liberación completa
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-36">CID-04-36</a>, <a href="#cid-04-45">CID-04-45</a>, <a href="#cid-04-54">CID-04-54</a>, <a href="#cid-04-65">CID-04-65</a>, <a href="#cid-04-67">CID-04-67</a>, <a href="#cid-04-68">CID-04-68</a> y <a href="#cid-04-69">CID-04-69</a>.
+
+---
+
+### <a id="cid-04-10"></a>CID-04-10
+
+**Qué hace:**
+Define los recursos de temporización usados para disparar el cierre de la ventana de acorde.
+
+**Cómo funciona:**
+Mantiene una cola de temporizadores global y un temporizador concreto. Estos recursos permiten que la ventana del acorde se cierre automáticamente cuando transcurre el tiempo configurado.
+
+**Pseudocódigo:**
+
+```text
+guardar cola global de temporizadores
+guardar temporizador activo de la ventana
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-37">CID-04-37</a>, <a href="#cid-04-38">CID-04-38</a>, <a href="#cid-04-41">CID-04-41</a>, <a href="#cid-04-42">CID-04-42</a>, <a href="#cid-04-54">CID-04-54</a> y <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-11"></a>CID-04-11
+
+**Qué hace:**
+Guarda referencias globales a la bitácora activa y al diccionario conectado.
+
+**Cómo funciona:**
+Mantiene un puntero a la bitácora y un puntero constante al diccionario. El detector usa estas referencias para aplicar resultados reconocidos y para resolver acordes en el momento del cierre de la ventana.
+
+**Pseudocódigo:**
+
+```text
+guardar referencia global a bitácora
+guardar referencia global a diccionario
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-23">CID-04-23</a>, <a href="#cid-04-25">CID-04-25</a>, <a href="#cid-04-30">CID-04-30</a>, <a href="#cid-04-32">CID-04-32</a>, <a href="#cid-04-50">CID-04-50</a>, <a href="#cid-04-51">CID-04-51</a>, <a href="#cid-04-52">CID-04-52</a> y <a href="#cid-04-60">CID-04-60</a>.
+
+---
+
+### <a id="cid-04-12"></a>CID-04-12
+
+**Qué hace:**
+Mantiene el estado del doble toque del pedal principal para borrar el último asentado con bitácora vacía.
+
+**Cómo funciona:**
+Guarda el instante del último `up` del pedal principal y una ventana fija de doble toque de 250 ms. Esto permite detectar dos liberaciones consecutivas rápidas del pedal para ejecutar una acción especial de borrado.
+
+**Pseudocódigo:**
+
+```text
+guardar instante del último pedal principal liberado
+definir ventana temporal de doble toque
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-36">CID-04-36</a> y <a href="#cid-04-60">CID-04-60</a>.
+
+---
+
+### <a id="cid-04-13"></a>CID-04-13
+
+**Qué hace:**
+Comprueba si queda alguna tecla física pulsada dentro del estado interno actual del detector.
+
+**Cómo funciona:**
+Recorre el buffer `g_presionada` y devuelve verdadero en cuanto encuentra una tecla marcada como activa. Se usa para saber si ya es seguro salir del bloqueo de liberación o si hay que seguir esperando.
+
+**Pseudocódigo:**
+
+```text
+recorrer buffer de teclas presionadas
+si alguna sigue activa:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
+* Es usado por <a href="#cid-04-49">CID-04-49</a>, <a href="#cid-04-54">CID-04-54</a> y <a href="#cid-04-65">CID-04-65</a>.
+
+---
+
+### <a id="cid-04-14"></a>CID-04-14
+
+**Qué hace:**
+Limpia por completo la ventana temporal donde se acumulan teclas candidatas a formar un acorde.
+
+**Cómo funciona:**
+Recorre el buffer `g_enVentana` y marca todas sus posiciones como falsas. Esto vacía la captura temporal antes de abrir una nueva ventana o tras haber resuelto una anterior.
+
+**Pseudocódigo:**
+
+```text
+recorrer buffer de ventana
+marcar todas las teclas como fuera de la ventana
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
+* Es usado por <a href="#cid-04-46">CID-04-46</a> y <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-15"></a>CID-04-15
+
+**Qué hace:**
+Identifica si la tecla recibida corresponde al pedal principal físico de CID.
+
+**Cómo funciona:**
+Compara la virtual key con `VK_SPACE`. En la configuración actual del sistema, la barra espaciadora representa el pedal principal.
+
+**Pseudocódigo:**
+
+```text
+si la virtual key es espacio:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usado por <a href="#cid-04-17">CID-04-17</a>, <a href="#cid-04-31">CID-04-31</a>, <a href="#cid-04-59">CID-04-59</a> y <a href="#cid-04-60">CID-04-60</a>.
+
+---
+
+### <a id="cid-04-16"></a>CID-04-16
+
+**Qué hace:**
+Identifica si un scan code corresponde a un pedal auxiliar calibrado.
+
+**Cómo funciona:**
+Consulta el nombre CID asociado al scan code y, si existe, comprueba si ese nombre pertenece a un pedal auxiliar según el mapa lógico CID.
+
+**Pseudocódigo:**
+
+```text
+consultar nombre CID por scan code
+si existe nombre y es pedal auxiliar:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/mapa_teclas_cid.h"><code>mapa_teclas_cid.h</code></a>.
+* Es usado por <a href="#cid-04-17">CID-04-17</a>.
+
+---
+
+### <a id="cid-04-17"></a>CID-04-17
+
+**Qué hace:**
+Determina si una entrada física corresponde a cualquier pedal operativo del sistema CID.
+
+**Cómo funciona:**
+Combina la detección del pedal principal y del pedal auxiliar. Devuelve verdadero si la tecla evaluada pertenece a cualquiera de ambos grupos.
+
+**Pseudocódigo:**
+
+```text
+devolver si es pedal principal o pedal auxiliar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-15">CID-04-15</a> y <a href="#cid-04-16">CID-04-16</a>.
+* Es usado por <a href="#cid-04-59">CID-04-59</a>.
+
+---
+
+### <a id="cid-04-18"></a>CID-04-18
+
+**Qué hace:**
+Repesca el estado físico actual de las teclas CID calibradas para completar la ventana del acorde.
+
+**Cómo funciona:**
+Obtiene las asignaciones calibradas, recorre sus scan codes válidos y consulta el estado físico real de cada tecla. Si alguna sigue pulsada en el momento de cierre de la ventana, la marca dentro de `g_enVentana` para no perderla.
+
+**Pseudocódigo:**
+
+```text
+obtener asignaciones calibradas
+para cada asignación válida:
+    consultar estado físico de la tecla
+    si sigue pulsada:
+        marcarla en la ventana
+```
+
+**Relaciones:**
+
+* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>.
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
+* Es llamado desde <a href="#cid-04-45">CID-04-45</a>.
+
+---
+
+### <a id="cid-04-19"></a>CID-04-19
+
+**Qué hace:**
+Construye la representación textual ordenada del acorde actual y devuelve sus teclas físicas válidas.
+
+**Cómo funciona:**
+Limpia el vector de salida, recoge las teclas presentes en la ventana, elimina pedales, ordena las teclas según el orden lógico CID y finalmente une sus nombres con `+` para producir la clave textual del acorde.
+
+**Pseudocódigo:**
+
+```text
+vaciar salida de teclas
+recoger teclas CID válidas de la ventana
+ordenarlas según orden lógico CID
+unir sus nombres con "+"
+devolver acorde textual
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-20">CID-04-20</a>, <a href="#cid-04-21">CID-04-21</a> y <a href="#cid-04-22">CID-04-22</a>.
+* Es llamado desde <a href="#cid-04-46">CID-04-46</a>.
+
+---
+
+### <a id="cid-04-20"></a>CID-04-20
+
+**Qué hace:**
+Recorre la ventana temporal y recoge solo teclas CID no pedales para formar el acorde normal.
+
+**Cómo funciona:**
+Itera sobre todos los scan codes posibles, consulta su nombre CID y descarta cualquier elemento que no exista o que sea un pedal. Solo las teclas realmente presentes en `g_enVentana` y no pedales pasan al vector del acorde.
+
+**Pseudocódigo:**
+
+```text
+recorrer todos los scan codes
+consultar nombre CID
+descartar teclas no CID
+descartar pedales
+si la tecla está en la ventana:
+    añadirla al acorde
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-07">CID-04-07</a>.
+* Usa helpers de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/mapa_teclas_cid.h"><code>mapa_teclas_cid.h</code></a>.
+* Forma parte de <a href="#cid-04-19">CID-04-19</a>.
+
+---
+
+### <a id="cid-04-21"></a>CID-04-21
+
+**Qué hace:**
+Ordena las teclas del acorde según el orden lógico definido por el mapa CID.
+
+**Cómo funciona:**
+Aplica `std::sort` sobre el vector de teclas usando un comparador que consulta el nombre CID de cada tecla y su orden lógico. Esto garantiza una representación textual estable del acorde independientemente del orden físico de pulsación.
+
+**Pseudocódigo:**
+
+```text
+ordenar teclas del acorde
+comparar usando orden lógico CID por nombre
+```
+
+**Relaciones:**
+
+* Usa utilidades de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/mapa_teclas_cid.h"><code>mapa_teclas_cid.h</code></a>.
+* Forma parte de <a href="#cid-04-19">CID-04-19</a>.
+
+---
+
+### <a id="cid-04-22"></a>CID-04-22
+
+**Qué hace:**
+Une los nombres de las teclas ordenadas para producir la clave textual de búsqueda del acorde.
+
+**Cómo funciona:**
+Recorre las teclas ya ordenadas, obtiene el nombre CID de cada una y construye una cadena unida por `+`. Esa cadena es la clave exacta que luego se buscará en el diccionario.
+
+**Pseudocódigo:**
+
+```text
+crear cadena vacía
+para cada tecla ordenada:
+    consultar nombre CID
+    añadir separador si hace falta
+    añadir nombre a la cadena
+devolver cadena final
+```
+
+**Relaciones:**
+
+* Usa utilidades de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>.
+* Forma parte de <a href="#cid-04-19">CID-04-19</a>.
+* Su salida se usa en <a href="#cid-04-48">CID-04-48</a>, <a href="#cid-04-50">CID-04-50</a> y <a href="#cid-04-51">CID-04-51</a>.
+
+---
+
+### <a id="cid-04-23"></a>CID-04-23
+
+**Qué hace:**
+Refresca la superposición visual usando el estado actual de la bitácora conectada.
+
+**Cómo funciona:**
+Si existe bitácora activa, consulta su estado visual y se lo entrega a la superposición. No modifica el contenido, solo sincroniza la representación visual con el estado actual.
+
+**Pseudocódigo:**
+
+```text
+si no hay bitácora:
+    salir
+obtener estado visual de la bitácora
+enviarlo a la superposición
+```
+
+**Relaciones:**
+
+* Usa la referencia de <a href="#cid-04-11">CID-04-11</a>.
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Es usado por <a href="#cid-04-29">CID-04-29</a> y <a href="#cid-04-52">CID-04-52</a>.
+
+---
+
+### <a id="cid-04-24"></a>CID-04-24
+
+**Qué hace:**
+Notifica visualmente a la superposición que el acorde actual produjo un error.
+
+**Cómo funciona:**
+Invoca la función específica de error visual de la superposición. Se usa para dar retroalimentación inmediata cuando el acorde no es válido o no existe en el diccionario.
+
+**Pseudocódigo:**
+
+```text
+notificar error de acorde a la superposición
+```
+
+**Relaciones:**
+
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Es usado por <a href="#cid-04-48">CID-04-48</a> y <a href="#cid-04-51">CID-04-51</a>.
+
+---
+
+### <a id="cid-04-25"></a>CID-04-25
+
+**Qué hace:**
+Aplica el modificador D10 sobre la última pieza asentada cuando la bitácora lo permite.
+
+**Cómo funciona:**
+Comprueba si existe una última pieza asentada, intenta aplicar el modificador D10 sobre ella y, si lo consigue, actualiza bitácora, superposición y actividad CID. Si no puede aplicarse, informa visualmente de ello sin modificar el estado.
+
+**Pseudocódigo:**
+
+```text
+si no hay pieza asentada:
+    informar que no hay nada que modificar
+intentar aplicar D10
+si no tiene efecto:
+    informar visualmente
+si se aplica:
+    anotar token visual
+    refrescar superposición
+    notificar actividad CID
+    informar aplicación correcta
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-26">CID-04-26</a>, <a href="#cid-04-27">CID-04-27</a>, <a href="#cid-04-28">CID-04-28</a> y <a href="#cid-04-29">CID-04-29</a>.
+* Es usado por <a href="#cid-04-49">CID-04-49</a>.
+
+---
+
+### <a id="cid-04-26"></a>CID-04-26
+
+**Qué hace:**
+Rechaza el modificador si no hay nada asentado todavía y muestra un estado visual neutro.
+
+**Cómo funciona:**
+Comprueba si la bitácora no existe o está vacía. En ese caso actualiza la superposición con un mensaje de ausencia de pieza y devuelve falso.
+
+**Pseudocódigo:**
+
+```text
+si no hay bitácora o está vacía:
+    mostrar que no hay nada que modificar
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa la referencia de <a href="#cid-04-11">CID-04-11</a>.
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Forma parte de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-04-27"></a>CID-04-27
+
+**Qué hace:**
+Intenta aplicar el modificador D10 sobre la última pieza de la bitácora.
+
+**Cómo funciona:**
+Crea un buffer de error y delega la operación en la bitácora. El resultado de esa llamada determina si el modificador tuvo efecto real o no.
+
+**Pseudocódigo:**
+
+```text
+crear buffer de error
+pedir a la bitácora aplicar D10
+guardar si la operación tuvo éxito
+```
+
+**Relaciones:**
+
+* Usa la bitácora referenciada en <a href="#cid-04-11">CID-04-11</a>.
+* Forma parte de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-04-28"></a>CID-04-28
+
+**Qué hace:**
+Informa visualmente cuando D10 no produce ningún efecto sobre la pieza actual.
+
+**Cómo funciona:**
+Si la operación anterior devuelve falso, el bloque actualiza el texto del último asentado con un mensaje de “sin efecto” y devuelve falso al llamador.
+
+**Pseudocódigo:**
+
+```text
+si D10 no tuvo efecto:
+    mostrar mensaje de sin efecto
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa la superposición de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/superposicion_cid.h"><code>superposicion_cid.h</code></a>.
+* Forma parte de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-04-29"></a>CID-04-29
+
+**Qué hace:**
+Registra el modificador aplicado, refresca la superposición y notifica actividad CID.
+
+**Cómo funciona:**
+Anota un token visual de modificación en la bitácora, sincroniza la superposición, notifica actividad CID al sistema y actualiza el mensaje del último asentado indicando aplicación correcta.
+
+**Pseudocódigo:**
+
+```text
+anotar token visual de modificación
+refrescar superposición
+notificar actividad CID
+mostrar mensaje de D10 aplicado
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa la bitácora de <a href="#cid-04-11">CID-04-11</a>.
+* Usa <a href="#cid-04-23">CID-04-23</a>.
+* Llama a funcionalidad de asentado y superposición.
+* Forma parte de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-04-30"></a>CID-04-30
+
+**Qué hace:**
+Conecta la bitácora activa al detector y sincroniza la superposición con su estado visual actual.
+
+**Cómo funciona:**
+Comprueba primero si la sincronización del detector ya fue inicializada. Si lo fue, entra en sección crítica, guarda la nueva referencia de bitácora y sale. Después, fuera del lock, sincroniza la superposición con el estado visual de la bitácora si esta existe.
+
+**Pseudocódigo:**
+
+```text
+si la sincronización no está lista:
+    salir
+entrar en sección crítica
+guardar referencia a bitácora
+salir de sección crítica
+si existe bitácora:
+    sincronizar superposición
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-31">CID-04-31</a>.
+* Actualiza la referencia global de <a href="#cid-04-11">CID-04-11</a>.
+* Es llamado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-04-31"></a>CID-04-31
+
+**Qué hace:**
+Ignora la conexión de bitácora si la sincronización interna del detector aún no ha sido inicializada.
+
+**Cómo funciona:**
+Consulta la bandera `g_cs_iniciado`. Si la sección crítica aún no existe, el bloque aborta la operación para no trabajar sobre un estado de sincronización inválido.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica no está iniciada:
+    salir sin conectar
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-06">CID-04-06</a>.
+* Forma parte de <a href="#cid-04-30">CID-04-30</a>.
+
+---
+
+### <a id="cid-04-32"></a>CID-04-32
+
+**Qué hace:**
+Conecta el diccionario activo que se usará para resolver acordes reconocidos.
+
+**Cómo funciona:**
+Comprueba primero que la sincronización del detector exista. Si existe, entra en sección crítica, actualiza la referencia global al diccionario y sale. No realiza validaciones adicionales.
+
+**Pseudocódigo:**
+
+```text
+si la sincronización no está lista:
+    salir
+entrar en sección crítica
+guardar referencia a diccionario
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-33">CID-04-33</a>.
+* Actualiza la referencia global de <a href="#cid-04-11">CID-04-11</a>.
+* Es llamado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-04-33"></a>CID-04-33
+
+**Qué hace:**
+Ignora la conexión de diccionario si la sincronización interna del detector aún no ha sido inicializada.
+
+**Cómo funciona:**
+Verifica la misma condición de seguridad que el bloque equivalente de bitácora: si la sección crítica no existe todavía, la conexión se descarta.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica no está iniciada:
+    salir sin conectar
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-06">CID-04-06</a>.
+* Forma parte de <a href="#cid-04-32">CID-04-32</a>.
+
+---
+
+### <a id="cid-04-34"></a>CID-04-34
+
+**Qué hace:**
+Inicializa el detector de acordes, reinicia su estado interno y prepara la temporización base.
+
+**Cómo funciona:**
+Se asegura de que la sección crítica exista, entra en ella, configura la duración efectiva de la ventana, reinicia buffers y banderas, crea la cola de temporizadores si no existe, evalúa si la inicialización fue correcta y finalmente registra el resultado.
+
+**Pseudocódigo:**
+
+```text
+inicializar sincronización si hace falta
+entrar en sección crítica
+configurar ventana temporal
+reiniciar buffers y banderas
+crear cola de temporizadores si no existe
+salir de sección crítica
+si falló:
+    registrar error
+    devolver falso
+registrar arranque correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-35">CID-04-35</a> a <a href="#cid-04-39">CID-04-39</a>.
+* Es llamado desde <a href="#cid-01-33">CID-01-33</a>.
+
+---
+
+### <a id="cid-04-35"></a>CID-04-35
+
+**Qué hace:**
+Inicializa la sección crítica interna la primera vez que se arranca el detector.
+
+**Cómo funciona:**
+Comprueba la bandera `g_cs_iniciado` y, si todavía no se había creado la sección crítica, la inicializa y marca la bandera como activa.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica no existe:
+    inicializar sección crítica
+    marcar sincronización como activa
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-06">CID-04-06</a>.
+* Forma parte de <a href="#cid-04-34">CID-04-34</a>.
+
+---
+
+### <a id="cid-04-36"></a>CID-04-36
+
+**Qué hace:**
+Ajusta la duración efectiva de la ventana y reinicia buffers y banderas internas.
+
+**Cómo funciona:**
+Si el valor recibido es válido lo adopta; en caso contrario usa 60 ms. Después limpia `g_presionada`, `g_enVentana`, reinicia el estado de ventana, el bloqueo de liberación y el estado del doble toque del pedal principal.
+
+**Pseudocódigo:**
+
+```text
+fijar duración efectiva de ventana
+limpiar buffer de teclas presionadas
+limpiar buffer de ventana
+desactivar ventana
+desactivar espera de liberación
+reiniciar doble toque del pedal
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>, <a href="#cid-04-08">CID-04-08</a>, <a href="#cid-04-09">CID-04-09</a> y <a href="#cid-04-12">CID-04-12</a>.
+* Forma parte de <a href="#cid-04-34">CID-04-34</a>.
+
+---
+
+### <a id="cid-04-37"></a>CID-04-37
+
+**Qué hace:**
+Crea la cola de temporizadores del detector si todavía no existe.
+
+**Cómo funciona:**
+Comprueba si `g_timerQueue` está vacía y, si lo está, llama a `CreateTimerQueue`. Luego deja preparado el valor que permitirá decidir si la inicialización fue correcta.
+
+**Pseudocódigo:**
+
+```text
+si no existe cola de temporizadores:
+    crearla
+comprobar si la cola quedó creada
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-10">CID-04-10</a>.
+* Forma parte de <a href="#cid-04-34">CID-04-34</a>.
+
+---
+
+### <a id="cid-04-38"></a>CID-04-38
+
+**Qué hace:**
+Informa del fallo de inicialización si no pudo crearse la cola de temporizadores.
+
+**Cómo funciona:**
+Si la cola no quedó creada, registra un error en depuración y devuelve falso al llamador, impidiendo que el detector arranque en un estado incompleto.
+
+**Pseudocódigo:**
+
+```text
+si no existe cola de temporizadores:
+    escribir error
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-05">CID-04-05</a>.
+* Forma parte de <a href="#cid-04-34">CID-04-34</a>.
+
+---
+
+### <a id="cid-04-39"></a>CID-04-39
+
+**Qué hace:**
+Registra el arranque correcto del detector y la ventana temporal configurada.
+
+**Cómo funciona:**
+Construye un mensaje con la duración efectiva de la ventana y lo envía al sistema de log, devolviendo después éxito al llamador.
+
+**Pseudocódigo:**
+
+```text
+construir mensaje con ventana temporal
+escribir log de arranque
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-05">CID-04-05</a> y <a href="#cid-04-08">CID-04-08</a>.
+* Forma parte de <a href="#cid-04-34">CID-04-34</a>.
+
+---
+
+### <a id="cid-04-40"></a>CID-04-40
+
+**Qué hace:**
+Detiene el detector liberando temporizadores, cola de temporización y sincronización interna.
+
+**Cómo funciona:**
+Elimina primero el temporizador activo si existe, después destruye la cola completa de temporizadores y por último libera la sección crítica si había sido inicializada.
+
+**Pseudocódigo:**
+
+```text
+si existe temporizador:
+    eliminarlo
+si existe cola de temporizadores:
+    eliminarla
+si existe sincronización:
+    destruirla
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-41">CID-04-41</a>, <a href="#cid-04-42">CID-04-42</a> y <a href="#cid-04-43">CID-04-43</a>.
+* Es llamado desde <a href="#cid-01-11">CID-01-11</a> y <a href="#cid-01-42">CID-01-42</a>.
+
+---
+
+### <a id="cid-04-41"></a>CID-04-41
+
+**Qué hace:**
+Elimina el temporizador activo si todavía existe dentro de la cola del detector.
+
+**Cómo funciona:**
+Comprueba que tanto `g_timer` como `g_timerQueue` existan. Si existen, elimina el temporizador y limpia la referencia global.
+
+**Pseudocódigo:**
+
+```text
+si existe temporizador activo y cola:
+    eliminar temporizador
+    limpiar referencia al temporizador
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-10">CID-04-10</a>.
+* Forma parte de <a href="#cid-04-40">CID-04-40</a>.
+
+---
+
+### <a id="cid-04-42"></a>CID-04-42
+
+**Qué hace:**
+Elimina la cola de temporizadores completa cuando el detector se apaga.
+
+**Cómo funciona:**
+Si la cola existe, llama a `DeleteTimerQueueEx` y limpia la referencia global para dejar el detector completamente apagado.
+
+**Pseudocódigo:**
+
+```text
+si existe cola de temporizadores:
+    eliminar cola
+    limpiar referencia global
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-10">CID-04-10</a>.
+* Forma parte de <a href="#cid-04-40">CID-04-40</a>.
+
+---
+
+### <a id="cid-04-43"></a>CID-04-43
+
+**Qué hace:**
+Libera la sección crítica del detector si había sido inicializada previamente.
+
+**Cómo funciona:**
+Comprueba la bandera de sincronización y, si era verdadera, destruye la sección crítica y marca el detector como no inicializado a nivel de lock.
+
+**Pseudocódigo:**
+
+```text
+si la sincronización estaba iniciada:
+    destruir sección crítica
+    marcar sincronización como apagada
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-06">CID-04-06</a>.
+* Forma parte de <a href="#cid-04-40">CID-04-40</a>.
+
+---
+
+### <a id="cid-04-44"></a>CID-04-44
+
+**Qué hace:**
+Cierra la ventana temporal del acorde, resuelve su resultado y actualiza el estado del detector.
+
+**Cómo funciona:**
+Es el callback del temporizador. Entra en sección crítica, cierra la ventana, repesca teclas aún pulsadas, construye el acorde, limpia la ventana, procesa el resultado si hay teclas válidas, ajusta el bloqueo de liberación y marca el temporizador como consumido.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+cerrar ventana de acorde
+repescar teclas aún pulsadas
+construir acorde y limpiar ventana
+si hay teclas válidas:
+    procesar acorde
+actualizar espera de liberación
+marcar temporizador como consumido
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-45">CID-04-45</a> a <a href="#cid-04-54">CID-04-54</a>.
+* Es instalado desde <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-45"></a>CID-04-45
+
+**Qué hace:**
+Marca la ventana como cerrada y repesca las teclas físicas que sigan realmente pulsadas.
+
+**Cómo funciona:**
+Desactiva la bandera de ventana activa y llama al helper que recorre el estado físico actual de las teclas calibradas para completar la captura antes de resolver el acorde.
+
+**Pseudocódigo:**
+
+```text
+marcar ventana como cerrada
+repescar teclas aún presionadas físicamente
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-09">CID-04-09</a> y <a href="#cid-04-18">CID-04-18</a>.
+* Forma parte de <a href="#cid-04-44">CID-04-44</a>.
+
+---
+
+### <a id="cid-04-46"></a>CID-04-46
+
+**Qué hace:**
+Construye el acorde desde la ventana actual y limpia el buffer temporal de captura.
+
+**Cómo funciona:**
+Declara el vector de teclas, obtiene la cadena textual del acorde a partir de la ventana y luego limpia `g_enVentana` para dejar el detector preparado para futuras capturas.
+
+**Pseudocódigo:**
+
+```text
+crear contenedor de teclas
+formatear acorde desde la ventana
+limpiar ventana temporal
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-19">CID-04-19</a> y <a href="#cid-04-14">CID-04-14</a>.
+* Forma parte de <a href="#cid-04-44">CID-04-44</a>.
+
+---
+
+### <a id="cid-04-47"></a>CID-04-47
+
+**Qué hace:**
+Procesa el acorde solo si la ventana llegó a contener teclas válidas.
+
+**Cómo funciona:**
+Comprueba si el vector `teclas` está vacío. Solo si contiene una o más teclas entra en las ramas de validación por tamaño, tratamiento especial de D10, comprobación de diccionario y reconocimiento normal.
+
+**Pseudocódigo:**
+
+```text
+si el acorde tiene teclas válidas:
+    procesar sus ramas de resolución
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-04-44">CID-04-44</a>.
+* Contiene lógicamente <a href="#cid-04-48">CID-04-48</a> a <a href="#cid-04-53">CID-04-53</a>.
+
+---
+
+### <a id="cid-04-48"></a>CID-04-48
+
+**Qué hace:**
+Rechaza acordes de más de tres teclas y muestra un error visual al usuario.
+
+**Cómo funciona:**
+Si el acorde supera tres teclas, registra un mensaje de error, actualiza el texto de la superposición y dispara la notificación visual de error. No intenta resolver ese acorde en el diccionario.
+
+**Pseudocódigo:**
+
+```text
+si el acorde tiene más de tres teclas:
+    escribir log de rechazo
+    mostrar mensaje visual de acorde demasiado grande
+    notificar error visual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-05">CID-04-05</a> y <a href="#cid-04-24">CID-04-24</a>.
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+
+---
+
+### <a id="cid-04-49"></a>CID-04-49
+
+**Qué hace:**
+Trata una D10 solitaria como modificador sobre la última pieza asentada.
+
+**Cómo funciona:**
+Si el acorde tiene exactamente una tecla, obtiene su nombre CID y comprueba si es la marcadora de tilde. Si lo es, aplica el modificador D10, actualiza el bloqueo de liberación, consume el temporizador y sale de forma temprana del callback.
+
+**Pseudocódigo:**
+
+```text
+si el acorde tiene una sola tecla:
+    consultar nombre CID
+    si es D10:
+        aplicar modificador D10
+        actualizar espera de liberación
+        consumir temporizador
+        salir del callback
+```
+
+**Relaciones:**
+
+* Usa <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a> y <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/mapa_teclas_cid.h"><code>mapa_teclas_cid.h</code></a>.
+* Usa <a href="#cid-04-25">CID-04-25</a> y <a href="#cid-04-13">CID-04-13</a>.
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+
+---
+
+### <a id="cid-04-50"></a>CID-04-50
+
+**Qué hace:**
+Informa error si el acorde llegó a resolverse sin un diccionario conectado.
+
+**Cómo funciona:**
+Comprueba si la referencia global al diccionario está vacía. Si lo está, registra un error y actualiza la superposición con un mensaje indicando que el diccionario no está conectado.
+
+**Pseudocódigo:**
+
+```text
+si no existe diccionario conectado:
+    escribir error
+    mostrar mensaje visual de diccionario no conectado
+```
+
+**Relaciones:**
+
+* Usa la referencia de <a href="#cid-04-11">CID-04-11</a>.
+* Usa <a href="#cid-04-05">CID-04-05</a>.
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+
+---
+
+### <a id="cid-04-51"></a>CID-04-51
+
+**Qué hace:**
+Busca el acorde en el diccionario y rechaza visualmente los no reconocidos.
+
+**Cómo funciona:**
+Declara una entrada de diccionario y consulta la clave textual del acorde. Si la búsqueda falla, registra el acorde desconocido y dispara la notificación visual de error. Si la búsqueda tiene éxito, deja preparada la entrada para la aplicación normal.
+
+**Pseudocódigo:**
+
+```text
+crear contenedor de entrada de diccionario
+buscar acorde textual
+si no existe:
+    escribir log de acorde desconocido
+    notificar error visual
+si existe:
+    continuar con aplicación del resultado
+```
+
+**Relaciones:**
+
+* Usa la referencia al diccionario de <a href="#cid-04-11">CID-04-11</a>.
+* Usa <a href="#cid-04-05">CID-04-05</a> y <a href="#cid-04-24">CID-04-24</a>.
+* Precede a <a href="#cid-04-52">CID-04-52</a>.
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+
+---
+
+### <a id="cid-04-52"></a>CID-04-52
+
+**Qué hace:**
+Anota la pieza reconocida en la bitácora y refresca la superposición visual.
+
+**Cómo funciona:**
+Si existe bitácora conectada, añade la pieza reconocida, registra su token visual y sincroniza la superposición con el nuevo estado. Este bloque solo se ejecuta cuando el acorde fue reconocido correctamente por el diccionario.
+
+**Pseudocódigo:**
+
+```text
+si existe bitácora:
+    anotar resultado crudo
+    anotar token visual de pieza
+    refrescar superposición
+```
+
+**Relaciones:**
+
+* Usa la referencia de <a href="#cid-04-11">CID-04-11</a>.
+* Usa <a href="#cid-04-23">CID-04-23</a>.
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+
+---
+
+### <a id="cid-04-53"></a>CID-04-53
+
+**Qué hace:**
+Notifica actividad CID tras reconocer y aplicar correctamente un acorde válido.
+
+**Cómo funciona:**
+Llama a la notificación de actividad CID una vez que el acorde ya fue reconocido y, en su caso, aplicado sobre la bitácora. Sirve para mantener sincronizado el resto del flujo de asentado o actividad reciente.
+
+**Pseudocódigo:**
+
+```text
+notificar actividad CID
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-04-47">CID-04-47</a>.
+* Se apoya en el éxito de <a href="#cid-04-51">CID-04-51</a> y <a href="#cid-04-52">CID-04-52</a>.
+
+---
+
+### <a id="cid-04-54"></a>CID-04-54
+
+**Qué hace:**
+Activa el bloqueo hasta liberar teclas y marca el temporizador como ya consumido.
+
+**Cómo funciona:**
+Calcula si aún quedan teclas físicas pulsadas, usa ese resultado para fijar `g_esperando_liberacion` y limpia la referencia al temporizador activo. Con esto impide abrir una nueva ventana de acorde demasiado pronto.
+
+**Pseudocódigo:**
+
+```text
+calcular si aún hay teclas presionadas
+actualizar espera de liberación
+limpiar referencia al temporizador
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-13">CID-04-13</a>, <a href="#cid-04-09">CID-04-09</a> y <a href="#cid-04-10">CID-04-10</a>.
+* Forma parte de <a href="#cid-04-44">CID-04-44</a>.
+
+---
+
+### <a id="cid-04-55"></a>CID-04-55
+
+**Qué hace:**
+Recibe eventos filtrados del módulo de teclado y alimenta la lógica de captura de acordes.
+
+**Cómo funciona:**
+Es el punto de entrada del detector desde el módulo de teclado. Valida el evento, ignora inyección propia, despierta el panel contextual, trata pedales con ruta especial, resuelve el nombre CID de teclas calibradas y, para teclas normales, gestiona la apertura y acumulación dentro de la ventana temporal del acorde.
+
+**Pseudocódigo:**
+
+```text
+validar evento recibido
+ignorar inyección propia
+notificar actividad escribible
+si la tecla es un pedal:
+    procesar ruta de pedal
+si no es pedal:
+    resolver nombre CID
+    descartar no calibradas
+    actualizar estado físico
+    gestionar bloqueo de liberación
+    abrir o ampliar ventana de acorde
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-56">CID-04-56</a> a <a href="#cid-04-70">CID-04-70</a>.
+* Es registrado como callback desde <a href="#cid-01-34">CID-01-34</a> a través de <a href="#cid-02-45">CID-02-45</a> y llamado desde <a href="#cid-02-33">CID-02-33</a>.
+
+---
+
+### <a id="cid-04-56"></a>CID-04-56
+
+**Qué hace:**
+Descarta eventos si el detector aún no está listo o si el scan code no es utilizable.
+
+**Cómo funciona:**
+Primero comprueba si la sincronización interna sigue sin inicializarse. Después valida que el scan code esté en rango, salvo para la barra espaciadora, que se permite como pedal principal aunque no dependa del scan code.
+
+**Pseudocódigo:**
+
+```text
+si el detector no está iniciado:
+    salir
+si el scan code no es válido y no es espacio:
+    salir
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-06">CID-04-06</a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-57"></a>CID-04-57
+
+**Qué hace:**
+Ignora cualquier evento generado por la propia inyección de texto del sistema CID.
+
+**Cómo funciona:**
+Consulta `InyeccionActiva()` y, si la respuesta es positiva, sale inmediatamente sin dejar que el detector procese esos eventos como si fueran pulsaciones físicas reales.
+
+**Pseudocódigo:**
+
+```text
+si la inyección de texto está activa:
+    salir
+```
+
+**Relaciones:**
+
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/inyeccion_texto.h"><code>inyeccion_texto.h</code></a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-58"></a>CID-04-58
+
+**Qué hace:**
+Notifica actividad escribible al panel contextual al recibir una nueva pulsación física.
+
+**Cómo funciona:**
+Cuando el evento recibido es una pulsación, informa al panel contextual de que existe actividad escribible. Esta notificación ocurre antes de decidir si la tecla es pedal o tecla normal.
+
+**Pseudocódigo:**
+
+```text
+si el evento es pulsación:
+    notificar actividad escribible al panel
+```
+
+**Relaciones:**
+
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/panel_contexto_texto.h"><code>panel_contexto_texto.h</code></a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-59"></a>CID-04-59
+
+**Qué hace:**
+Procesa los pedales CID con tratamiento especial para espacio y doble toque de borrado.
+
+**Cómo funciona:**
+Si la entrada física corresponde a cualquier pedal, el bloque deriva la lógica hacia la ruta de pedales. En el caso del pedal principal, además habilita el tratamiento específico de doble toque para borrado cuando la bitácora está vacía.
+
+**Pseudocódigo:**
+
+```text
+si la tecla es un pedal CID:
+    si es el pedal principal:
+        procesar lógica especial de doble toque
+    reenviar evento al gestor de pedal
+    terminar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-17">CID-04-17</a> y <a href="#cid-04-15">CID-04-15</a>.
+* Contiene internamente <a href="#cid-04-60">CID-04-60</a> y <a href="#cid-04-61">CID-04-61</a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-60"></a>CID-04-60
+
+**Qué hace:**
+Gestiona el doble toque del pedal principal para borrar el último asentado con bitácora vacía.
+
+**Cómo funciona:**
+Cuando se libera el pedal principal, obtiene el instante actual y, si la bitácora existe y está vacía, compara ese instante con el último `up` registrado. Si ambos eventos están dentro de la ventana permitida, notifica el evento de pedal al gestor, borra el último asentado y consume la secuencia especial.
+
+**Pseudocódigo:**
+
+```text
+si el evento es liberación del pedal principal:
+    leer tiempo actual
+    si la bitácora está vacía:
+        si hubo liberación previa reciente:
+            reenviar evento de pedal
+            borrar último asentado
+            reiniciar doble toque
+            salir
+    guardar instante actual como último up
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-11">CID-04-11</a> y <a href="#cid-04-12">CID-04-12</a>.
+* Llama a funcionalidad del gestor/asentado.
+* Forma parte de <a href="#cid-04-59">CID-04-59</a>.
+
+---
+
+### <a id="cid-04-61"></a>CID-04-61
+
+**Qué hace:**
+Reenvía la pulsación o liberación del pedal al gestor correspondiente y termina la ruta.
+
+**Cómo funciona:**
+Invoca el gestor del pedal principal con el estado de pulsación recibido y sale inmediatamente de la función, evitando que el evento continúe por la ruta normal de teclas de acorde.
+
+**Pseudocódigo:**
+
+```text
+reenviar estado del pedal al gestor correspondiente
+salir de la función
+```
+
+**Relaciones:**
+
+* Llama a funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/gestor_asentado.h"><code>gestor_asentado.h</code></a>.
+* Forma parte de <a href="#cid-04-59">CID-04-59</a>.
+
+---
+
+### <a id="cid-04-62"></a>CID-04-62
+
+**Qué hace:**
+Resuelve el nombre CID del scan code recibido y descarta teclas no calibradas.
+
+**Cómo funciona:**
+Consulta el nombre CID asociado al scan code. Si no existe nombre, la tecla no pertenece al conjunto calibrado y se descarta.
+
+**Pseudocódigo:**
+
+```text
+consultar nombre CID por scan code
+si no existe nombre:
+    salir
+```
+
+**Relaciones:**
+
+* Usa funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/calibracion_teclado.h"><code>calibracion_teclado.h</code></a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+* Precede a <a href="#cid-04-63">CID-04-63</a>.
+
+---
+
+### <a id="cid-04-63"></a>CID-04-63
+
+**Qué hace:**
+Excluye del acorde normal cualquier tecla calibrada que realmente sea un pedal.
+
+**Cómo funciona:**
+Aunque la tecla tenga nombre CID, este bloque comprueba si el nombre corresponde a un pedal principal o auxiliar. Si es así, la descarta para que no forme parte del acorde textual normal.
+
+**Pseudocódigo:**
+
+```text
+si la tecla calibrada es un pedal:
+    salir
+```
+
+**Relaciones:**
+
+* Usa funcionalidad de <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/mapa_teclas_cid.h"><code>mapa_teclas_cid.h</code></a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-64"></a>CID-04-64
+
+**Qué hace:**
+Actualiza el estado físico de la tecla recibida dentro del detector.
+
+**Cómo funciona:**
+Una vez dentro de la sección crítica, marca en `g_presionada` si la tecla asociada al scan code está actualmente pulsada o liberada.
+
+**Pseudocódigo:**
+
+```text
+guardar en buffer si la tecla está presionada o no
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-65"></a>CID-04-65
+
+**Qué hace:**
+Mantiene el bloqueo hasta que todas las teclas hayan sido liberadas tras el acorde anterior.
+
+**Cómo funciona:**
+Si el detector está en modo de espera de liberación, comprueba si ya no queda ninguna tecla pulsada. Si todavía quedan teclas, conserva el bloqueo; en cualquier caso, sale sin abrir ni ampliar ninguna ventana nueva.
+
+**Pseudocódigo:**
+
+```text
+si el detector espera liberación:
+    si ya no hay teclas presionadas:
+        quitar bloqueo
+    salir sin procesar más
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-09">CID-04-09</a> y <a href="#cid-04-13">CID-04-13</a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-66"></a>CID-04-66
+
+**Qué hace:**
+En una nueva pulsación abre la ventana de acorde o añade la tecla a la ya existente.
+
+**Cómo funciona:**
+Solo actúa en eventos de pulsación. Si no había ventana abierta, inicia el proceso de apertura y temporización. Si la ventana ya estaba activa, simplemente añade la nueva tecla al buffer temporal.
+
+**Pseudocódigo:**
+
+```text
+si el evento es pulsación:
+    si no hay ventana activa:
+        abrir nueva ventana
+    si ya hay ventana activa:
+        añadir tecla a la ventana
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-04-67">CID-04-67</a> a <a href="#cid-04-70">CID-04-70</a>.
+* Forma parte de <a href="#cid-04-55">CID-04-55</a>.
+
+---
+
+### <a id="cid-04-67"></a>CID-04-67
+
+**Qué hace:**
+Abre una nueva ventana de acorde con temporizador si todavía no había una activa.
+
+**Cómo funciona:**
+Activa la bandera de ventana, limpia el buffer temporal, marca la tecla actual dentro de la ventana y, si existe cola de temporizadores, intenta crear un temporizador que disparará el cierre tras `g_ventana_ms`.
+
+**Pseudocódigo:**
+
+```text
+activar ventana de acorde
+limpiar ventana temporal
+añadir tecla actual a la ventana
+si existe cola de temporizadores:
+    crear temporizador de cierre
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-09">CID-04-09</a>, <a href="#cid-04-14">CID-04-14</a>, <a href="#cid-04-10">CID-04-10</a> y <a href="#cid-04-08">CID-04-08</a>.
+* Instala <a href="#cid-04-44">CID-04-44</a> como callback del temporizador.
+* Forma parte de <a href="#cid-04-66">CID-04-66</a>.
+
+---
+
+### <a id="cid-04-68"></a>CID-04-68
+
+**Qué hace:**
+Revierte la apertura de ventana si no pudo crearse el temporizador del acorde.
+
+**Cómo funciona:**
+Si `CreateTimerQueueTimer` falla, desactiva la ventana recién abierta, limpia la referencia al temporizador y registra el error en depuración.
+
+**Pseudocódigo:**
+
+```text
+si falla la creación del temporizador:
+    desactivar ventana
+    limpiar referencia al temporizador
+    escribir error
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-05">CID-04-05</a>, <a href="#cid-04-09">CID-04-09</a> y <a href="#cid-04-10">CID-04-10</a>.
+* Forma parte de <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-69"></a>CID-04-69
+
+**Qué hace:**
+Revierte la apertura de ventana si la cola de temporizadores no existe.
+
+**Cómo funciona:**
+Si el detector intenta abrir una ventana pero no tiene cola de temporizadores disponible, cancela la apertura y registra el fallo como error interno.
+
+**Pseudocódigo:**
+
+```text
+si no existe cola de temporizadores:
+    desactivar ventana
+    escribir error
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-04-05">CID-04-05</a> y <a href="#cid-04-09">CID-04-09</a>.
+* Forma parte de <a href="#cid-04-67">CID-04-67</a>.
+
+---
+
+### <a id="cid-04-70"></a>CID-04-70
+
+**Qué hace:**
+Añade la tecla recién pulsada a la ventana de acorde ya abierta.
+
+**Cómo funciona:**
+Si la ventana ya estaba activa, marca el scan code actual dentro del buffer temporal `g_enVentana`, ampliando así el conjunto de teclas que formarán el acorde final.
+
+**Pseudocódigo:**
+
+```text
+marcar tecla actual dentro de la ventana activa
+```
+
+**Relaciones:**
+
+* Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
+* Forma parte de <a href="#cid-04-66">CID-04-66</a>.
