@@ -11325,3 +11325,3403 @@ declarar función para activar o desactivar modo QWERTY compacto
 * Se implementa en <a href="#cid-12-64">CID-12-64</a>.
 * Completa junto a <a href="#cid-13-08">CID-13-08</a> la API pública de control visual del panel.
 
+
+## CID-14
+
+La referencia <a href="#cid-14">CID-14</a> corresponde al archivo <code>calibracion_teclado.cpp</code>. Este archivo implementa el sistema de calibración persistente del teclado CID. Su responsabilidad principal es cargar, validar, mantener en memoria y guardar las asignaciones entre nombres CID y scanCodes físicos del teclado, garantizando coherencia bidireccional entre ambas direcciones de consulta.
+
+Dentro de <a href="#cid-14">CID-14</a> también se concentra toda la lógica de persistencia en JSON UTF-8, sincronización interna, validación de nombres calibrables, detección de duplicados y serialización ordenada según el mapa oficial del sistema. Por eso aquí no solo se guardan pares nombre-scanCode, sino que se protege la integridad de la calibración antes de publicarla al resto del motor. En términos prácticos, <a href="#cid-14">CID-14</a> es la pieza que convierte una calibración de teclado en un estado persistente, validado y reutilizable por el sistema CID.
+
+### Índice interno de bloques
+
+* <a href="#cid-14-01">CID-14-01</a>
+* <a href="#cid-14-02">CID-14-02</a>
+* <a href="#cid-14-03">CID-14-03</a>
+* <a href="#cid-14-04">CID-14-04</a>
+* <a href="#cid-14-05">CID-14-05</a>
+* <a href="#cid-14-06">CID-14-06</a>
+* <a href="#cid-14-07">CID-14-07</a>
+* <a href="#cid-14-08">CID-14-08</a>
+* <a href="#cid-14-09">CID-14-09</a>
+* <a href="#cid-14-10">CID-14-10</a>
+* <a href="#cid-14-11">CID-14-11</a>
+* <a href="#cid-14-12">CID-14-12</a>
+* <a href="#cid-14-13">CID-14-13</a>
+* <a href="#cid-14-14">CID-14-14</a>
+* <a href="#cid-14-15">CID-14-15</a>
+* <a href="#cid-14-16">CID-14-16</a>
+* <a href="#cid-14-17">CID-14-17</a>
+* <a href="#cid-14-18">CID-14-18</a>
+* <a href="#cid-14-19">CID-14-19</a>
+* <a href="#cid-14-20">CID-14-20</a>
+* <a href="#cid-14-21">CID-14-21</a>
+* <a href="#cid-14-22">CID-14-22</a>
+* <a href="#cid-14-23">CID-14-23</a>
+* <a href="#cid-14-24">CID-14-24</a>
+* <a href="#cid-14-25">CID-14-25</a>
+* <a href="#cid-14-26">CID-14-26</a>
+* <a href="#cid-14-27">CID-14-27</a>
+* <a href="#cid-14-28">CID-14-28</a>
+* <a href="#cid-14-29">CID-14-29</a>
+* <a href="#cid-14-30">CID-14-30</a>
+* <a href="#cid-14-31">CID-14-31</a>
+* <a href="#cid-14-32">CID-14-32</a>
+* <a href="#cid-14-33">CID-14-33</a>
+* <a href="#cid-14-34">CID-14-34</a>
+* <a href="#cid-14-35">CID-14-35</a>
+
+---
+
+### <a id="cid-14-01"></a>CID-14-01
+
+**Qué hace:**
+Incluye la implementación del sistema de calibración persistente del teclado CID a partir de su interfaz pública.
+
+**Cómo funciona:**
+Este bloque incorpora `calibracion_teclado.h`, que declara las funciones públicas del subsistema de calibración. Gracias a ello, el archivo actual puede definir la lógica real de carga, guardado, consulta y modificación de asignaciones.
+
+**Pseudocódigo:**
+
+```text
+incluir interfaz pública de calibración de teclado
+habilitar definición de sus funciones públicas
+```
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-14">CID-14</a>.
+* Da soporte directo a <a href="#cid-14-26">CID-14-26</a> a <a href="#cid-14-35">CID-14-35</a>.
+
+---
+
+### <a id="cid-14-02"></a>CID-14-02
+
+**Qué hace:**
+Incluye el mapa oficial de teclas CID usado para validar nombres y ordenar asignaciones.
+
+**Cómo funciona:**
+Este bloque conecta la implementación con `mapa_teclas_cid.h`, desde donde se obtienen funciones como `EsNombreTeclaCIDValido` y `OrdenTeclaCID_PorNombre`. Estas utilidades permiten decidir qué nombres son calibrables y mantener un orden oficial al devolver asignaciones.
+
+**Pseudocódigo:**
+
+```text
+incluir mapa oficial de teclas CID
+habilitar validación y orden oficial de nombres
+```
+
+**Relaciones:**
+
+* Da soporte directo a <a href="#cid-14-13">CID-14-13</a> y <a href="#cid-14-35">CID-14-35</a>.
+* Enlaza con el módulo <code>mapa_teclas_cid.h</code>.
+
+---
+
+### <a id="cid-14-03"></a>CID-14-03
+
+**Qué hace:**
+Incluye utilidades estándar para ordenación, archivo, mapas, regex y streams.
+
+**Cómo funciona:**
+Este bloque habilita contenedores ordenados, lectura y escritura de archivos, expresiones regulares y flujos de texto necesarios para persistencia y parsing del JSON de calibración. No contiene lógica ejecutable, pero prepara el entorno de compilación requerido por el resto del archivo.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de ordenación
+incluir soporte de archivos
+incluir soporte de mapas
+incluir soporte de regex
+incluir soporte de streams
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para todo <a href="#cid-14">CID-14</a>.
+* Da soporte indirecto a <a href="#cid-14-11">CID-14-11</a>, <a href="#cid-14-12">CID-14-12</a>, <a href="#cid-14-20">CID-14-20</a> y <a href="#cid-14-25">CID-14-25</a>.
+
+---
+
+### <a id="cid-14-04"></a>CID-14-04
+
+**Qué hace:**
+Abre un espacio interno anónimo para encapsular el estado y los helpers privados de calibración.
+
+**Cómo funciona:**
+Agrupa en un `namespace` anónimo toda la lógica que no debe exponerse fuera de este archivo: estado global, utilidades de codificación, parsing JSON, helpers de limpieza y serialización. Así se limita su visibilidad al propio módulo.
+
+**Pseudocódigo:**
+
+```text
+abrir espacio interno privado del módulo
+encapsular estado y helpers no públicos
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-14-05">CID-14-05</a> a <a href="#cid-14-25">CID-14-25</a>.
+* Separa la implementación privada de las funciones públicas definidas en <a href="#cid-14-26">CID-14-26</a> a <a href="#cid-14-35">CID-14-35</a>.
+
+---
+
+### <a id="cid-14-05"></a>CID-14-05
+
+**Qué hace:**
+Define el estado global de calibración con sincronización y mapas bidireccionales nombre-scanCode.
+
+**Cómo funciona:**
+Declara una estructura interna que contiene una sección crítica, banderas de inicialización y de carga, y dos mapas ordenados: uno que asocia nombre CID a scanCode y otro inverso que asocia scanCode a nombre CID. Esto permite mantener coherencia y consultas en ambos sentidos.
+
+**Pseudocódigo:**
+
+```text
+definir estructura de estado global
+guardar sección crítica y banderas
+guardar mapa nombre a scanCode
+guardar mapa scanCode a nombre
+```
+
+**Relaciones:**
+
+* Su instancia única se declara en <a href="#cid-14-06">CID-14-06</a>.
+* Es usada por casi todo el módulo, especialmente <a href="#cid-14-07">CID-14-07</a>, <a href="#cid-14-15">CID-14-15</a>, <a href="#cid-14-16">CID-14-16</a>, <a href="#cid-14-26">CID-14-26</a> y <a href="#cid-14-35">CID-14-35</a>.
+
+---
+
+### <a id="cid-14-06"></a>CID-14-06
+
+**Qué hace:**
+Declara la instancia global única del estado de calibración del teclado.
+
+**Cómo funciona:**
+Crea una sola variable global `g_state` del tipo `CalibracionTecladoState`. Esa instancia centraliza toda la información persistente y temporal del subsistema de calibración.
+
+**Pseudocódigo:**
+
+```text
+crear instancia global única del estado de calibración
+```
+
+**Relaciones:**
+
+* Usa la estructura definida en <a href="#cid-14-05">CID-14-05</a>.
+* Es utilizada por todos los helpers y funciones públicas del módulo.
+
+---
+
+### <a id="cid-14-07"></a>CID-14-07
+
+**Qué hace:**
+Inicializa la sección crítica interna la primera vez que se necesita.
+
+**Cómo funciona:**
+Comprueba la bandera `csIniciado` del estado global. Si todavía es falsa, llama a `InitializeCriticalSection` sobre la sección crítica y marca la bandera como verdadera. Así evita reinicializaciones repetidas.
+
+**Pseudocódigo:**
+
+```text
+si la sección crítica no está iniciada:
+    inicializar sección crítica
+    marcarla como iniciada
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es llamado desde <a href="#cid-14-26">CID-14-26</a> a <a href="#cid-14-35">CID-14-35</a>.
+
+---
+
+### <a id="cid-14-08"></a>CID-14-08
+
+**Qué hace:**
+Envía mensajes de depuración del módulo de calibración al visor de salida de Windows.
+
+**Cómo funciona:**
+Recibe una cadena ancha, le añade un salto de línea y la envía mediante `OutputDebugStringW`. Con ello unifica el registro interno del subsistema de calibración.
+
+**Pseudocódigo:**
+
+```text
+añadir salto de línea al mensaje
+enviar mensaje al depurador de Windows
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-14-26">CID-14-26</a> y <a href="#cid-14-27">CID-14-27</a>.
+
+---
+
+### <a id="cid-14-09"></a>CID-14-09
+
+**Qué hace:**
+Convierte una cadena estrecha UTF-8 a Unicode.
+
+**Cómo funciona:**
+Si la cadena de entrada está vacía devuelve una cadena ancha vacía. En caso contrario, primero calcula cuántos caracteres Unicode necesita, reserva el tamaño adecuado y realiza la conversión con `MultiByteToWideChar`.
+
+**Pseudocódigo:**
+
+```text
+si la cadena está vacía:
+    devolver vacío
+
+calcular tamaño Unicode necesario
+si el tamaño no es válido:
+    devolver vacío
+
+reservar salida
+convertir UTF-8 a Unicode
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-14-11">CID-14-11</a>.
+
+---
+
+### <a id="cid-14-10"></a>CID-14-10
+
+**Qué hace:**
+Convierte una cadena Unicode a UTF-8 para persistencia en archivo.
+
+**Cómo funciona:**
+Si la entrada está vacía devuelve una cadena estrecha vacía. Si no, calcula el tamaño UTF-8 necesario, reserva la salida y realiza la conversión con `WideCharToMultiByte`.
+
+**Pseudocódigo:**
+
+```text
+si la cadena está vacía:
+    devolver vacío
+
+calcular tamaño UTF-8 necesario
+si el tamaño no es válido:
+    devolver vacío
+
+reservar salida
+convertir Unicode a UTF-8
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-14-12">CID-14-12</a>.
+
+---
+
+### <a id="cid-14-11"></a>CID-14-11
+
+**Qué hace:**
+Lee un archivo de texto UTF-8, elimina BOM si existe y devuelve su contenido Unicode.
+
+**Cómo funciona:**
+Abre el archivo en binario, lee todos sus bytes y cierra el flujo. Si detecta el BOM UTF-8 al inicio, lo elimina. Después convierte el contenido restante a Unicode mediante `NarrowToWideUtf8`. Si el archivo no puede abrirse, devuelve error.
+
+**Pseudocódigo:**
+
+```text
+abrir archivo en binario
+si falla:
+    devolver error
+
+leer todos los bytes
+cerrar archivo
+
+si existe BOM UTF-8:
+    eliminarlo
+
+convertir bytes a Unicode
+devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-09">CID-14-09</a>.
+* Es llamado desde <a href="#cid-14-26">CID-14-26</a>.
+
+---
+
+### <a id="cid-14-12"></a>CID-14-12
+
+**Qué hace:**
+Escribe un archivo de texto UTF-8 con BOM a partir de una cadena Unicode.
+
+**Cómo funciona:**
+Abre el archivo en modo binario truncado. Si falla, devuelve error. Si tiene éxito, convierte el texto a UTF-8, escribe primero el BOM estándar y luego el contenido UTF-8 completo.
+
+**Pseudocódigo:**
+
+```text
+abrir archivo en modo escritura binaria truncada
+si falla:
+    devolver error
+
+convertir texto Unicode a UTF-8
+escribir BOM UTF-8
+escribir contenido UTF-8
+cerrar archivo
+devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-10">CID-14-10</a>.
+* Es llamado desde <a href="#cid-14-27">CID-14-27</a>.
+
+---
+
+### <a id="cid-14-13"></a>CID-14-13
+
+**Qué hace:**
+Decide si un nombre CID puede participar en calibración persistente.
+
+**Cómo funciona:**
+Rechaza nombres nulos o vacíos, excluye expresamente `CID_KEY` y acepta el resto solo si `EsNombreTeclaCIDValido` confirma que pertenecen al conjunto oficial de nombres CID válidos.
+
+**Pseudocódigo:**
+
+```text
+si el nombre es nulo o vacío:
+    devolver falso
+si el nombre es CID_KEY:
+    devolver falso
+devolver si el nombre CID es válido
+```
+
+**Relaciones:**
+
+* Usa el mapa oficial incluido en <a href="#cid-14-02">CID-14-02</a>.
+* Es llamado desde <a href="#cid-14-16">CID-14-16</a> y <a href="#cid-14-21">CID-14-21</a>.
+
+---
+
+### <a id="cid-14-14"></a>CID-14-14
+
+**Qué hace:**
+Devuelve la lista ordenada oficial de nombres CID que deben guardarse en calibración.
+
+**Cómo funciona:**
+Construye y devuelve un vector con la secuencia fija de teclas calibrables del sistema: familias `I`, `C`, `D` y `AUX_CID`. Esta lista define el orden de serialización canónico del archivo de calibración.
+
+**Pseudocódigo:**
+
+```text
+crear lista ordenada de nombres calibrables
+devolverla
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-14-25">CID-14-25</a>.
+* Define el orden persistente del JSON construido por el módulo.
+
+---
+
+### <a id="cid-14-15"></a>CID-14-15
+
+**Qué hace:**
+Limpia completamente el estado interno de calibración y marca el sistema como no cargado.
+
+**Cómo funciona:**
+Vacía ambos mapas bidireccionales y pone la bandera `cargada` a falso. Está pensada para ejecutarse bajo bloqueo ya adquirido.
+
+**Pseudocódigo:**
+
+```text
+vaciar mapa nombre a scanCode
+vaciar mapa scanCode a nombre
+marcar calibración como no cargada
+```
+
+**Relaciones:**
+
+* Usa el estado global definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es llamada desde <a href="#cid-14-24">CID-14-24</a> y <a href="#cid-14-28">CID-14-28</a>.
+
+---
+
+### <a id="cid-14-16"></a>CID-14-16
+
+**Qué hace:**
+Establece una asignación nombre-scanCode manteniendo coherencia bidireccional sin duplicados.
+
+**Cómo funciona:**
+Primero valida que el nombre sea calibrable y que el scanCode esté dentro de rango. Después elimina cualquier asociación previa del mismo nombre y cualquier asociación previa del mismo scanCode, evitando duplicados en ambos sentidos. Finalmente inserta la nueva pareja y marca el sistema como cargado.
+
+**Pseudocódigo:**
+
+```text
+si el nombre no es calibrable:
+    devolver falso
+si el scanCode es inválido:
+    devolver falso
+
+eliminar asociación previa del mismo nombre
+eliminar asociación previa del mismo scanCode
+
+guardar nueva asociación nombre a scanCode
+guardar nueva asociación scanCode a nombre
+marcar calibración como cargada
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-14-17">CID-14-17</a> y <a href="#cid-14-18">CID-14-18</a>.
+* Usa <a href="#cid-14-13">CID-14-13</a> y el estado de <a href="#cid-14-05">CID-14-05</a>.
+* Es llamada desde <a href="#cid-14-24">CID-14-24</a> y <a href="#cid-14-30">CID-14-30</a>.
+
+---
+
+### <a id="cid-14-17"></a>CID-14-17
+
+**Qué hace:**
+Si el nombre ya existía, elimina antes su asociación inversa anterior.
+
+**Cómo funciona:**
+Busca el nombre CID en el mapa `nombreAScan`. Si lo encuentra, recupera el scanCode antiguo, elimina la entrada inversa correspondiente del mapa `scanANombre` y luego borra la entrada directa del nombre.
+
+**Pseudocódigo:**
+
+```text
+buscar nombre en mapa nombre a scanCode
+si existe:
+    recuperar scanCode antiguo
+    borrar asociación inversa
+    borrar asociación directa
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-14-16">CID-14-16</a>.
+* Usa los mapas bidireccionales del estado definido en <a href="#cid-14-05">CID-14-05</a>.
+
+---
+
+### <a id="cid-14-18"></a>CID-14-18
+
+**Qué hace:**
+Si el scanCode ya estaba asignado, elimina la asociación previa del nombre antiguo.
+
+**Cómo funciona:**
+Busca el scanCode en el mapa `scanANombre`. Si lo encuentra, recupera el nombre antiguo, elimina la entrada directa correspondiente en `nombreAScan` y luego borra la asociación inversa del scanCode.
+
+**Pseudocódigo:**
+
+```text
+buscar scanCode en mapa scanCode a nombre
+si existe:
+    recuperar nombre antiguo
+    borrar asociación directa del nombre antiguo
+    borrar asociación inversa del scanCode
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-14-16">CID-14-16</a>.
+* Usa los mapas bidireccionales del estado definido en <a href="#cid-14-05">CID-14-05</a>.
+
+---
+
+### <a id="cid-14-19"></a>CID-14-19
+
+**Qué hace:**
+Escapa una cadena Unicode para poder escribirla con seguridad dentro de JSON.
+
+**Cómo funciona:**
+Recorre carácter a carácter la cadena de entrada y sustituye barras invertidas, comillas dobles y ciertos caracteres de control por sus secuencias escapadas JSON. El resto de caracteres se copian tal cual.
+
+**Pseudocódigo:**
+
+```text
+crear salida vacía
+para cada carácter:
+    si es barra invertida:
+        añadir escape correspondiente
+    si es comilla:
+        añadir escape correspondiente
+    si es retorno, salto o tabulación:
+        añadir escape correspondiente
+    en otro caso:
+        copiar carácter
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-14-25">CID-14-25</a>.
+
+---
+
+### <a id="cid-14-20"></a>CID-14-20
+
+**Qué hace:**
+Parsea el JSON de calibración, valida asignaciones y las aplica al estado global.
+
+**Cómo funciona:**
+Busca primero el bloque `"keys"` mediante regex. Después extrae pares nombre-scanCode, filtra los nombres calibrables, valida rangos, comprueba que exista al menos una asignación, detecta scanCodes duplicados y, si todo es correcto, sustituye el estado global por las asignaciones validadas.
+
+**Pseudocódigo:**
+
+```text
+buscar bloque keys en el JSON
+si no existe:
+    devolver error
+
+extraer pares nombre-scanCode
+filtrar nombres calibrables
+validar scanCodes
+si no queda ninguna asignación:
+    devolver error
+
+detectar scanCodes duplicados
+si hay duplicados:
+    devolver error
+
+limpiar estado global
+aplicar asignaciones validadas
+marcar calibración como cargada
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-14-21">CID-14-21</a> a <a href="#cid-14-24">CID-14-24</a>.
+* Es llamada desde <a href="#cid-14-26">CID-14-26</a>.
+
+---
+
+### <a id="cid-14-21"></a>CID-14-21
+
+**Qué hace:**
+Extrae pares nombre-scanCode válidos desde el bloque JSON `keys`.
+
+**Cómo funciona:**
+Recorre las coincidencias de la regex que detecta entradas JSON simples tipo `"NOMBRE": número`. Para cada coincidencia convierte el número a `DWORD`, descarta nombres no calibrables y valida el rango del scanCode antes de guardar la pareja en un mapa temporal.
+
+**Pseudocódigo:**
+
+```text
+recorrer pares nombre-scanCode del bloque keys
+para cada par:
+    leer nombre
+    leer scanCode
+    si el nombre no es calibrable:
+        ignorarlo
+    si el scanCode es inválido:
+        devolver error
+    guardar par en mapa temporal
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-13">CID-14-13</a>.
+* Forma parte de <a href="#cid-14-20">CID-14-20</a>.
+
+---
+
+### <a id="cid-14-22"></a>CID-14-22
+
+**Qué hace:**
+Falla si el JSON no aporta ninguna asignación calibrable válida.
+
+**Cómo funciona:**
+Comprueba si el mapa temporal de asignaciones ha quedado vacío tras la extracción y el filtrado. Si lo está, produce un error y aborta el parseo.
+
+**Pseudocódigo:**
+
+```text
+si no hay asignaciones válidas extraídas:
+    devolver error
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-14-20">CID-14-20</a>.
+* Depende del resultado de <a href="#cid-14-21">CID-14-21</a>.
+
+---
+
+### <a id="cid-14-23"></a>CID-14-23
+
+**Qué hace:**
+Detecta scanCodes duplicados entre distintas teclas CID antes de aplicar el estado.
+
+**Cómo funciona:**
+Recorre las asignaciones temporales ya validadas y construye un mapa auxiliar de scanCodes vistos. Si encuentra un scanCode repetido asociado a otro nombre, produce un error detallado indicando ambas teclas en conflicto.
+
+**Pseudocódigo:**
+
+```text
+crear mapa de scanCodes vistos
+para cada asignación temporal:
+    si el scanCode ya fue visto:
+        devolver error indicando conflicto
+    marcar scanCode como visto
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-14-20">CID-14-20</a>.
+* Precede a <a href="#cid-14-24">CID-14-24</a>.
+
+---
+
+### <a id="cid-14-24"></a>CID-14-24
+
+**Qué hace:**
+Sustituye el estado global por las asignaciones temporales ya validadas.
+
+**Cómo funciona:**
+Limpia primero todo el estado global de calibración. Después recorre el mapa temporal validado y aplica cada asignación mediante `EstablecerAsignacionNoLock`. Finalmente marca el sistema como cargado.
+
+**Pseudocódigo:**
+
+```text
+limpiar estado global
+para cada asignación temporal validada:
+    establecer asignación en estado global
+marcar calibración como cargada
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-15">CID-14-15</a> y <a href="#cid-14-16">CID-14-16</a>.
+* Forma parte de <a href="#cid-14-20">CID-14-20</a>.
+
+---
+
+### <a id="cid-14-25"></a>CID-14-25
+
+**Qué hace:**
+Construye el JSON completo de calibración a partir del estado interno actual.
+
+**Cómo funciona:**
+Crea un `wstringstream`, escribe la estructura JSON base con versión y bloque `keys`, obtiene la lista ordenada oficial de nombres calibrables y recorre esa lista. Para cada nombre presente en el estado global, escribe la entrada JSON correspondiente usando escape seguro de nombre. El resultado final es un texto Unicode listo para persistirse.
+
+**Pseudocódigo:**
+
+```text
+crear stream de salida JSON
+escribir cabecera JSON
+obtener lista ordenada de nombres calibrables
+
+para cada nombre en orden oficial:
+    si el nombre tiene asignación:
+        escribir par JSON nombre-scanCode
+
+cerrar estructura JSON
+devolver texto final
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-14">CID-14-14</a>, <a href="#cid-14-19">CID-14-19</a> y el estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es llamada desde <a href="#cid-14-27">CID-14-27</a>.
+
+---
+
+### <a id="cid-14-26"></a>CID-14-26
+
+**Qué hace:**
+Carga la calibración desde JSON, la valida y la publica en el estado global del sistema.
+
+**Cómo funciona:**
+Asegura primero la existencia de la sección crítica. Después lee el archivo como texto Unicode UTF-8. Si la lectura tiene éxito, entra en la sección crítica y delega el parseo y validación al helper correspondiente. Si todo sale bien, deja una traza de depuración con la ruta cargada.
+
+**Pseudocódigo:**
+
+```text
+asegurar sección crítica
+leer archivo de calibración
+si falla:
+    devolver error
+
+entrar en sección crítica
+parsear y validar JSON
+salir de sección crítica
+
+si falla el parseo:
+    devolver error
+
+escribir log de carga correcta
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a>, <a href="#cid-14-11">CID-14-11</a>, <a href="#cid-14-20">CID-14-20</a> y <a href="#cid-14-08">CID-14-08</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-27"></a>CID-14-27
+
+**Qué hace:**
+Guarda la calibración actual en disco serializándola como JSON UTF-8 con BOM.
+
+**Cómo funciona:**
+Asegura la sección crítica y entra en ella. Si no existen asignaciones en memoria, devuelve error. Si existen, construye el JSON de calibración, sale de la sección crítica y lo escribe a disco en UTF-8 con BOM. Si la escritura tiene éxito, registra una traza de guardado correcto.
+
+**Pseudocódigo:**
+
+```text
+asegurar sección crítica
+entrar en sección crítica
+
+si no hay asignaciones:
+    salir de sección crítica
+    devolver error
+
+construir JSON de calibración
+salir de sección crítica
+
+escribir archivo UTF-8 con BOM
+si falla:
+    devolver falso
+
+escribir log de guardado correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a>, <a href="#cid-14-25">CID-14-25</a>, <a href="#cid-14-12">CID-14-12</a> y <a href="#cid-14-08">CID-14-08</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-28"></a>CID-14-28
+
+**Qué hace:**
+Limpia completamente la calibración cargada actualmente en memoria.
+
+**Cómo funciona:**
+Asegura la sección crítica, entra en ella, vacía el estado global mediante el helper de limpieza y sale del bloqueo. No actúa sobre disco, solo sobre el estado en memoria.
+
+**Pseudocódigo:**
+
+```text
+asegurar sección crítica
+entrar en sección crítica
+limpiar estado de calibración en memoria
+salir de sección crítica
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y <a href="#cid-14-15">CID-14-15</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-29"></a>CID-14-29
+
+**Qué hace:**
+Informa si existe una calibración cargada y con asignaciones reales en memoria.
+
+**Cómo funciona:**
+Asegura la sección crítica, entra en ella y comprueba dos condiciones: que la bandera `cargada` esté activa y que el mapa de nombre a scanCode no esté vacío. Devuelve el resultado de esa conjunción.
+
+**Pseudocódigo:**
+
+```text
+asegurar sección crítica
+entrar en sección crítica
+comprobar si está cargada y hay asignaciones
+salir de sección crítica
+devolver resultado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y el estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-30"></a>CID-14-30
+
+**Qué hace:**
+Establece o sustituye la asignación de una tecla CID hacia un scanCode concreto.
+
+**Cómo funciona:**
+Rechaza primero nombres nulos. Después asegura la sección crítica, entra en ella y delega la operación en el helper interno que mantiene la coherencia bidireccional. Finalmente devuelve si la operación tuvo éxito.
+
+**Pseudocódigo:**
+
+```text
+si el nombre es nulo:
+    devolver falso
+
+asegurar sección crítica
+entrar en sección crítica
+intentar establecer asignación
+salir de sección crítica
+devolver resultado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y <a href="#cid-14-16">CID-14-16</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-31"></a>CID-14-31
+
+**Qué hace:**
+Elimina la asignación existente de una tecla CID por su nombre.
+
+**Cómo funciona:**
+Rechaza nombres nulos o vacíos. Después asegura la sección crítica, entra en ella, busca el nombre en el mapa directo y, si existe, elimina tanto la asociación directa como la inversa. Finalmente recalcula la bandera `cargada` según si siguen quedando asignaciones.
+
+**Pseudocódigo:**
+
+```text
+si el nombre es nulo o vacío:
+    devolver falso
+
+asegurar sección crítica
+entrar en sección crítica
+
+buscar nombre en mapa directo
+si no existe:
+    salir de sección crítica
+    devolver falso
+
+recuperar scanCode asociado
+borrar asociación directa
+borrar asociación inversa
+actualizar bandera de cargada
+salir de sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y el estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-32"></a>CID-14-32
+
+**Qué hace:**
+Comprueba si un scanCode ya está asociado a alguna tecla CID calibrada.
+
+**Cómo funciona:**
+Rechaza scanCodes fuera del rango manejable. Si el valor es válido, asegura la sección crítica, entra en ella y consulta el mapa inverso `scanANombre`, devolviendo si la clave existe.
+
+**Pseudocódigo:**
+
+```text
+si el scanCode está fuera de rango:
+    devolver falso
+
+asegurar sección crítica
+entrar en sección crítica
+comprobar si existe en mapa inverso
+salir de sección crítica
+devolver resultado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y el mapa inverso del estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-33"></a>CID-14-33
+
+**Qué hace:**
+Devuelve el nombre CID asociado a un scanCode calibrado si existe actualmente.
+
+**Cómo funciona:**
+Rechaza scanCodes fuera de rango. Si el valor es válido, asegura la sección crítica, entra en ella y busca el scanCode en el mapa inverso. Si no existe, devuelve `nullptr`. Si existe, devuelve el puntero al buffer interno de la cadena almacenada.
+
+**Pseudocódigo:**
+
+```text
+si el scanCode está fuera de rango:
+    devolver nulo
+
+asegurar sección crítica
+entrar en sección crítica
+buscar scanCode en mapa inverso
+si no existe:
+    salir de sección crítica
+    devolver nulo
+
+obtener puntero al nombre asociado
+salir de sección crítica
+devolver puntero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y el mapa inverso del estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-34"></a>CID-14-34
+
+**Qué hace:**
+Obtiene el scanCode asociado a un nombre CID calibrado concreto.
+
+**Cómo funciona:**
+Inicializa la salida a cero y rechaza nombres nulos o vacíos. Después asegura la sección crítica, entra en ella, consulta el mapa directo y, si encuentra el nombre, escribe el scanCode asociado en la variable de salida y devuelve `true`.
+
+**Pseudocódigo:**
+
+```text
+poner salida a cero
+si el nombre es nulo o vacío:
+    devolver falso
+
+asegurar sección crítica
+entrar en sección crítica
+buscar nombre en mapa directo
+si no existe:
+    salir de sección crítica
+    devolver falso
+
+copiar scanCode a salida
+salir de sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a> y el mapa directo del estado definido en <a href="#cid-14-05">CID-14-05</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+---
+
+### <a id="cid-14-35"></a>CID-14-35
+
+**Qué hace:**
+Devuelve todas las asignaciones calibradas ordenadas según el orden oficial del mapa CID.
+
+**Cómo funciona:**
+Asegura la sección crítica, entra en ella y copia todas las asignaciones del mapa directo a un vector de pares. Después sale del bloqueo y ordena ese vector usando `OrdenTeclaCID_PorNombre` para garantizar un orden externo coherente con el sistema oficial de teclas.
+
+**Pseudocódigo:**
+
+```text
+asegurar sección crítica
+entrar en sección crítica
+
+crear vector de salida
+copiar asignaciones del mapa directo al vector
+
+salir de sección crítica
+
+ordenar vector según orden oficial CID
+devolver vector
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-14-07">CID-14-07</a>, el estado definido en <a href="#cid-14-05">CID-14-05</a> y el mapa oficial incluido en <a href="#cid-14-02">CID-14-02</a>.
+* Es una de las funciones públicas del subsistema de calibración.
+
+
+## CID-15
+
+La referencia <a href="#cid-15">CID-15</a> corresponde al archivo <code>calibracion_teclado.h</code>. Este archivo actúa como interfaz pública del sistema de calibración del teclado CID. Su responsabilidad principal es exponer al resto del motor las funciones necesarias para cargar, guardar, limpiar, consultar y modificar la calibración persistente que relaciona nombres CID con scanCodes físicos.
+
+Dentro de <a href="#cid-15">CID-15</a> también se fija el contrato entre el subsistema de calibración y el resto de módulos del sistema. Por eso aquí no aparece la lógica interna de JSON, sincronización, validación o mapas bidireccionales, sino únicamente las declaraciones públicas necesarias para operar con la calibración ya desde fuera de su implementación. En términos prácticos, <a href="#cid-15">CID-15</a> es la puerta pública de acceso al estado persistente del teclado calibrado.
+
+### Índice interno de bloques
+
+* <a href="#cid-15-01">CID-15-01</a>
+* <a href="#cid-15-02">CID-15-02</a>
+* <a href="#cid-15-03">CID-15-03</a>
+* <a href="#cid-15-04">CID-15-04</a>
+* <a href="#cid-15-05">CID-15-05</a>
+* <a href="#cid-15-06">CID-15-06</a>
+* <a href="#cid-15-07">CID-15-07</a>
+* <a href="#cid-15-08">CID-15-08</a>
+
+---
+
+### <a id="cid-15-01"></a>CID-15-01
+
+**Qué hace:**
+Previene inclusiones múltiples de la interfaz pública de calibración del teclado CID.
+
+**Cómo funciona:**
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Así se evitan redefiniciones de declaraciones y conflictos por inclusión repetida.
+
+**Pseudocódigo:**
+
+```text
+marcar esta cabecera para inclusión única
+```
+
+**Relaciones:**
+
+* Protege todo <a href="#cid-15">CID-15</a>.
+* Asegura que <a href="#cid-15-04">CID-15-04</a> a <a href="#cid-15-08">CID-15-08</a> no se dupliquen al incluir la cabecera desde distintos módulos.
+
+---
+
+### <a id="cid-15-02"></a>CID-15-02
+
+**Qué hace:**
+Incluye los tipos base de Windows usados por la API pública de calibración.
+
+**Cómo funciona:**
+Incorpora `<windows.h>` para disponer de tipos como `DWORD`, empleados en las firmas públicas que representan scanCodes y otros valores Win32 asociados a la calibración.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-15">CID-15</a>.
+* Da soporte directo a <a href="#cid-15-06">CID-15-06</a>, <a href="#cid-15-07">CID-15-07</a> y <a href="#cid-15-08">CID-15-08</a>.
+
+---
+
+### <a id="cid-15-03"></a>CID-15-03
+
+**Qué hace:**
+Incluye tipos de texto y contenedores usados por la interfaz de calibración.
+
+**Cómo funciona:**
+Incorpora `<string>` para disponer de `std::wstring` y `<vector>` para poder declarar listas ordenadas de asignaciones. No contiene lógica ejecutable, pero prepara las dependencias mínimas necesarias para compilar esta interfaz.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de cadenas anchas
+incluir soporte de vectores
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-15">CID-15</a>.
+* Da soporte directo a <a href="#cid-15-04">CID-15-04</a> y <a href="#cid-15-08">CID-15-08</a>.
+
+---
+
+### <a id="cid-15-04"></a>CID-15-04
+
+**Qué hace:**
+Declara la carga y el guardado del archivo JSON de calibración del teclado.
+
+**Cómo funciona:**
+Expone dos funciones públicas: `CargarCalibracionTeclado`, que lee y valida un archivo JSON desde una ruta dada, y `GuardarCalibracionTeclado`, que serializa el estado actual de calibración a disco. Ambas aceptan opcionalmente un buffer de error para informar del motivo de fallo.
+
+**Pseudocódigo:**
+
+```text
+declarar función para cargar calibración desde JSON
+declarar función para guardar calibración a JSON
+```
+
+**Relaciones:**
+
+* Usa `std::wstring` incluido en <a href="#cid-15-03">CID-15-03</a>.
+* Se implementa en <a href="#cid-14-26">CID-14-26</a> y <a href="#cid-14-27">CID-14-27</a>.
+* Forma parte del ciclo de persistencia pública del subsistema de calibración.
+
+---
+
+### <a id="cid-15-05"></a>CID-15-05
+
+**Qué hace:**
+Declara la limpieza y la consulta del estado global de calibración cargado en memoria.
+
+**Cómo funciona:**
+Expone una función para vaciar por completo la calibración actualmente residente en memoria y otra para consultar si existe una calibración real cargada con asignaciones válidas.
+
+**Pseudocódigo:**
+
+```text
+declarar función para limpiar calibración en memoria
+declarar función para consultar si hay calibración cargada
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-14-28">CID-14-28</a> y <a href="#cid-14-29">CID-14-29</a>.
+* Completa el control público del estado global de calibración junto a <a href="#cid-15-04">CID-15-04</a>.
+
+---
+
+### <a id="cid-15-06"></a>CID-15-06
+
+**Qué hace:**
+Declara la creación, sustitución y eliminación de asignaciones entre nombre CID y scanCode.
+
+**Cómo funciona:**
+Expone una función para establecer o reemplazar una asignación concreta de tecla CID a scanCode, y otra para quitar una asignación existente a partir del nombre CID. Estas operaciones permiten modificar en memoria la calibración activa.
+
+**Pseudocódigo:**
+
+```text
+declarar función para establecer o sustituir asignación
+declarar función para quitar asignación por nombre CID
+```
+
+**Relaciones:**
+
+* Usa `DWORD` incluido en <a href="#cid-15-02">CID-15-02</a>.
+* Se implementa en <a href="#cid-14-30">CID-14-30</a> y <a href="#cid-14-31">CID-14-31</a>.
+* Forma parte de la API pública de edición de calibración.
+
+---
+
+### <a id="cid-15-07"></a>CID-15-07
+
+**Qué hace:**
+Declara las consultas de existencia y resolución entre scanCode y nombre CID.
+
+**Cómo funciona:**
+Expone tres funciones públicas: una para comprobar si un scanCode ya está calibrado, otra para obtener el nombre CID asociado a un scanCode y otra para resolver el scanCode asociado a un nombre CID concreto.
+
+**Pseudocódigo:**
+
+```text
+declarar función para comprobar si existe scanCode calibrado
+declarar función para obtener nombre CID desde scanCode
+declarar función para obtener scanCode desde nombre CID
+```
+
+**Relaciones:**
+
+* Usa `DWORD` incluido en <a href="#cid-15-02">CID-15-02</a>.
+* Se implementa en <a href="#cid-14-32">CID-14-32</a>, <a href="#cid-14-33">CID-14-33</a> y <a href="#cid-14-34">CID-14-34</a>.
+* Representa la API pública de consulta bidireccional del subsistema de calibración.
+
+---
+
+### <a id="cid-15-08"></a>CID-15-08
+
+**Qué hace:**
+Declara la obtención ordenada de todas las asignaciones calibradas para UI o depuración.
+
+**Cómo funciona:**
+Expone una función pública que devuelve un vector de pares `nombre CID / scanCode`, ya ordenado según el criterio oficial del sistema. Este resultado está pensado para alimentar interfaces de configuración, diagnósticos o salidas de depuración.
+
+**Pseudocódigo:**
+
+```text
+declarar función para obtener todas las asignaciones calibradas ordenadas
+```
+
+**Relaciones:**
+
+* Usa `std::vector`, `std::pair` y `std::wstring` soportados por <a href="#cid-15-03">CID-15-03</a> y `DWORD` de <a href="#cid-15-02">CID-15-02</a>.
+* Se implementa en <a href="#cid-14-35">CID-14-35</a>.
+* Completa la API pública del subsistema de calibración con una vista global ordenada del estado actual.
+
+
+## CID-16
+
+La referencia <a href="#cid-16">CID-16</a> corresponde al archivo <code>setup_teclado_cid.cpp</code>. Este archivo implementa el asistente completo de configuración del teclado CID. Su responsabilidad principal es guiar al usuario por el proceso de calibración inicial, mostrar un teclado visual interactivo, capturar scanCodes físicos, construir asignaciones nombre CID → scanCode, guardarlas en disco y permitir una fase final de prueba y corrección.
+
+Dentro de <a href="#cid-16">CID-16</a> también se concentra toda la lógica visual y de flujo del asistente: creación de ventana, cabecera explicativa, render del teclado, detección de hover y clic, reasignación manual, navegación entre pasos, reinicio completo de calibración y traducción del resultado final a éxito o error. Por eso aquí no solo se captura teclado, sino que se organiza una experiencia guiada completa para dejar listo el mapa físico del usuario. En términos prácticos, <a href="#cid-16">CID-16</a> es la pieza que convierte el primer arranque del sistema en una calibración usable, persistente y corregible.
+
+### Índice interno de bloques
+
+* <a href="#cid-16-01">CID-16-01</a>
+* <a href="#cid-16-02">CID-16-02</a>
+* <a href="#cid-16-03">CID-16-03</a>
+* <a href="#cid-16-04">CID-16-04</a>
+* <a href="#cid-16-05">CID-16-05</a>
+* <a href="#cid-16-06">CID-16-06</a>
+* <a href="#cid-16-07">CID-16-07</a>
+* <a href="#cid-16-08">CID-16-08</a>
+* <a href="#cid-16-09">CID-16-09</a>
+* <a href="#cid-16-10">CID-16-10</a>
+* <a href="#cid-16-11">CID-16-11</a>
+* <a href="#cid-16-12">CID-16-12</a>
+* <a href="#cid-16-13">CID-16-13</a>
+* <a href="#cid-16-14">CID-16-14</a>
+* <a href="#cid-16-15">CID-16-15</a>
+* <a href="#cid-16-16">CID-16-16</a>
+* <a href="#cid-16-17">CID-16-17</a>
+* <a href="#cid-16-18">CID-16-18</a>
+* <a href="#cid-16-19">CID-16-19</a>
+* <a href="#cid-16-20">CID-16-20</a>
+* <a href="#cid-16-21">CID-16-21</a>
+* <a href="#cid-16-22">CID-16-22</a>
+* <a href="#cid-16-23">CID-16-23</a>
+* <a href="#cid-16-24">CID-16-24</a>
+* <a href="#cid-16-25">CID-16-25</a>
+* <a href="#cid-16-26">CID-16-26</a>
+* <a href="#cid-16-27">CID-16-27</a>
+* <a href="#cid-16-28">CID-16-28</a>
+* <a href="#cid-16-29">CID-16-29</a>
+* <a href="#cid-16-30">CID-16-30</a>
+* <a href="#cid-16-31">CID-16-31</a>
+* <a href="#cid-16-32">CID-16-32</a>
+* <a href="#cid-16-33">CID-16-33</a>
+* <a href="#cid-16-34">CID-16-34</a>
+* <a href="#cid-16-35">CID-16-35</a>
+* <a href="#cid-16-36">CID-16-36</a>
+* <a href="#cid-16-37">CID-16-37</a>
+* <a href="#cid-16-38">CID-16-38</a>
+* <a href="#cid-16-39">CID-16-39</a>
+* <a href="#cid-16-40">CID-16-40</a>
+* <a href="#cid-16-41">CID-16-41</a>
+* <a href="#cid-16-42">CID-16-42</a>
+* <a href="#cid-16-43">CID-16-43</a>
+* <a href="#cid-16-44">CID-16-44</a>
+* <a href="#cid-16-45">CID-16-45</a>
+* <a href="#cid-16-46">CID-16-46</a>
+* <a href="#cid-16-47">CID-16-47</a>
+* <a href="#cid-16-48">CID-16-48</a>
+* <a href="#cid-16-49">CID-16-49</a>
+* <a href="#cid-16-50">CID-16-50</a>
+* <a href="#cid-16-51">CID-16-51</a>
+* <a href="#cid-16-52">CID-16-52</a>
+* <a href="#cid-16-53">CID-16-53</a>
+* <a href="#cid-16-54">CID-16-54</a>
+* <a href="#cid-16-55">CID-16-55</a>
+* <a href="#cid-16-56">CID-16-56</a>
+* <a href="#cid-16-57">CID-16-57</a>
+* <a href="#cid-16-58">CID-16-58</a>
+* <a href="#cid-16-59">CID-16-59</a>
+* <a href="#cid-16-60">CID-16-60</a>
+* <a href="#cid-16-61">CID-16-61</a>
+* <a href="#cid-16-62">CID-16-62</a>
+* <a href="#cid-16-63">CID-16-63</a>
+* <a href="#cid-16-64">CID-16-64</a>
+* <a href="#cid-16-65">CID-16-65</a>
+* <a href="#cid-16-66">CID-16-66</a>
+* <a href="#cid-16-67">CID-16-67</a>
+* <a href="#cid-16-68">CID-16-68</a>
+* <a href="#cid-16-69">CID-16-69</a>
+* <a href="#cid-16-70">CID-16-70</a>
+* <a href="#cid-16-71">CID-16-71</a>
+* <a href="#cid-16-72">CID-16-72</a>
+* <a href="#cid-16-73">CID-16-73</a>
+* <a href="#cid-16-74">CID-16-74</a>
+* <a href="#cid-16-75">CID-16-75</a>
+
+---
+
+### <a id="cid-16-01"></a>CID-16-01
+
+**Qué hace:**
+Incluye la implementación del asistente de configuración del teclado CID a partir de su interfaz pública.
+
+**Cómo funciona:**
+Este bloque incorpora `setup_teclado_cid.h`, que declara la función pública encargada de ejecutar el asistente. Gracias a ello, el archivo actual puede definir toda la lógica de setup interactivo.
+
+**Pseudocódigo:**
+
+```text
+incluir interfaz pública del asistente de setup
+habilitar definición de su función principal
+```
+
+**Relaciones:**
+
+* Prepara la implementación completa de <a href="#cid-16">CID-16</a>.
+* Da soporte directo a <a href="#cid-16-69">CID-16-69</a>.
+
+---
+
+### <a id="cid-16-02"></a>CID-16-02
+
+**Qué hace:**
+Incluye módulos de calibración, mapa CID y layout visual del teclado.
+
+**Cómo funciona:**
+Conecta el asistente con el subsistema de calibración persistente, el mapa oficial de teclas CID y el sistema de layout visual del teclado. Gracias a estas inclusiones, el setup puede asignar scanCodes, validar nombres, ordenar pasos y dibujar el teclado real del usuario.
+
+**Pseudocódigo:**
+
+```text
+incluir módulo de calibración
+incluir mapa oficial CID
+incluir layout visual del teclado
+```
+
+**Relaciones:**
+
+* Da soporte directo a <a href="#cid-16-15">CID-16-15</a>, <a href="#cid-16-26">CID-16-26</a>, <a href="#cid-16-33">CID-16-33</a>, <a href="#cid-16-50">CID-16-50</a> y <a href="#cid-16-71">CID-16-71</a>.
+* Enlaza con <code>calibracion_teclado.h</code>, <code>mapa_teclas_cid.h</code> y <code>layout_teclado_visual.h</code>.
+
+---
+
+### <a id="cid-16-03"></a>CID-16-03
+
+**Qué hace:**
+Incluye cabeceras del sistema, utilidades de interfaz y contenedores estándar.
+
+**Cómo funciona:**
+Este bloque habilita la API Win32, helpers de coordenadas de ratón, cadenas anchas, vectores, mapas, algoritmos y utilidades de caracteres. No contiene lógica ejecutable, pero prepara el entorno necesario para compilar el resto del archivo.
+
+**Pseudocódigo:**
+
+```text
+incluir helpers de interfaz Win32
+incluir API base de Windows
+incluir soporte de cadenas
+incluir soporte de vectores
+incluir soporte de mapas
+incluir soporte de algoritmos
+incluir utilidades de caracteres anchos
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para todo <a href="#cid-16">CID-16</a>.
+* Da soporte indirecto a <a href="#cid-16-46">CID-16-46</a>, <a href="#cid-16-55">CID-16-55</a>, <a href="#cid-16-68">CID-16-68</a> y al resto de bloques con lógica Win32 o de contenedores.
+
+---
+
+### <a id="cid-16-04"></a>CID-16-04
+
+**Qué hace:**
+Abre un espacio interno anónimo para encapsular estado y helpers privados del asistente de setup.
+
+**Cómo funciona:**
+Agrupa toda la lógica interna del asistente dentro de un `namespace` anónimo. Así se limita su visibilidad al propio archivo y se separa la implementación privada de la función pública final.
+
+**Pseudocódigo:**
+
+```text
+abrir espacio interno privado del asistente
+encapsular estado y helpers no públicos
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-16-05">CID-16-05</a> a <a href="#cid-16-68">CID-16-68</a>.
+* Se separa de la API pública definida en <a href="#cid-16-69">CID-16-69</a>.
+
+---
+
+### <a id="cid-16-05"></a>CID-16-05
+
+**Qué hace:**
+Define el nombre de la clase de ventana registrada por el asistente de configuración.
+
+**Cómo funciona:**
+Declara una cadena constante con el nombre Win32 de la clase de ventana usada exclusivamente por el setup. Esta identidad se reutiliza al registrar la clase y al crear la ventana principal del asistente.
+
+**Pseudocódigo:**
+
+```text
+definir nombre fijo de clase de ventana del setup
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-16-68">CID-16-68</a> y <a href="#cid-16-73">CID-16-73</a>.
+
+---
+
+### <a id="cid-16-06"></a>CID-16-06
+
+**Qué hace:**
+Define la paleta base de colores usada por el asistente visual de configuración.
+
+**Cómo funciona:**
+Declara una serie de constantes `COLORREF` para fondo, texto, estados, tarjetas, bordes y sombras. Esta paleta unifica el aspecto visual del asistente en todos sus elementos renderizados.
+
+**Pseudocódigo:**
+
+```text
+definir colores base de fondo
+definir colores de texto y estados
+definir colores de tarjeta, borde y sombra
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-45">CID-16-45</a>, <a href="#cid-16-46">CID-16-46</a>, <a href="#cid-16-51">CID-16-51</a>, <a href="#cid-16-52">CID-16-52</a> y <a href="#cid-16-66">CID-16-66</a>.
+
+---
+
+### <a id="cid-16-07"></a>CID-16-07
+
+**Qué hace:**
+Define el estado global del asistente con ventana, layout, pasos, captura y UI interactiva.
+
+**Cómo funciona:**
+Declara una estructura que contiene todos los datos persistentes del setup mientras está abierto: instancia, ventana, rutas, layout, pasos, progreso, estados finales, captura de scanCodes, reasignación, mensaje de estado y datos del botón de reinicio.
+
+**Pseudocódigo:**
+
+```text
+definir estructura de estado global del setup
+guardar handles, rutas y layout
+guardar pasos y progreso actual
+guardar estados de finalización y prueba
+guardar captura de scanCodes y reasignación
+guardar estado de UI interactiva
+```
+
+**Relaciones:**
+
+* Su instancia única se declara en <a href="#cid-16-08">CID-16-08</a>.
+* Es utilizada prácticamente por todo <a href="#cid-16">CID-16</a>, especialmente <a href="#cid-16-17">CID-16-17</a> a <a href="#cid-16-34">CID-16-34</a> y <a href="#cid-16-55">CID-16-55</a> a <a href="#cid-16-75">CID-16-75</a>.
+
+---
+
+### <a id="cid-16-08"></a>CID-16-08
+
+**Qué hace:**
+Declara la instancia global única del estado del asistente de setup.
+
+**Cómo funciona:**
+Crea una sola variable global `g_setup` de tipo `SetupState`. Esa instancia concentra todo el estado vivo del asistente durante su ejecución.
+
+**Pseudocódigo:**
+
+```text
+crear instancia global única del estado del setup
+```
+
+**Relaciones:**
+
+* Usa la estructura definida en <a href="#cid-16-07">CID-16-07</a>.
+* Es empleada por todos los helpers y por la función principal <a href="#cid-16-69">CID-16-69</a>.
+
+---
+
+### <a id="cid-16-09"></a>CID-16-09
+
+**Qué hace:**
+Envía mensajes de depuración del asistente al visor de salida de Windows.
+
+**Cómo funciona:**
+Recibe una cadena ancha, le añade un salto de línea y la envía mediante `OutputDebugStringW`. Sirve como helper unificado de trazas del módulo.
+
+**Pseudocódigo:**
+
+```text
+añadir salto de línea al mensaje
+enviar mensaje al depurador de Windows
+```
+
+**Relaciones:**
+
+* Es un helper disponible para el módulo completo <a href="#cid-16">CID-16</a>.
+
+---
+
+### <a id="cid-16-10"></a>CID-16-10
+
+**Qué hace:**
+Obtiene el directorio del ejecutable actual para resolver rutas auxiliares del setup.
+
+**Cómo funciona:**
+Llama a `GetModuleFileNameW`, convierte la ruta completa del ejecutable en `std::wstring` y elimina el nombre del archivo para quedarse solo con el directorio base.
+
+**Pseudocódigo:**
+
+```text
+obtener ruta completa del ejecutable
+quedarse con el directorio padre
+devolver directorio
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-69">CID-16-69</a> para construir la ruta de `keyboard-layout.json`.
+
+---
+
+### <a id="cid-16-11"></a>CID-16-11
+
+**Qué hace:**
+Une dos segmentos de ruta garantizando un separador válido entre ambos.
+
+**Cómo funciona:**
+Si la primera parte está vacía devuelve la segunda. Si la primera ya termina en separador, concatena directamente. Si no, inserta una contrabarra intermedia.
+
+**Pseudocódigo:**
+
+```text
+si la primera parte está vacía:
+    devolver la segunda
+si la primera parte ya termina en separador:
+    devolver concatenación directa
+devolver primera parte + separador + segunda parte
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-69">CID-16-69</a>.
+
+---
+
+### <a id="cid-16-12"></a>CID-16-12
+
+**Qué hace:**
+Recorta espacios en blanco al inicio y final de una cadena ancha.
+
+**Cómo funciona:**
+Avanza un índice inicial mientras haya espacios al principio y retrocede un índice final mientras haya espacios al final. Luego devuelve la subcadena útil delimitada por ambos.
+
+**Pseudocódigo:**
+
+```text
+avanzar índice inicial mientras haya espacios
+retroceder índice final mientras haya espacios
+devolver subcadena recortada
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-15">CID-16-15</a>.
+
+---
+
+### <a id="cid-16-13"></a>CID-16-13
+
+**Qué hace:**
+Convierte una cadena completa a mayúsculas de forma simple para comparaciones visuales.
+
+**Cómo funciona:**
+Copia la cadena y recorre todos sus caracteres aplicando `towupper`. Devuelve el resultado transformado.
+
+**Pseudocódigo:**
+
+```text
+copiar cadena de entrada
+para cada carácter:
+    convertir a mayúscula
+devolver resultado
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-15">CID-16-15</a>.
+
+---
+
+### <a id="cid-16-14"></a>CID-16-14
+
+**Qué hace:**
+Divide un texto multilinea en líneas individuales separadas por salto de línea.
+
+**Cómo funciona:**
+Recorre la cadena carácter a carácter acumulando texto en una línea actual. Cuando encuentra `\n`, empuja la línea acumulada al vector y empieza una nueva. Al final añade también la última línea.
+
+**Pseudocódigo:**
+
+```text
+crear vector de líneas
+crear línea actual vacía
+
+para cada carácter:
+    si es salto de línea:
+        guardar línea actual
+        vaciar línea actual
+    si no:
+        añadir carácter a línea actual
+
+guardar última línea
+devolver vector
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-15">CID-16-15</a>.
+
+---
+
+### <a id="cid-16-15"></a>CID-16-15
+
+**Qué hace:**
+Extrae la pista secundaria visible de una tecla a partir de su texto original de layout.
+
+**Cómo funciona:**
+Divide `textoOriginal` en líneas, recorta cada una y conserva solo las útiles. Después recorre esas líneas y descarta las que coinciden con el identificador CID principal o con etiquetas especiales como `CID KEY`, `AUX CID` o `MOD.`. La primera línea restante se devuelve como pista auxiliar.
+
+**Pseudocódigo:**
+
+```text
+dividir texto original en líneas
+recortar y conservar líneas útiles
+si no hay líneas útiles:
+    devolver vacío
+
+para cada línea útil:
+    normalizar a mayúsculas
+    ignorar si coincide con id principal o etiquetas especiales
+    devolver primera línea válida
+
+devolver vacío
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-12">CID-16-12</a>, <a href="#cid-16-13">CID-16-13</a> y <a href="#cid-16-14">CID-16-14</a>.
+* Es llamada desde <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-16"></a>CID-16-16
+
+**Qué hace:**
+Obtiene el texto principal mostrado dentro de una tecla visual del asistente.
+
+**Cómo funciona:**
+Si la tecla tiene `idCid`, usa ese valor como texto principal, con casos especiales para `CID_KEY` y `AUX_CID`. Si no tiene identificador CID, cae al texto visible original de la tecla.
+
+**Pseudocódigo:**
+
+```text
+si la tecla tiene id CID:
+    si es CID_KEY:
+        devolver "CID KEY"
+    si es AUX_CID:
+        devolver "AUX CID"
+    devolver id CID
+
+devolver texto visible original
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-17"></a>CID-16-17
+
+**Qué hace:**
+Devuelve el nombre CID del paso actual de calibración si todavía existe.
+
+**Cómo funciona:**
+Comprueba si el índice actual ha superado el número de pasos. Si es así devuelve vacío. Si no, devuelve el nombre contenido en la posición actual del vector de pasos.
+
+**Pseudocódigo:**
+
+```text
+si el índice actual está fuera de rango:
+    devolver vacío
+devolver nombre del paso actual
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-22">CID-16-22</a>, <a href="#cid-16-47">CID-16-47</a> y <a href="#cid-16-34">CID-16-34</a>.
+
+---
+
+### <a id="cid-16-18"></a>CID-16-18
+
+**Qué hace:**
+Comprueba si un scanCode figura actualmente como pulsado dentro del asistente.
+
+**Cómo funciona:**
+Recorre el vector de `scanCodesAbajo` y devuelve `true` si encuentra el valor buscado. Si no lo encuentra, devuelve `false`.
+
+**Pseudocódigo:**
+
+```text
+recorrer scanCodes actualmente pulsados
+si alguno coincide:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-19">CID-16-19</a> y <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-19"></a>CID-16-19
+
+**Qué hace:**
+Marca un scanCode como pulsado dentro del estado visual del asistente.
+
+**Cómo funciona:**
+Rechaza scanCodes nulos o fuera de rango. Si el scanCode todavía no figuraba como pulsado, lo añade al vector `scanCodesAbajo`.
+
+**Pseudocódigo:**
+
+```text
+si el scanCode es inválido:
+    salir
+si todavía no está marcado como pulsado:
+    añadirlo al vector
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-18">CID-16-18</a>.
+* Es llamada desde <a href="#cid-16-59">CID-16-59</a>.
+
+---
+
+### <a id="cid-16-20"></a>CID-16-20
+
+**Qué hace:**
+Elimina un scanCode del conjunto de teclas actualmente pulsadas.
+
+**Cómo funciona:**
+Recorre el vector `scanCodesAbajo` hasta encontrar el scanCode indicado. Cuando lo encuentra, lo borra del vector y termina.
+
+**Pseudocódigo:**
+
+```text
+recorrer scanCodes actualmente pulsados
+si uno coincide:
+    borrarlo del vector
+    salir
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-16-64">CID-16-64</a>.
+
+---
+
+### <a id="cid-16-21"></a>CID-16-21
+
+**Qué hace:**
+Devuelve el título principal del asistente según su fase actual.
+
+**Cómo funciona:**
+Si el asistente ya está en modo de prueba final, devuelve un título celebrando que el teclado ya está configurado. En cualquier otra fase, devuelve el título principal de configuración inicial.
+
+**Pseudocódigo:**
+
+```text
+si está en modo de prueba final:
+    devolver título de configuración completada
+devolver título de configuración inicial
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-46">CID-16-46</a>.
+
+---
+
+### <a id="cid-16-22"></a>CID-16-22
+
+**Qué hace:**
+Devuelve el texto principal explicativo según paso, reasignación o estado final.
+
+**Cómo funciona:**
+Genera mensajes distintos según el contexto: modo de prueba final, estados terminados, modo de reasignación manual o paso normal de calibración. Si no queda ningún paso pendiente, devuelve una frase neutral de ausencia de pasos.
+
+**Pseudocódigo:**
+
+```text
+si está en modo de prueba final:
+    si hay reasignación en curso:
+        devolver instrucción de nueva tecla
+    devolver texto de prueba final
+
+si ya terminó:
+    devolver texto según éxito, cancelación o error
+
+si hay reasignación manual:
+    devolver instrucción de nueva tecla
+
+obtener nombre del paso actual
+si no hay paso:
+    devolver texto sin pasos pendientes
+
+devolver instrucción para pulsar la tecla del paso actual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-17">CID-16-17</a> y el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-46">CID-16-46</a>.
+
+---
+
+### <a id="cid-16-23"></a>CID-16-23
+
+**Qué hace:**
+Devuelve el texto secundario de ayuda y controles rápidos del asistente.
+
+**Cómo funciona:**
+Produce una ayuda distinta en modo de prueba final, en estado terminado o durante la calibración normal. En la calibración normal incluye además el progreso actual en forma `Paso X de N`.
+
+**Pseudocódigo:**
+
+```text
+si está en modo de prueba final:
+    devolver ayuda de prueba y reasignación
+
+si ya terminó:
+    devolver ayuda de cierre según estado
+
+construir texto con paso actual y controles rápidos
+devolver resultado
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-46">CID-16-46</a>.
+
+---
+
+### <a id="cid-16-24"></a>CID-16-24
+
+**Qué hace:**
+Devuelve el texto inferior de estado o error mostrado en la franja final de la ventana.
+
+**Cómo funciona:**
+Prioriza primero el error final, luego el mensaje de estado actual y, si no hay ninguno, produce un texto fijo cuando se está en modo de prueba final. Si no aplica nada, devuelve una cadena vacía.
+
+**Pseudocódigo:**
+
+```text
+si existe error final:
+    devolver texto de error
+si existe mensaje de estado:
+    devolver mensaje de estado
+si está en modo de prueba final:
+    devolver texto fijo de prueba final
+devolver vacío
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-51">CID-16-51</a>.
+
+---
+
+### <a id="cid-16-25"></a>CID-16-25
+
+**Qué hace:**
+Invalida la ventana del asistente para forzar redibujado.
+
+**Cómo funciona:**
+Si la ventana principal existe, llama a `InvalidateRect` sobre toda ella para pedir un nuevo repintado.
+
+**Pseudocódigo:**
+
+```text
+si existe ventana del asistente:
+    invalidarla completamente
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde muchos helpers de flujo como <a href="#cid-16-27">CID-16-27</a>, <a href="#cid-16-28">CID-16-28</a>, <a href="#cid-16-29">CID-16-29</a>, <a href="#cid-16-30">CID-16-30</a>, <a href="#cid-16-33">CID-16-33</a> y <a href="#cid-16-53">CID-16-53</a>.
+
+---
+
+### <a id="cid-16-26"></a>CID-16-26
+
+**Qué hace:**
+Comprueba si un scanCode ya estaba asignado a otra tecla CID distinta del objetivo actual.
+
+**Cómo funciona:**
+Recupera todas las asignaciones calibradas actuales y las recorre. Si encuentra el mismo scanCode asociado a otra tecla distinta de la objetivo, devuelve `true` y rellena el nombre existente en conflicto.
+
+**Pseudocódigo:**
+
+```text
+obtener asignaciones calibradas
+para cada asignación:
+    si el scanCode coincide y el nombre es distinto del objetivo:
+        devolver verdadero e informar del nombre existente
+vaciar nombre existente
+devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-15-08">CID-15-08</a> / <a href="#cid-14-35">CID-14-35</a>.
+* Es llamada desde <a href="#cid-16-33">CID-16-33</a>.
+
+---
+
+### <a id="cid-16-27"></a>CID-16-27
+
+**Qué hace:**
+Retrocede un paso o cancela una reasignación según el contexto actual del asistente.
+
+**Cómo funciona:**
+Distingue varios contextos: modo de prueba final, estado terminado, reasignación manual o calibración secuencial normal. Según el caso, cancela la reasignación, informa de que ya se está en el primer paso o retrocede el índice y elimina las asignaciones del paso actual y previo para rehacerlas.
+
+**Pseudocódigo:**
+
+```text
+si está en modo de prueba final:
+    cancelar reasignación activa
+    informar
+    refrescar
+    salir
+
+si ya terminó:
+    salir
+
+si hay reasignación manual:
+    cancelarla
+    informar
+    refrescar
+    salir
+
+si ya está en el primer paso:
+    informar
+    refrescar
+    salir
+
+si el índice actual es válido:
+    quitar asignación del paso actual
+
+retroceder índice
+
+si el nuevo índice sigue siendo válido:
+    quitar asignación del paso previo
+
+informar del retroceso
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>, <a href="#cid-16-17">CID-16-17</a> y <a href="#cid-15-06">CID-15-06</a> / <a href="#cid-14-31">CID-14-31</a>.
+* Es llamada desde <a href="#cid-16-63">CID-16-63</a>.
+
+---
+
+### <a id="cid-16-28"></a>CID-16-28
+
+**Qué hace:**
+Guarda en disco la calibración actual y actualiza el estado final del asistente.
+
+**Cómo funciona:**
+Intenta guardar la calibración usando la ruta configurada. Si falla, marca el estado interno como no guardado, conserva el error, actualiza el mensaje de estado y fuerza un repintado. Si tiene éxito, marca `guardadoOk`.
+
+**Pseudocódigo:**
+
+```text
+intentar guardar calibración actual
+si falla:
+    marcar guardado como fallido
+    guardar error final
+    actualizar mensaje de estado
+    refrescar
+    devolver falso
+
+marcar guardado como correcto
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25">CID-16-25</a> y <a href="#cid-15-04">CID-15-04</a> / <a href="#cid-14-27">CID-14-27</a>.
+* Es llamada desde <a href="#cid-16-31">CID-16-31</a> y <a href="#cid-16-33">CID-16-33</a>.
+
+---
+
+### <a id="cid-16-29"></a>CID-16-29
+
+**Qué hace:**
+Reinicia el asistente por completo borrando calibración, pasos y estado de prueba final.
+
+**Cómo funciona:**
+Limpia la calibración cargada, reinicia el índice y todos los flags de progreso, borra errores, mensajes, scanCodes capturados, reasignación y hover del botón. Después informa del reinicio y refresca la ventana.
+
+**Pseudocódigo:**
+
+```text
+limpiar calibración cargada
+
+reiniciar índice y flags del flujo
+borrar errores y mensajes
+resetear scanCodes y reasignación
+apagar hover del botón
+
+informar del reinicio
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a> y <a href="#cid-15-05">CID-15-05</a> / <a href="#cid-14-28">CID-14-28</a>.
+* Es llamada desde <a href="#cid-16-58">CID-16-58</a>.
+
+---
+
+### <a id="cid-16-30"></a>CID-16-30
+
+**Qué hace:**
+Entra en la fase final de prueba del teclado tras guardar correctamente la calibración.
+
+**Cómo funciona:**
+Activa `modoPruebaFinal`, marca el asistente como terminado, limpia cualquier reasignación pendiente, establece un mensaje de estado apropiado y refresca la ventana.
+
+**Pseudocódigo:**
+
+```text
+activar modo de prueba final
+marcar asistente como terminado
+limpiar reasignación pendiente
+actualizar mensaje de estado
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>.
+* Es llamada desde <a href="#cid-16-31">CID-16-31</a>.
+
+---
+
+### <a id="cid-16-31"></a>CID-16-31
+
+**Qué hace:**
+Cierra el flujo de pasos pendientes guardando la calibración y entrando en modo prueba.
+
+**Cómo funciona:**
+Llama a `GuardarCalibracionActual` y, si el guardado tiene éxito, entra inmediatamente en la fase final de prueba del teclado.
+
+**Pseudocódigo:**
+
+```text
+si se puede guardar la calibración actual:
+    entrar en modo de prueba final
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-28">CID-16-28</a> y <a href="#cid-16-30">CID-16-30</a>.
+* Es llamada desde <a href="#cid-16-32">CID-16-32</a>.
+
+---
+
+### <a id="cid-16-32"></a>CID-16-32
+
+**Qué hace:**
+Avanza automáticamente mientras los pasos secuenciales ya estén cubiertos por asignaciones válidas.
+
+**Cómo funciona:**
+Mientras el índice actual siga dentro del vector de pasos, consulta si el paso actual ya tiene scanCode asignado. Si lo tiene, incrementa el índice y continúa. Si se agotan todos los pasos, dispara el cierre con guardado final.
+
+**Pseudocódigo:**
+
+```text
+mientras queden pasos:
+    si el paso actual no tiene asignación:
+        salir del bucle
+    avanzar al siguiente paso
+
+si ya no quedan pasos:
+    finalizar y guardar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-31">CID-16-31</a> y <a href="#cid-15-07">CID-15-07</a> / <a href="#cid-14-34">CID-14-34</a>.
+* Es llamada desde <a href="#cid-16-33">CID-16-33</a>.
+
+---
+
+### <a id="cid-16-33"></a>CID-16-33
+
+**Qué hace:**
+Acepta un scanCode para una tecla objetivo concreta y actualiza progreso o reasignación.
+
+**Cómo funciona:**
+Rechaza el caso de asistente ya terminado fuera de prueba final y también scanCodes inválidos. Después guarda el último scanCode, detecta si la tecla ya estaba usada por otro paso, intenta establecer la nueva asignación y actualiza el mensaje de estado. Según el contexto, guarda la calibración en modo prueba o avanza en la secuencia normal. Finalmente limpia el modo de reasignación y refresca.
+
+**Pseudocódigo:**
+
+```text
+si el asistente ya terminó y no está en prueba final:
+    salir
+
+si el scanCode es inválido:
+    informar
+    refrescar
+    salir
+
+guardar último scanCode
+comprobar si ya estaba usado por otra tecla
+actualizar mensaje de estado según conflicto o asignación nueva
+
+intentar establecer asignación
+si falla:
+    informar
+    refrescar
+    salir
+
+si está en modo de prueba final:
+    guardar calibración actual
+si no y debe avanzar en secuencia:
+    avanzar automáticamente
+
+limpiar modo de reasignación
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>, <a href="#cid-16-26">CID-16-26</a>, <a href="#cid-16-28">CID-16-28</a>, <a href="#cid-16-32">CID-16-32</a> y <a href="#cid-15-06">CID-15-06</a> / <a href="#cid-14-30">CID-14-30</a>.
+* Es llamada desde <a href="#cid-16-34">CID-16-34</a>.
+
+---
+
+### <a id="cid-16-34"></a>CID-16-34
+
+**Qué hace:**
+Acepta un scanCode detectado y lo enruta según paso normal, prueba final o reasignación manual.
+
+**Cómo funciona:**
+Si existe una reasignación manual activa, delega directamente en ella. Si está en modo de prueba final sin reasignación, solo informa del scanCode detectado. En calibración normal, obtiene el nombre del paso actual y delega la aceptación del scanCode a la función de asignación concreta.
+
+**Pseudocódigo:**
+
+```text
+si el asistente ya terminó y no está en prueba final:
+    salir
+
+si hay reasignación manual activa:
+    aceptar scanCode para esa tecla
+    salir
+
+si está en modo de prueba final:
+    informar del scanCode detectado
+    guardar último scanCode
+    refrescar
+    salir
+
+obtener nombre del paso actual
+si no existe:
+    salir
+
+aceptar scanCode para el paso actual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-17">CID-16-17</a>, <a href="#cid-16-25">CID-16-25</a> y <a href="#cid-16-33">CID-16-33</a>.
+* Es llamada desde <a href="#cid-16-60">CID-16-60</a>, <a href="#cid-16-74">CID-16-74</a> y desde el propio flujo de prueba final.
+
+---
+
+### <a id="cid-16-35"></a>CID-16-35
+
+**Qué hace:**
+Calcula el rectángulo de la tarjeta de cabecera del asistente.
+
+**Cómo funciona:**
+Parte del rectángulo cliente completo y aplica márgenes fijos horizontales y verticales, dejando una tarjeta superior de altura fija.
+
+**Pseudocódigo:**
+
+```text
+copiar rectángulo cliente
+aplicar márgenes laterales y superiores
+fijar altura de la cabecera
+devolver rectángulo resultante
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-16-46">CID-16-46</a>.
+
+---
+
+### <a id="cid-16-36"></a>CID-16-36
+
+**Qué hace:**
+Calcula el área disponible para dibujar el teclado visual dentro del asistente.
+
+**Cómo funciona:**
+Parte del rectángulo cliente y reserva una banda central amplia situada entre la cabecera y la franja inferior de estado, aplicando márgenes laterales y verticales fijos.
+
+**Pseudocódigo:**
+
+```text
+copiar rectángulo cliente
+aplicar márgenes laterales
+fijar inicio bajo la cabecera
+reservar margen inferior
+devolver área del teclado
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-16-50">CID-16-50</a> y <a href="#cid-16-53">CID-16-53</a>.
+
+---
+
+### <a id="cid-16-37"></a>CID-16-37
+
+**Qué hace:**
+Calcula la franja inferior donde se dibuja el estado textual del asistente.
+
+**Cómo funciona:**
+Parte del rectángulo cliente, aplica márgenes laterales y fija una banda inferior de altura corta a cierta distancia del borde inferior.
+
+**Pseudocódigo:**
+
+```text
+copiar rectángulo cliente
+aplicar márgenes laterales
+fijar franja inferior de estado
+devolver rectángulo resultante
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-16-51">CID-16-51</a>.
+
+---
+
+### <a id="cid-16-38"></a>CID-16-38
+
+**Qué hace:**
+Calcula el rectángulo del botón de reinicio disponible en modo prueba final.
+
+**Cómo funciona:**
+Construye un rectángulo fijo anclado a la esquina inferior derecha del cliente, con anchura y altura definidas para alojar el botón de reinicio de calibración.
+
+**Pseudocódigo:**
+
+```text
+crear rectángulo vacío
+anclarlo a la esquina inferior derecha
+fijar ancho y alto del botón
+devolver rectángulo
+```
+
+**Relaciones:**
+
+* Es llamada desde <a href="#cid-16-52">CID-16-52</a>, <a href="#cid-16-56">CID-16-56</a> y <a href="#cid-16-58">CID-16-58</a>.
+
+---
+
+### <a id="cid-16-39"></a>CID-16-39
+
+**Qué hace:**
+Comprueba si un punto de ratón cae dentro de un rectángulo dado.
+
+**Cómo funciona:**
+Evalúa si la coordenada X e Y están dentro de los límites izquierdo, derecho, superior e inferior del rectángulo usando la convención habitual de límites inclusivos por la izquierda y arriba, exclusivos por la derecha y abajo.
+
+**Pseudocódigo:**
+
+```text
+devolver si el punto está dentro del rectángulo
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-56">CID-16-56</a> y <a href="#cid-16-58">CID-16-58</a>.
+
+---
+
+### <a id="cid-16-40"></a>CID-16-40
+
+**Qué hace:**
+Calcula la métrica real del teclado dibujado según el layout y el área disponible.
+
+**Cómo funciona:**
+Empieza con valores por defecto. Si el layout cargado tiene dimensiones válidas, calcula el máximo ancho y alto disponibles, deriva una unidad base a partir de la escala posible, la reduce ligeramente para dejar respiración visual y centra el teclado dentro del área disponible.
+
+**Pseudocódigo:**
+
+```text
+inicializar origen y unidades por defecto
+
+si el layout tiene dimensiones válidas:
+    calcular ancho y alto máximos disponibles
+    calcular unidad máxima por ancho y por alto
+    elegir unidad válida
+    reducirla ligeramente
+    calcular tamaño final del teclado
+    centrar teclado dentro del área
+```
+
+**Relaciones:**
+
+* Usa el layout almacenado en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-50">CID-16-50</a> y <a href="#cid-16-53">CID-16-53</a>.
+
+---
+
+### <a id="cid-16-41"></a>CID-16-41
+
+**Qué hace:**
+Aclara un color base sumando luminosidad a sus tres canales.
+
+**Cómo funciona:**
+Extrae los componentes RGB, suma un valor fijo a cada uno, los limita a 255 y recompone el color final.
+
+**Pseudocódigo:**
+
+```text
+sumar luminosidad a rojo, verde y azul
+limitar cada canal a 255
+devolver color resultante
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-42"></a>CID-16-42
+
+**Qué hace:**
+Oscurece un color base restando intensidad a sus tres canales.
+
+**Cómo funciona:**
+Extrae los componentes RGB, resta un delta fijo a cada uno, los limita a cero y recompone el color resultante.
+
+**Pseudocódigo:**
+
+```text
+restar intensidad a rojo, verde y azul
+limitar cada canal a cero mínimo
+devolver color resultante
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-43"></a>CID-16-43
+
+**Qué hace:**
+Rellena un rectángulo redondeado con un color sólido.
+
+**Cómo funciona:**
+Crea un pincel del color pedido, selecciona temporalmente un lápiz nulo para evitar borde y dibuja un `RoundRect` relleno. Después restaura los objetos GDI previos y libera el pincel.
+
+**Pseudocódigo:**
+
+```text
+crear pincel del color indicado
+seleccionar pincel y lápiz nulo
+dibujar rectángulo redondeado relleno
+restaurar objetos previos
+liberar pincel
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-45">CID-16-45</a>, <a href="#cid-16-47">CID-16-47</a> y <a href="#cid-16-52">CID-16-52</a>.
+
+---
+
+### <a id="cid-16-44"></a>CID-16-44
+
+**Qué hace:**
+Dibuja el borde de un rectángulo redondeado con grosor y color configurables.
+
+**Cómo funciona:**
+Crea un lápiz del grosor y color pedidos, selecciona un pincel hueco y traza el contorno del `RoundRect`. Después restaura los objetos GDI previos y libera el lápiz.
+
+**Pseudocódigo:**
+
+```text
+crear lápiz del color y grosor indicados
+seleccionar lápiz y pincel hueco
+dibujar contorno del rectángulo redondeado
+restaurar objetos previos
+liberar lápiz
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-16-45">CID-16-45</a>, <a href="#cid-16-47">CID-16-47</a> y <a href="#cid-16-52">CID-16-52</a>.
+
+---
+
+### <a id="cid-16-45"></a>CID-16-45
+
+**Qué hace:**
+Dibuja la tarjeta visual de cabecera con sombra, fondo y borde suave.
+
+**Cómo funciona:**
+Construye primero una sombra desplazada hacia abajo, luego rellena la tarjeta principal con el color de tarjeta y finalmente dibuja un borde suave alrededor.
+
+**Pseudocódigo:**
+
+```text
+crear rectángulo de sombra desplazado
+rellenar sombra
+rellenar tarjeta principal
+dibujar borde de la tarjeta
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-06">CID-16-06</a>, <a href="#cid-16-43">CID-16-43</a> y <a href="#cid-16-44">CID-16-44</a>.
+* Es llamada desde <a href="#cid-16-46">CID-16-46</a>.
+
+---
+
+### <a id="cid-16-46"></a>CID-16-46
+
+**Qué hace:**
+Dibuja título, texto principal y texto secundario de la cabecera del asistente.
+
+**Cómo funciona:**
+Calcula la tarjeta de cabecera, la pinta y luego crea tres fuentes distintas para título, texto principal y cuerpo. Después dibuja el título, el texto principal y el texto secundario en rectángulos específicos dentro de la tarjeta, usando las funciones de texto del estado actual.
+
+**Pseudocódigo:**
+
+```text
+calcular tarjeta de cabecera
+pintar tarjeta
+crear fuentes de título, principal y cuerpo
+
+dibujar título
+dibujar texto principal
+dibujar texto secundario
+
+restaurar fuente previa
+liberar fuentes temporales
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-21">CID-16-21</a>, <a href="#cid-16-22">CID-16-22</a>, <a href="#cid-16-23">CID-16-23</a>, <a href="#cid-16-35">CID-16-35</a> y <a href="#cid-16-45">CID-16-45</a>.
+* Es llamada desde <a href="#cid-16-66">CID-16-66</a>.
+
+---
+
+### <a id="cid-16-47"></a>CID-16-47
+
+**Qué hace:**
+Dibuja una tecla individual del teclado visual con estados de objetivo, asignación y pulsación.
+
+**Cómo funciona:**
+Determina primero si la tecla es el objetivo actual, si está en reasignación, si ya tiene scanCode asignado, si coincide con la última pulsada y si está físicamente abajo. A partir de esos estados elige colores y dibuja sombra, base, tapa y borde. Después obtiene pista secundaria y texto principal, crea fuentes y dibuja ambas capas de texto sobre la tecla.
+
+**Pseudocódigo:**
+
+```text
+obtener paso actual
+calcular si la tecla es objetivo actual o de reasignación
+consultar si está asignada y su scanCode
+calcular si es la última pulsada o está abajo
+
+elegir color base según estados
+dibujar sombra, base, cara superior y borde
+
+obtener pista auxiliar y texto principal
+crear fuentes de pista y principal
+
+dibujar pista superior si existe
+dibujar texto principal centrado
+
+restaurar y liberar fuentes
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-16-48">CID-16-48</a> y <a href="#cid-16-49">CID-16-49</a>.
+* Usa <a href="#cid-16-15">CID-16-15</a>, <a href="#cid-16-16">CID-16-16</a>, <a href="#cid-16-17">CID-16-17</a>, <a href="#cid-16-18">CID-16-18</a>, <a href="#cid-16-41">CID-16-41</a>, <a href="#cid-16-42">CID-16-42</a>, <a href="#cid-16-43">CID-16-43</a>, <a href="#cid-16-44">CID-16-44</a> y <a href="#cid-15-07">CID-15-07</a> / <a href="#cid-14-34">CID-14-34</a>.
+* Es llamada desde <a href="#cid-16-50">CID-16-50</a>.
+
+---
+
+### <a id="cid-16-48"></a>CID-16-48
+
+**Qué hace:**
+Dibuja la pista pequeña superior de la tecla cuando existe texto auxiliar útil.
+
+**Cómo funciona:**
+Si la pista no está vacía, construye un pequeño rectángulo en la parte alta de la tecla, selecciona un color de texto suave y dibuja la pista alineada arriba a la izquierda.
+
+**Pseudocódigo:**
+
+```text
+si existe pista auxiliar:
+    calcular rectángulo superior pequeño
+    fijar color de texto suave
+    dibujar pista
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-49"></a>CID-16-49
+
+**Qué hace:**
+Dibuja la etiqueta principal grande de la tecla en el centro visual.
+
+**Cómo funciona:**
+Construye un rectángulo central dentro de la tecla, selecciona la fuente principal grande, fija un color oscuro y dibuja el texto principal centrado tanto horizontal como verticalmente.
+
+**Pseudocódigo:**
+
+```text
+calcular rectángulo central de la tecla
+seleccionar fuente principal
+fijar color de texto oscuro
+dibujar texto principal centrado
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-16-47">CID-16-47</a>.
+
+---
+
+### <a id="cid-16-50"></a>CID-16-50
+
+**Qué hace:**
+Dibuja el teclado completo a partir del layout visual cargado.
+
+**Cómo funciona:**
+Si no hay layout cargado, no hace nada. Si lo hay, calcula el área del teclado y su métrica real en píxeles. Después recorre todas las teclas del layout y, para cada tecla renderizable, obtiene su rectángulo en píxeles y la pinta individualmente.
+
+**Pseudocódigo:**
+
+```text
+si no hay layout cargado:
+    salir
+
+calcular área del teclado
+calcular métrica real del teclado
+
+para cada tecla del layout:
+    si no es renderizable:
+        continuar
+    calcular rectángulo en píxeles
+    pintar tecla individual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-36">CID-16-36</a>, <a href="#cid-16-40">CID-16-40</a> y <a href="#cid-16-47">CID-16-47</a>.
+* Es llamada desde <a href="#cid-16-66">CID-16-66</a>.
+
+---
+
+### <a id="cid-16-51"></a>CID-16-51
+
+**Qué hace:**
+Dibuja la línea de estado inferior con color normal o de error según el contexto.
+
+**Cómo funciona:**
+Obtiene el texto de estado inferior y, si está vacío, no dibuja nada. Si existe, calcula su rectángulo, crea una fuente de cuerpo, elige color informativo o de error según haya error final y dibuja el texto alineado a la izquierda con elipsis al final.
+
+**Pseudocódigo:**
+
+```text
+obtener texto de estado inferior
+si está vacío:
+    salir
+
+calcular rectángulo inferior
+crear fuente de texto
+elegir color normal o de error
+dibujar texto con elipsis
+restaurar y liberar fuente
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-24">CID-16-24</a>, <a href="#cid-16-37">CID-16-37</a> y el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-66">CID-16-66</a>.
+
+---
+
+### <a id="cid-16-52"></a>CID-16-52
+
+**Qué hace:**
+Dibuja el botón de reinicio solo durante el modo final de prueba y corrección.
+
+**Cómo funciona:**
+Si no se está en modo de prueba final, no hace nada. Si sí se está, calcula el rectángulo del botón, lo guarda en el estado global, elige colores según hover, dibuja sombra, fondo y borde, crea una fuente seminegrita y dibuja el texto centrado del botón.
+
+**Pseudocódigo:**
+
+```text
+si no está en modo de prueba final:
+    salir
+
+calcular rectángulo del botón
+guardarlo en el estado global
+elegir colores según hover
+dibujar sombra, fondo y borde
+crear fuente del botón
+dibujar texto centrado
+restaurar y liberar fuente
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-38">CID-16-38</a>, <a href="#cid-16-43">CID-16-43</a>, <a href="#cid-16-44">CID-16-44</a> y el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-66">CID-16-66</a>.
+
+---
+
+### <a id="cid-16-53"></a>CID-16-53
+
+**Qué hace:**
+Activa el modo de reasignación manual al hacer clic sobre una tecla visual válida.
+
+**Cómo funciona:**
+Rechaza primero el caso de asistente ya cerrado fuera del modo de prueba final y también el caso de layout no cargado. Si puede continuar, calcula el área y métrica del teclado, localiza la tecla visual bajo el puntero y, si la tecla clicada tiene un `idCid` válido distinto de `CID_KEY`, activa el modo de reasignación para esa tecla y actualiza el mensaje de estado.
+
+**Pseudocódigo:**
+
+```text
+si el asistente ya terminó fuera de prueba final o no hay layout:
+    salir
+
+calcular área y métrica del teclado
+buscar tecla visual bajo el ratón
+si no hay tecla:
+    salir
+
+obtener tecla clicada
+si no tiene id CID válido o es CID_KEY:
+    salir
+
+activar modo de reasignación para esa tecla
+actualizar mensaje de estado
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>, <a href="#cid-16-36">CID-16-36</a>, <a href="#cid-16-40">CID-16-40</a> y el layout visual del módulo incluido en <a href="#cid-16-02">CID-16-02</a>.
+* Es llamada desde <a href="#cid-16-58">CID-16-58</a>.
+
+---
+
+### <a id="cid-16-54"></a>CID-16-54
+
+**Qué hace:**
+Inicia el seguimiento de salida del ratón para gestionar el hover del botón inferior.
+
+**Cómo funciona:**
+Si el seguimiento ya estaba activo, no hace nada. Si no lo estaba, configura una estructura `TRACKMOUSEEVENT` con la bandera `TME_LEAVE` y la registra para la ventana actual. Si la llamada tiene éxito, marca el estado de seguimiento como activo.
+
+**Pseudocódigo:**
+
+```text
+si ya se está siguiendo el ratón:
+    salir
+
+configurar TrackMouseEvent para detectar salida
+si se pudo registrar:
+    marcar seguimiento como activo
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Es llamada desde <a href="#cid-16-56">CID-16-56</a>.
+
+---
+
+### <a id="cid-16-55"></a>CID-16-55
+
+**Qué hace:**
+Define el procedimiento de ventana del asistente que gestiona ratón, teclado, pintura y cierre.
+
+**Cómo funciona:**
+Implementa el `WndProc` principal del setup. Gestiona creación, hover y salida del ratón, clics, pulsaciones y liberaciones de teclas, cambios de idioma de entrada, repintado completo y destrucción de la ventana. Para ello delega gran parte del comportamiento a helpers del propio módulo.
+
+**Pseudocódigo:**
+
+```text
+según el mensaje recibido:
+    manejar creación
+    manejar hover del ratón
+    manejar salida del ratón
+    manejar clics
+    manejar pulsaciones de teclado
+    manejar liberaciones de teclado
+    manejar cambio de layout de entrada
+    pintar ventana
+    cerrar bucle al destruir
+    delegar en comportamiento por defecto en otros casos
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-16-56">CID-16-56</a> a <a href="#cid-16-67">CID-16-67</a>.
+* Es registrado como procedimiento de la clase de ventana en <a href="#cid-16-68">CID-16-68</a>.
+
+---
+
+### <a id="cid-16-56"></a>CID-16-56
+
+**Qué hace:**
+Gestiona el hover del botón de reinicio durante el modo de prueba final.
+
+**Cómo funciona:**
+Activa primero el seguimiento de salida del ratón. Si se está en modo de prueba final, obtiene la posición del cursor, calcula el rectángulo del botón de reinicio y actualiza la bandera de hover. Si el estado ha cambiado, repinta la ventana.
+
+**Pseudocódigo:**
+
+```text
+iniciar seguimiento de salida del ratón
+
+si está en modo de prueba final:
+    leer posición del ratón
+    calcular rectángulo del botón
+    comprobar si el cursor está encima
+    si cambia el hover:
+        actualizarlo
+        refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>, <a href="#cid-16-38">CID-16-38</a>, <a href="#cid-16-39">CID-16-39</a> y <a href="#cid-16-54">CID-16-54</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-57"></a>CID-16-57
+
+**Qué hace:**
+Limpia el estado hover cuando el ratón abandona la ventana del asistente.
+
+**Cómo funciona:**
+Desactiva la bandera de seguimiento y, si el botón de reinicio estaba marcado como hovered, apaga también ese estado y fuerza un repintado.
+
+**Pseudocódigo:**
+
+```text
+desactivar seguimiento del ratón
+si el botón estaba en hover:
+    apagar hover
+    refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a> y el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-58"></a>CID-16-58
+
+**Qué hace:**
+Gestiona clics sobre el botón de reinicio o sobre teclas para reasignación manual.
+
+**Cómo funciona:**
+Obtiene la posición del clic y el rectángulo cliente. Si está en modo de prueba final y el clic cae sobre el botón de reinicio, reinicia toda la calibración y consume el evento. Si no, intenta activar modo de reasignación manual sobre la tecla visual clicada.
+
+**Pseudocódigo:**
+
+```text
+leer posición del clic
+obtener rectángulo cliente
+
+si está en modo de prueba final:
+    calcular rectángulo del botón
+    si el clic cae en el botón:
+        reiniciar calibración
+        consumir evento
+
+intentar activar reasignación manual por clic
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-29">CID-16-29</a>, <a href="#cid-16-38">CID-16-38</a>, <a href="#cid-16-39">CID-16-39</a> y <a href="#cid-16-53">CID-16-53</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-59"></a>CID-16-59
+
+**Qué hace:**
+Procesa pulsaciones del asistente para captura de scanCodes, navegación y cierre.
+
+**Cómo funciona:**
+Extrae el scanCode desde `lParam`. Si la tecla no es espacio, la marca como pulsada, actualiza el último scanCode y repinta. Después distingue varios contextos: modo prueba final, asistente terminado, cancelación con Escape, retroceso con Retroceso o simple consumo del evento.
+
+**Pseudocódigo:**
+
+```text
+extraer scanCode desde lParam
+
+si la tecla no es espacio:
+    marcar scanCode como pulsado
+    guardar último scanCode
+    refrescar
+
+si está en modo de prueba final:
+    gestionar cierre o captura de prueba
+    salir
+
+si el asistente ya terminó:
+    permitir solo cierre con Enter o Esc
+    salir
+
+si se pulsó Escape:
+    cancelar calibración
+    marcar terminado
+    informar
+    refrescar
+    salir
+
+si se pulsó Retroceso:
+    retroceder paso
+    salir
+
+consumir evento
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-16-60">CID-16-60</a> a <a href="#cid-16-63">CID-16-63</a>.
+* Usa <a href="#cid-16-19">CID-16-19</a> y <a href="#cid-16-25">CID-16-25</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-60"></a>CID-16-60
+
+**Qué hace:**
+En modo prueba final captura teclas para comprobación o cierra con Enter y Esc.
+
+**Cómo funciona:**
+Si en modo de prueba final se pulsa Enter o Escape, destruye la ventana y termina el asistente. Si se pulsa otra tecla distinta de espacio, acepta el scanCode capturado para lógica de prueba o reasignación manual.
+
+**Pseudocódigo:**
+
+```text
+si se pulsa Enter o Escape:
+    destruir ventana
+    salir
+
+si la tecla no es espacio:
+    aceptar scanCode capturado
+    salir
+
+consumir evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-34">CID-16-34</a>.
+* Forma parte de <a href="#cid-16-59">CID-16-59</a>.
+
+---
+
+### <a id="cid-16-61"></a>CID-16-61
+
+**Qué hace:**
+Si el asistente ya terminó, solo permite cerrar con Enter o Esc.
+
+**Cómo funciona:**
+Cuando el asistente está en estado terminado pero no en flujo activo de calibración, comprueba si se ha pulsado Enter o Escape. Si ocurre, destruye la ventana; si no, simplemente consume la tecla.
+
+**Pseudocódigo:**
+
+```text
+si se pulsa Enter o Escape:
+    destruir ventana
+    salir
+consumir evento
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-16-59">CID-16-59</a>.
+
+---
+
+### <a id="cid-16-62"></a>CID-16-62
+
+**Qué hace:**
+Cancela el asistente actual cuando el usuario pulsa Escape durante la calibración.
+
+**Cómo funciona:**
+Marca el estado como cancelado y terminado, actualiza el mensaje de estado indicando la cancelación por el usuario y repinta la ventana.
+
+**Pseudocódigo:**
+
+```text
+marcar calibración como cancelada
+marcar asistente como terminado
+actualizar mensaje de estado
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>.
+* Forma parte de <a href="#cid-16-59">CID-16-59</a>.
+
+---
+
+### <a id="cid-16-63"></a>CID-16-63
+
+**Qué hace:**
+Retrocede un paso cuando el usuario pulsa Retroceso durante la calibración.
+
+**Cómo funciona:**
+Delega completamente el comportamiento al helper de retroceso de paso y consume el evento.
+
+**Pseudocódigo:**
+
+```text
+retroceder un paso
+consumir evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-27">CID-16-27</a>.
+* Forma parte de <a href="#cid-16-59">CID-16-59</a>.
+
+---
+
+### <a id="cid-16-64"></a>CID-16-64
+
+**Qué hace:**
+Actualiza el estado visual de teclas pulsadas al soltarlas.
+
+**Cómo funciona:**
+Extrae el scanCode desde `lParam`, lo elimina del conjunto de teclas actualmente pulsadas y fuerza un redibujado del asistente.
+
+**Pseudocódigo:**
+
+```text
+extraer scanCode desde lParam
+marcar scanCode como soltado
+refrescar
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-20">CID-16-20</a> y <a href="#cid-16-25">CID-16-25</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-65"></a>CID-16-65
+
+**Qué hace:**
+Fuerza redibujado si cambia el layout de entrada del sistema.
+
+**Cómo funciona:**
+Cuando llega `WM_INPUTLANGCHANGE`, invalida la ventana del asistente para garantizar que el render siga coherente si el sistema cambia de layout de entrada.
+
+**Pseudocódigo:**
+
+```text
+refrescar ventana
+consumir evento
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-25">CID-16-25</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-66"></a>CID-16-66
+
+**Qué hace:**
+Dibuja el fondo, cabecera, teclado, estado inferior y botón de reinicio.
+
+**Cómo funciona:**
+Abre el ciclo de pintura con `BeginPaint`, rellena el fondo general de la ventana con el color base del asistente y luego delega el dibujo de cabecera, teclado, estado inferior y botón de reinicio. Finalmente cierra el ciclo con `EndPaint`.
+
+**Pseudocódigo:**
+
+```text
+iniciar pintado
+obtener rectángulo cliente
+rellenar fondo base
+activar modo de fondo transparente
+
+pintar cabecera
+pintar teclado
+pintar estado inferior
+pintar botón de reinicio
+
+cerrar pintado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-06">CID-16-06</a>, <a href="#cid-16-46">CID-16-46</a>, <a href="#cid-16-50">CID-16-50</a>, <a href="#cid-16-51">CID-16-51</a> y <a href="#cid-16-52">CID-16-52</a>.
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+
+---
+
+### <a id="cid-16-67"></a>CID-16-67
+
+**Qué hace:**
+Cierra el bucle del asistente al destruir la ventana principal.
+
+**Cómo funciona:**
+Cuando la ventana recibe `WM_DESTROY`, publica `PostQuitMessage(0)` para terminar el bucle modal del setup.
+
+**Pseudocódigo:**
+
+```text
+publicar mensaje de salida del bucle modal
+consumir evento
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-16-55">CID-16-55</a>.
+* Su efecto se observa en el bucle definido en <a href="#cid-16-74">CID-16-74</a>.
+
+---
+
+### <a id="cid-16-68"></a>CID-16-68
+
+**Qué hace:**
+Registra la clase de ventana del asistente de configuración si todavía no existe.
+
+**Cómo funciona:**
+Rellena una estructura `WNDCLASSEXW` con el `SetupWndProc`, cursor, clase y estilos visuales. Luego intenta registrar la clase. Si falla por un motivo distinto a “clase ya existente”, informa error.
+
+**Pseudocódigo:**
+
+```text
+configurar estructura de clase de ventana
+intentar registrar clase
+si falla y no era porque ya existía:
+    devolver error
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-05">CID-16-05</a> y <a href="#cid-16-55">CID-16-55</a>.
+* Es llamada desde <a href="#cid-16-72">CID-16-72</a>.
+
+---
+
+### <a id="cid-16-69"></a>CID-16-69
+
+**Qué hace:**
+Ejecuta el asistente completo de calibración del teclado CID hasta guardado o cancelación.
+
+**Cómo funciona:**
+Reinicia el estado global del setup, fija instancia y rutas, limpia la calibración previa y construye los pasos de calibración. Después carga el layout visual, registra la clase, crea la ventana principal, inicializa el estado visible, ejecuta un bucle modal de mensajes que intercepta ciertos `WM_KEYDOWN` para capturar scanCodes antes del despacho normal y, al final, traduce el estado final del asistente a éxito o error para el llamador.
+
+**Pseudocódigo:**
+
+```text
+reiniciar estado global del setup
+guardar instancia y rutas
+limpiar calibración previa
+
+construir pasos de calibración
+cargar layout visual
+registrar clase de ventana
+crear ventana principal
+si falla:
+    devolver error
+
+inicializar estado visible
+mostrar y enfocar ventana
+
+entrar en bucle modal de mensajes
+interceptar ciertas teclas antes del despacho normal
+
+al salir del bucle:
+    traducir estado final a éxito o error
+devolver resultado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-16-70">CID-16-70</a> a <a href="#cid-16-75">CID-16-75</a>.
+* Usa <a href="#cid-16-10">CID-16-10</a>, <a href="#cid-16-11">CID-16-11</a>, <a href="#cid-16-68">CID-16-68</a>, <a href="#cid-15-05">CID-15-05</a> / <a href="#cid-14-28">CID-14-28</a> y el layout visual incluido por <a href="#cid-16-02">CID-16-02</a>.
+* Implementa la función pública declarada en <code>setup_teclado_cid.h</code>.
+
+---
+
+### <a id="cid-16-70"></a>CID-16-70
+
+**Qué hace:**
+Construye la secuencia ordenada de pasos de calibración para todas las teclas CID físicas.
+
+**Cómo funciona:**
+Añade manualmente al vector `pasos` toda la secuencia de teclas calibrables del sistema en orden fijo: `I1..I10`, `C1..C6`, `D1..D10` y `AUX_CID`.
+
+**Pseudocódigo:**
+
+```text
+añadir pasos I1 a I10
+añadir pasos C1 a C6
+añadir pasos D1 a D10
+añadir paso AUX_CID
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+* Alimenta el flujo progresivo gestionado por <a href="#cid-16-17">CID-16-17</a>, <a href="#cid-16-22">CID-16-22</a> y <a href="#cid-16-32">CID-16-32</a>.
+
+---
+
+### <a id="cid-16-71"></a>CID-16-71
+
+**Qué hace:**
+Carga el layout visual externo usado para mostrar el teclado del asistente.
+
+**Cómo funciona:**
+Intenta cargar `keyboard-layout.json` en la estructura de layout del estado global. Si falla, devuelve error detallado al llamador y aborta la ejecución del setup. Si tiene éxito, marca `layoutCargado` como verdadero.
+
+**Pseudocódigo:**
+
+```text
+intentar cargar layout visual desde JSON
+si falla:
+    devolver error
+marcar layout como cargado
+```
+
+**Relaciones:**
+
+* Usa el módulo de layout visual incluido en <a href="#cid-16-02">CID-16-02</a>.
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+* Prepara el render usado por <a href="#cid-16-50">CID-16-50</a>.
+
+---
+
+### <a id="cid-16-72"></a>CID-16-72
+
+**Qué hace:**
+Registra la clase del asistente antes de crear la ventana principal.
+
+**Cómo funciona:**
+Llama al helper de registro de clase. Si este falla, el setup completo aborta sin intentar crear la ventana.
+
+**Pseudocódigo:**
+
+```text
+intentar registrar clase del asistente
+si falla:
+    devolver falso
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-68">CID-16-68</a>.
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+* Precede a <a href="#cid-16-73">CID-16-73</a>.
+
+---
+
+### <a id="cid-16-73"></a>CID-16-73
+
+**Qué hace:**
+Crea la ventana principal del asistente de calibración del teclado.
+
+**Cómo funciona:**
+Llama a `CreateWindowExW` con la clase registrada, el título del asistente y un estilo de ventana tradicional con caption, menú de sistema y minimizar. Si la creación falla, devuelve error. Si tiene éxito, guarda el `HWND`, inicializa el mensaje de estado, muestra y actualiza la ventana y la trae al frente.
+
+**Pseudocódigo:**
+
+```text
+crear ventana principal del asistente
+si falla:
+    devolver error
+
+guardar handle de ventana
+inicializar mensaje de estado
+mostrar ventana
+actualizarla
+traerla al frente y darle foco
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-05">CID-16-05</a> y el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+* Precede a <a href="#cid-16-74">CID-16-74</a>.
+
+---
+
+### <a id="cid-16-74"></a>CID-16-74
+
+**Qué hace:**
+Mantiene el bucle modal del asistente y captura scanCodes antes del despacho normal.
+
+**Cómo funciona:**
+Ejecuta `GetMessageW` en un bucle. Cuando recibe un `WM_KEYDOWN` o `WM_SYSKEYDOWN` dirigido a la ventana del asistente, extrae el scanCode y, si no se está en modo prueba final y la tecla no es espacio, lo acepta directamente y consume el mensaje sin despacharlo. En el resto de casos, traduce y despacha normalmente.
+
+**Pseudocódigo:**
+
+```text
+mientras haya mensajes válidos:
+    si el mensaje es keydown del asistente:
+        extraer scanCode
+        si la tecla no es espacio y no está en prueba final:
+            aceptar scanCode
+            continuar
+
+    traducir mensaje
+    despachar mensaje
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-16-34">CID-16-34</a>.
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+* El cierre del bucle viene dado por <a href="#cid-16-67">CID-16-67</a>.
+
+---
+
+### <a id="cid-16-75"></a>CID-16-75
+
+**Qué hace:**
+Traduce el resultado final del asistente a éxito real o mensaje de error para el llamador.
+
+**Cómo funciona:**
+Si `guardadoOk` no quedó activado, construye un error de salida priorizando `errorFinal`, luego cancelación del usuario y finalmente un error genérico de calibración incompleta. Si `guardadoOk` sí es verdadero, devuelve éxito.
+
+**Pseudocódigo:**
+
+```text
+si no se guardó correctamente:
+    si existe error final:
+        devolver ese error
+    si el usuario canceló:
+        devolver error de cancelación
+    devolver error genérico
+    devolver falso
+
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa el estado definido en <a href="#cid-16-07">CID-16-07</a>.
+* Forma parte de <a href="#cid-16-69">CID-16-69</a>.
+
+
+## CID-17
+
+La referencia <a href="#cid-17">CID-17</a> corresponde al archivo <code>setup_teclado_cid.h</code>. Este archivo actúa como interfaz pública del asistente de setup del teclado CID. Su responsabilidad principal es exponer al resto del motor la función encargada de ejecutar el asistente completo de calibración visual, capturar las asignaciones físicas del teclado y persistir el resultado final en disco.
+
+Dentro de <a href="#cid-17">CID-17</a> también se define el contrato mínimo entre el arranque del motor y el subsistema de setup. Por eso aquí no aparece la lógica interna de ventana, render, pasos de calibración, captura de scanCodes o guardado de JSON, sino únicamente la declaración pública necesaria para invocar todo ese flujo desde fuera. En términos prácticos, <a href="#cid-17">CID-17</a> es la puerta pública de acceso al asistente de configuración inicial del teclado CID.
+
+### Índice interno de bloques
+
+* <a href="#cid-17-01">CID-17-01</a>
+* <a href="#cid-17-02">CID-17-02</a>
+* <a href="#cid-17-03">CID-17-03</a>
+* <a href="#cid-17-04">CID-17-04</a>
+
+---
+
+### <a id="cid-17-01"></a>CID-17-01
+
+**Qué hace:**
+Previene inclusiones múltiples de la interfaz pública del asistente de setup del teclado CID.
+
+**Cómo funciona:**
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Así se evitan redefiniciones de declaraciones y conflictos por inclusión repetida.
+
+**Pseudocódigo:**
+
+```text
+marcar esta cabecera para inclusión única
+```
+
+**Relaciones:**
+
+* Protege todo <a href="#cid-17">CID-17</a>.
+* Asegura que <a href="#cid-17-04">CID-17-04</a> no se duplique al incluir esta cabecera desde distintos módulos.
+
+---
+
+### <a id="cid-17-02"></a>CID-17-02
+
+**Qué hace:**
+Incluye los tipos base de Windows usados por la API del asistente.
+
+**Cómo funciona:**
+Incorpora `<windows.h>` para disponer de tipos como `HINSTANCE`, necesarios en la firma pública del asistente de setup.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-17">CID-17</a>.
+* Da soporte directo a <a href="#cid-17-04">CID-17-04</a>.
+
+---
+
+### <a id="cid-17-03"></a>CID-17-03
+
+**Qué hace:**
+Incluye el tipo de texto usado para rutas y mensajes de error del asistente.
+
+**Cómo funciona:**
+Incorpora `<string>` para disponer de `std::wstring`, tipo usado tanto para la ruta del archivo de calibración como para el buffer opcional de error.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de cadenas anchas
+```
+
+**Relaciones:**
+
+* Prepara el entorno de compilación para <a href="#cid-17">CID-17</a>.
+* Da soporte directo a <a href="#cid-17-04">CID-17-04</a>.
+
+---
+
+### <a id="cid-17-04"></a>CID-17-04
+
+**Qué hace:**
+Declara la ejecución completa del asistente de calibración y guardado del teclado CID.
+
+**Cómo funciona:**
+Expone una única función pública, `EjecutarSetupTecladoCID`, que recibe la instancia del proceso, la ruta del archivo de calibración a generar o sobrescribir y un buffer opcional donde dejar un mensaje de error detallado si el asistente falla o es cancelado.
+
+**Pseudocódigo:**
+
+```text
+declarar función para ejecutar el asistente completo de setup del teclado
+recibir instancia del proceso
+recibir ruta del archivo de calibración
+recibir buffer opcional de error
+```
+
+**Relaciones:**
+
+* Usa `HINSTANCE` de <a href="#cid-17-02">CID-17-02</a> y `std::wstring` de <a href="#cid-17-03">CID-17-03</a>.
+* Se implementa en <a href="#cid-16-69">CID-16-69</a>.
+* Es consumida por el arranque del motor cuando aún no existe una calibración persistente válida.
+
+
