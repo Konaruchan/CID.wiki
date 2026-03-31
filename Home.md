@@ -8,7 +8,7 @@ Esta wiki reúne la documentación general del proyecto, tanto a nivel técnico 
 
 ## Índice general
 
-### [Manual de desarrollo](Manual-de-desarrollo)
+### [Manual de desarrollo](Manual-de-desarrollo-(CID‐01-a-CID‐21))
 Documentación técnica del proyecto: arquitectura general, scripts, bloques internos, sistema de referencias `CID-XX-YY`, organización del código y desarrollo de CID.
 
 ### [Manual de funcionamiento práctico](Manual-de-funcionamiento-practico)
