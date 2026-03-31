@@ -4265,3 +4265,2266 @@ marcar tecla actual dentro de la ventana activa
 
 * Usa el estado de <a href="#cid-04-07">CID-04-07</a>.
 * Forma parte de <a href="#cid-04-66">CID-04-66</a>.
+
+
+## CID-05
+
+La referencia <a href="#cid-05">CID-05</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a>. Este archivo define la interfaz pública del detector de acordes CID. Su responsabilidad es exponer al resto del proyecto las funciones necesarias para arrancar y detener el detector, conectar la bitácora y el diccionario activos, y recibir los eventos de teclado ya filtrados por el módulo de captura.
+
+Dentro de <a href="#cid-05">CID-05</a> no hay lógica de ejecución directa. Su función es fijar el contrato público que implementa <a href="#cid-04">CID-04</a>, separando la interfaz del comportamiento interno. En términos prácticos, <a href="#cid-05">CID-05</a> es la puerta de entrada formal al detector de acordes desde el resto del motor.
+
+### Índice interno de bloques
+
+* <a href="#cid-05-01">CID-05-01</a>
+* <a href="#cid-05-02">CID-05-02</a>
+* <a href="#cid-05-03">CID-05-03</a>
+* <a href="#cid-05-04">CID-05-04</a>
+* <a href="#cid-05-05">CID-05-05</a>
+* <a href="#cid-05-06">CID-05-06</a>
+
+---
+
+### <a id="cid-05-01"></a>CID-05-01
+
+**Qué hace:**  
+Evita inclusiones múltiples de la interfaz pública del detector de acordes CID.
+
+**Cómo funciona:**  
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Esto previene redefiniciones cuando el archivo es incluido desde varios puntos del proyecto.
+
+**Pseudocódigo:**  
+```text
+marcar esta cabecera para inclusión única
+````
+
+**Relaciones:**
+
+* Protege toda la interfaz declarada en <a href="#cid-05">CID-05</a>.
+* Afecta indirectamente a <a href="#cid-05-03">CID-05-03</a>, <a href="#cid-05-04">CID-05-04</a>, <a href="#cid-05-05">CID-05-05</a> y <a href="#cid-05-06">CID-05-06</a>.
+
+---
+
+### <a id="cid-05-02"></a>CID-05-02
+
+**Qué hace:**
+Incluye los tipos base de Windows usados por la interfaz del detector.
+
+**Cómo funciona:**
+Importa `windows.h`, que aporta definiciones como `DWORD`, necesarias para declarar correctamente la recepción de eventos de teclado y otras firmas públicas del detector.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-05-06">CID-05-06</a>.
+* Se apoya en <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/detector_acorde.h"><code>detector_acorde.h</code></a> como cabecera base del módulo.
+
+---
+
+### <a id="cid-05-03"></a>CID-05-03
+
+**Qué hace:**
+Declara en adelantado los tipos conectables de bitácora y diccionario usados por el detector.
+
+**Cómo funciona:**
+Usa declaraciones adelantadas de `BitacoraCID` y `DiccionarioCID` para poder declarar punteros a estos tipos sin incluir todavía sus cabeceras completas. Esto reduce dependencias y evita acoplamientos innecesarios en la interfaz pública.
+
+**Pseudocódigo:**
+
+```text
+declarar clase BitacoraCID
+declarar clase DiccionarioCID
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-05-05">CID-05-05</a>.
+* Se implementa realmente junto al uso de esos tipos en <a href="#cid-04-11">CID-04-11</a>, <a href="#cid-04-30">CID-04-30</a> y <a href="#cid-04-32">CID-04-32</a>.
+
+---
+
+### <a id="cid-05-04"></a>CID-05-04
+
+**Qué hace:**
+Declara el arranque y la detención del detector de acordes basado en ventana temporal.
+
+**Cómo funciona:**
+Expone dos funciones públicas: una para iniciar el detector con una duración de ventana determinada y otra para apagarlo y liberar sus recursos. Esto permite que el resto del sistema controle el ciclo de vida del detector sin depender de su implementación interna.
+
+**Pseudocódigo:**
+
+```text
+declarar función para iniciar detector con ventana temporal
+declarar función para detener detector
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-04-34">CID-04-34</a> y <a href="#cid-04-40">CID-04-40</a>.
+* Es usado desde <a href="#cid-01-11">CID-01-11</a>, <a href="#cid-01-33">CID-01-33</a> y <a href="#cid-01-42">CID-01-42</a>.
+
+---
+
+### <a id="cid-05-05"></a>CID-05-05
+
+**Qué hace:**
+Declara la conexión de bitácora y diccionario al flujo interno del detector.
+
+**Cómo funciona:**
+Expone dos funciones públicas para entregar al detector una referencia a la bitácora activa y otra al diccionario conectado. A partir de esa conexión, el detector podrá resolver acordes y aplicar sus resultados sobre el estado del sistema.
+
+**Pseudocódigo:**
+
+```text
+declarar función para conectar bitácora
+declarar función para conectar diccionario
+```
+
+**Relaciones:**
+
+* Usa los tipos adelantados en <a href="#cid-05-03">CID-05-03</a>.
+* Se implementa en <a href="#cid-04-30">CID-04-30</a> y <a href="#cid-04-32">CID-04-32</a>.
+* Es usado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-05-06"></a>CID-05-06
+
+**Qué hace:**
+Declara la recepción de eventos de teclado ya filtrados desde el módulo `teclado_cid`.
+
+**Cómo funciona:**
+Expone la función pública que recibe virtual key, scan code y estado de pulsación desde el módulo de teclado. Esa función actúa como punto de entrada del detector para empezar a construir la lógica de acordes a partir de eventos físicos ya filtrados.
+
+**Pseudocódigo:**
+
+```text
+declarar función para recibir evento de teclado filtrado
+```
+
+**Relaciones:**
+
+* Usa los tipos base de <a href="#cid-05-02">CID-05-02</a>.
+* Se implementa en <a href="#cid-04-55">CID-04-55</a>.
+* Se conecta al flujo del teclado a través de <a href="#cid-03-05">CID-03-05</a>, <a href="#cid-02-45">CID-02-45</a> y <a href="#cid-02-33">CID-02-33</a>.
+
+
+## CID-06
+
+La referencia <a href="#cid-06">CID-06</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.cpp"><code>bitacora_cid.cpp</code></a>. Este archivo implementa la bitácora lógica y visual del sistema CID. Su responsabilidad principal es almacenar las piezas pendientes, registrar sus operaciones asociadas, mantener la representación visual de la línea actual y de las líneas ya asentadas, y ofrecer operaciones de modificación, borrado, reapertura y consulta segura del estado.
+
+Dentro de <a href="#cid-06">CID-06</a> también se concentra la lógica de tildado, la aplicación del modificador D10 sobre la última entrada, la gestión de snapshots para deshacer y reapertura, y la sincronización interna mediante sección crítica. En términos prácticos, <a href="#cid-06">CID-06</a> es la memoria viva del texto en construcción dentro de CID, tanto en su plano lógico como en su plano visual.
+
+### Índice interno de bloques
+
+* <a href="#cid-06-01">CID-06-01</a>
+* <a href="#cid-06-02">CID-06-02</a>
+* <a href="#cid-06-03">CID-06-03</a>
+* <a href="#cid-06-04">CID-06-04</a>
+* <a href="#cid-06-05">CID-06-05</a>
+* <a href="#cid-06-06">CID-06-06</a>
+* <a href="#cid-06-07">CID-06-07</a>
+* <a href="#cid-06-08">CID-06-08</a>
+* <a href="#cid-06-09">CID-06-09</a>
+* <a href="#cid-06-10">CID-06-10</a>
+* <a href="#cid-06-11">CID-06-11</a>
+* <a href="#cid-06-12">CID-06-12</a>
+* <a href="#cid-06-13">CID-06-13</a>
+* <a href="#cid-06-14">CID-06-14</a>
+* <a href="#cid-06-15">CID-06-15</a>
+* <a href="#cid-06-16">CID-06-16</a>
+* <a href="#cid-06-17">CID-06-17</a>
+* <a href="#cid-06-18">CID-06-18</a>
+* <a href="#cid-06-19">CID-06-19</a>
+* <a href="#cid-06-20">CID-06-20</a>
+* <a href="#cid-06-21">CID-06-21</a>
+* <a href="#cid-06-22">CID-06-22</a>
+* <a href="#cid-06-23">CID-06-23</a>
+* <a href="#cid-06-24">CID-06-24</a>
+* <a href="#cid-06-25">CID-06-25</a>
+* <a href="#cid-06-26">CID-06-26</a>
+* <a href="#cid-06-27">CID-06-27</a>
+* <a href="#cid-06-28">CID-06-28</a>
+* <a href="#cid-06-29">CID-06-29</a>
+* <a href="#cid-06-30">CID-06-30</a>
+* <a href="#cid-06-31">CID-06-31</a>
+* <a href="#cid-06-32">CID-06-32</a>
+* <a href="#cid-06-33">CID-06-33</a>
+* <a href="#cid-06-34">CID-06-34</a>
+* <a href="#cid-06-35">CID-06-35</a>
+* <a href="#cid-06-36">CID-06-36</a>
+* <a href="#cid-06-37">CID-06-37</a>
+* <a href="#cid-06-38">CID-06-38</a>
+* <a href="#cid-06-39">CID-06-39</a>
+* <a href="#cid-06-40">CID-06-40</a>
+* <a href="#cid-06-41">CID-06-41</a>
+* <a href="#cid-06-42">CID-06-42</a>
+* <a href="#cid-06-43">CID-06-43</a>
+* <a href="#cid-06-44">CID-06-44</a>
+* <a href="#cid-06-45">CID-06-45</a>
+* <a href="#cid-06-46">CID-06-46</a>
+* <a href="#cid-06-47">CID-06-47</a>
+* <a href="#cid-06-48">CID-06-48</a>
+* <a href="#cid-06-49">CID-06-49</a>
+* <a href="#cid-06-50">CID-06-50</a>
+* <a href="#cid-06-51">CID-06-51</a>
+* <a href="#cid-06-52">CID-06-52</a>
+* <a href="#cid-06-53">CID-06-53</a>
+* <a href="#cid-06-54">CID-06-54</a>
+* <a href="#cid-06-55">CID-06-55</a>
+* <a href="#cid-06-56">CID-06-56</a>
+
+---
+
+### <a id="cid-06-01"></a>CID-06-01
+
+**Qué hace:**  
+Incluye la implementación de la bitácora lógica y visual del sistema CID.
+
+**Cómo funciona:**  
+Importa la cabecera pública del módulo para que la implementación de este archivo coincida con la interfaz y los tipos expuestos al resto del sistema.
+
+**Pseudocódigo:**  
+```text
+incluir interfaz pública de la bitácora CID
+````
+
+**Relaciones:**
+
+* Prepara toda la implementación de <a href="#cid-06">CID-06</a>.
+* Se corresponde con <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.h"><code>bitacora_cid.h</code></a>.
+
+---
+
+### <a id="cid-06-02"></a>CID-06-02
+
+**Qué hace:**
+Incluye utilidades de clasificación de caracteres para vocales y tildes.
+
+**Cómo funciona:**
+Importa funciones de `<cwctype>` como `towlower` y `towupper`, necesarias para detectar vocales y aplicar tildes respetando mayúsculas y minúsculas.
+
+**Pseudocódigo:**
+
+```text
+incluir utilidades de clasificación y transformación de caracteres anchos
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-06-05">CID-06-05</a> y <a href="#cid-06-06">CID-06-06</a>.
+
+---
+
+### <a id="cid-06-03"></a>CID-06-03
+
+**Qué hace:**
+Inicializa la bitácora creando su sección crítica para acceso concurrente seguro.
+
+**Cómo funciona:**
+El constructor crea la sección crítica interna y marca la bandera de sincronización como iniciada. A partir de ese momento, el resto de métodos puede usar `EnterCriticalSection` y `LeaveCriticalSection` de forma segura.
+
+**Pseudocódigo:**
+
+```text
+inicializar sección crítica interna
+marcar sincronización como iniciada
+```
+
+**Relaciones:**
+
+* Prepara la sincronización usada por casi todos los métodos de <a href="#cid-06">CID-06</a>.
+* Se complementa con <a href="#cid-06-04">CID-06-04</a>.
+
+---
+
+### <a id="cid-06-04"></a>CID-06-04
+
+**Qué hace:**
+Destruye la bitácora liberando su sección crítica si fue iniciada correctamente.
+
+**Cómo funciona:**
+El destructor comprueba si la sección crítica llegó a inicializarse. Si fue así, la libera y deja la bandera interna como apagada.
+
+**Pseudocódigo:**
+
+```text
+si la sincronización estaba iniciada:
+    destruir sección crítica
+    marcar sincronización como apagada
+```
+
+**Relaciones:**
+
+* Complementa a <a href="#cid-06-03">CID-06-03</a>.
+* Cierra la sincronización general de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-06-05"></a>CID-06-05
+
+**Qué hace:**
+Comprueba si un carácter es una vocal latina sin importar mayúsculas o minúsculas.
+
+**Cómo funciona:**
+Convierte el carácter a minúscula y lo compara con las cinco vocales latinas básicas. Devuelve verdadero solo si coincide con una de ellas.
+
+**Pseudocódigo:**
+
+```text
+convertir carácter a minúscula
+si es a, e, i, o o u:
+    devolver verdadero
+devolver falso
+```
+
+**Relaciones:**
+
+* Usa utilidades de <a href="#cid-06-02">CID-06-02</a>.
+* Es usado por <a href="#cid-06-07">CID-06-07</a>.
+
+---
+
+### <a id="cid-06-06"></a>CID-06-06
+
+**Qué hace:**
+Devuelve la versión acentuada de una vocal respetando la capitalización original.
+
+**Cómo funciona:**
+Detecta si el carácter original estaba en mayúscula, normaliza la base a minúscula, sustituye la vocal por su versión acentuada y, si era necesario, vuelve a elevar el resultado a mayúscula.
+
+**Pseudocódigo:**
+
+```text
+detectar si la vocal original es mayúscula
+convertir base a minúscula
+sustituir por versión acentuada
+si era mayúscula:
+    convertir resultado a mayúscula
+devolver resultado
+```
+
+**Relaciones:**
+
+* Usa utilidades de <a href="#cid-06-02">CID-06-02</a>.
+* Es usado por <a href="#cid-06-07">CID-06-07</a>.
+
+---
+
+### <a id="cid-06-07"></a>CID-06-07
+
+**Qué hace:**
+Aplica una tilde a la vocal indicada por número ordinal dentro de una cadena.
+
+**Cómo funciona:**
+Rechaza primero números tildales no válidos. Después recorre la cadena contando vocales hasta llegar a la posición indicada. Cuando la encuentra, reemplaza esa vocal por su variante acentuada. Si no se localiza la vocal buscada, devuelve error.
+
+**Pseudocódigo:**
+
+```text
+si el número tildal no es válido:
+    devolver error
+recorrer cadena contando vocales
+si se alcanza la vocal objetivo:
+    acentuarla
+    devolver éxito
+si no se encuentra:
+    devolver error
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-05">CID-06-05</a> y <a href="#cid-06-06">CID-06-06</a>.
+* Es usado por <a href="#cid-06-34">CID-06-34</a> y <a href="#cid-06-37">CID-06-37</a>.
+
+---
+
+### <a id="cid-06-08"></a>CID-06-08
+
+**Qué hace:**
+Compara dos líneas visuales completas para saber si sus tokens son exactamente iguales.
+
+**Cómo funciona:**
+Primero compara el tamaño de ambas listas de tokens. Si coincide, recorre cada posición y exige igualdad tanto en el tipo como en el texto del token.
+
+**Pseudocódigo:**
+
+```text
+si el número de tokens no coincide:
+    devolver falso
+comparar token a token tipo y texto
+si todos coinciden:
+    devolver verdadero
+devolver falso en cuanto haya diferencia
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-06-54">CID-06-54</a>.
+
+---
+
+### <a id="cid-06-09"></a>CID-06-09
+
+**Qué hace:**
+Recorta el historial de líneas visuales cerradas para respetar el máximo configurado.
+
+**Cómo funciona:**
+Asegura primero que el máximo de líneas sea al menos uno. Después, si el historial supera ese límite, elimina las líneas más antiguas hasta quedar dentro del máximo.
+
+**Pseudocódigo:**
+
+```text
+si el máximo visual es menor que uno:
+    fijarlo a uno
+si hay más líneas cerradas que el máximo:
+    eliminar las más antiguas
+```
+
+**Relaciones:**
+
+* Usa el estado visual interno de la bitácora.
+* Es usado por <a href="#cid-06-15">CID-06-15</a> y <a href="#cid-06-48">CID-06-48</a>.
+
+---
+
+### <a id="cid-06-10"></a>CID-06-10
+
+**Qué hace:**
+Registra una operación modificadora pendiente guardando el snapshot previo de la última entrada.
+
+**Cómo funciona:**
+Construye una operación pendiente de tipo modificador, marca que contiene snapshot previo y almacena la versión anterior de la entrada para permitir un deshacer posterior.
+
+**Pseudocódigo:**
+
+```text
+crear operación pendiente de tipo modificador
+marcar que tiene snapshot previo
+guardar snapshot de la entrada anterior
+añadir operación a la lista pendiente
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-06-28">CID-06-28</a>, <a href="#cid-06-34">CID-06-34</a>, <a href="#cid-06-37">CID-06-37</a>, <a href="#cid-06-38">CID-06-38</a>, <a href="#cid-06-39">CID-06-39</a>, <a href="#cid-06-40">CID-06-40</a> y <a href="#cid-06-41">CID-06-41</a>.
+
+---
+
+### <a id="cid-06-11"></a>CID-06-11
+
+**Qué hace:**
+Recorta la última pieza lógica junto a sus modificadores y tokens visuales asociados.
+
+**Cómo funciona:**
+Primero elimina todos los modificadores pendientes colocados al final y sus tokens visuales correspondientes. Después elimina la última pieza principal y su token visual si existe.
+
+**Pseudocódigo:**
+
+```text
+eliminar modificadores finales y sus tokens
+eliminar después la última pieza y su token
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-12">CID-06-12</a> y <a href="#cid-06-13">CID-06-13</a>.
+* Es usado por <a href="#cid-06-24">CID-06-24</a>.
+
+---
+
+### <a id="cid-06-12"></a>CID-06-12
+
+**Qué hace:**
+Elimina primero los modificadores finales asociados a la última pieza visual y lógica.
+
+**Cómo funciona:**
+Mientras la última operación pendiente sea de tipo modificador, la elimina. Además, si el último token visual es también de tipo modificador, lo elimina de la línea actual.
+
+**Pseudocódigo:**
+
+```text
+mientras la última operación sea modificador:
+    eliminar operación
+    si el último token visual es modificador:
+        eliminar token visual
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-11">CID-06-11</a>.
+
+---
+
+### <a id="cid-06-13"></a>CID-06-13
+
+**Qué hace:**
+Elimina después la última pieza principal de la línea visual y del historial lógico.
+
+**Cómo funciona:**
+Si tras limpiar modificadores la última operación pendiente es una pieza, la elimina y también recorta el último token visual si este corresponde a una pieza.
+
+**Pseudocódigo:**
+
+```text
+si la última operación es una pieza:
+    eliminar operación
+    si el último token visual es una pieza:
+        eliminar token visual
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-11">CID-06-11</a>.
+
+---
+
+### <a id="cid-06-14"></a>CID-06-14
+
+**Qué hace:**
+Configura el tamaño máximo del buffer lógico de entradas pendientes.
+
+**Cómo funciona:**
+Entra en sección crítica, ajusta el máximo a un valor mínimo de uno y, si el historial lógico excede ese tamaño, elimina las entradas más antiguas hasta respetar el nuevo límite.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+fijar máximo lógico válido
+si hay más entradas que el máximo:
+    eliminar las más antiguas
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Ajusta el almacenamiento lógico de la bitácora.
+* Es llamado desde <a href="#cid-01-25">CID-01-25</a>.
+
+---
+
+### <a id="cid-06-15"></a>CID-06-15
+
+**Qué hace:**
+Configura el máximo de líneas visuales cerradas conservadas por la bitácora.
+
+**Cómo funciona:**
+Entra en sección crítica, fija el máximo visual a un mínimo de uno y luego llama al helper que recorta el historial visual si fuera necesario.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+fijar máximo visual válido
+recortar líneas visuales cerradas si hace falta
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-09">CID-06-09</a>.
+* Es llamado desde <a href="#cid-01-25">CID-01-25</a>.
+
+---
+
+### <a id="cid-06-16"></a>CID-06-16
+
+**Qué hace:**
+Limpia por completo el estado lógico, visual y de reapertura de la bitácora.
+
+**Cómo funciona:**
+Vacía entradas pendientes, operaciones, líneas cerradas, línea actual y snapshot de reapertura. Deja la bitácora en un estado completamente reinicializado.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+vaciar historial lógico
+vaciar operaciones pendientes
+vaciar historial visual
+vaciar línea actual
+borrar snapshot de última línea asentada
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Reinicia todos los planos internos de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-06-17"></a>CID-06-17
+
+**Qué hace:**
+Limpia solo las entradas y operaciones lógicas pendientes sin tocar el historial visual.
+
+**Cómo funciona:**
+Vacía `m_items` y `m_operaciones_pendientes`, manteniendo intactos la línea visual actual, las líneas cerradas y el snapshot de reapertura.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+vaciar entradas lógicas
+vaciar operaciones pendientes
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Afecta solo al plano lógico de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-06-18"></a>CID-06-18
+
+**Qué hace:**
+Limpia solo el estado visual activo y el snapshot de la última línea asentada.
+
+**Cómo funciona:**
+Vacía el historial de líneas cerradas, la línea actual y el snapshot visual de reapertura, sin tocar las entradas lógicas pendientes.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+vaciar líneas cerradas
+vaciar línea actual
+borrar snapshot visual de reapertura
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Afecta solo al plano visual de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-06-19"></a>CID-06-19
+
+**Qué hace:**
+Devuelve el número de entradas lógicas pendientes actualmente almacenadas.
+
+**Cómo funciona:**
+Entra en sección crítica, lee el tamaño de `m_items`, sale del lock y devuelve ese valor.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+leer tamaño del buffer lógico
+salir de la sección crítica
+devolver tamaño
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-06-20">CID-06-20</a>.
+* Es consultado desde otros módulos como <a href="#cid-04-26">CID-04-26</a> y <a href="#cid-04-60">CID-04-60</a>.
+
+---
+
+### <a id="cid-06-20"></a>CID-06-20
+
+**Qué hace:**
+Indica si existen entradas pendientes comprobando el tamaño lógico actual.
+
+**Cómo funciona:**
+Llama a `Tamano()` y devuelve verdadero si el tamaño es mayor que cero.
+
+**Pseudocódigo:**
+
+```text
+consultar tamaño lógico
+devolver si es mayor que cero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-19">CID-06-19</a>.
+
+---
+
+### <a id="cid-06-21"></a>CID-06-21
+
+**Qué hace:**
+Añade una nueva pieza lógica a la bitácora y registra su operación pendiente asociada.
+
+**Cómo funciona:**
+Asegura el límite máximo de entradas, crea una nueva `Entrada` con su texto y metadatos de tilde, la añade al buffer lógico y registra una operación pendiente de tipo pieza.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si se alcanza el máximo:
+    eliminar la entrada más antigua
+crear nueva entrada lógica
+añadirla al buffer
+registrar operación pendiente de pieza
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Es usado desde <a href="#cid-04-52">CID-04-52</a>.
+* Alimenta después a <a href="#cid-06-22">CID-06-22</a>, <a href="#cid-06-23">CID-06-23</a>, <a href="#cid-06-24">CID-06-24</a>, <a href="#cid-06-29">CID-06-29</a> y <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-22"></a>CID-06-22
+
+**Qué hace:**
+Devuelve una copia simple del contenido lógico pendiente en forma de textos planos.
+
+**Cómo funciona:**
+Recorre todas las entradas lógicas actuales y extrae únicamente su campo de texto a un nuevo vector que devuelve al llamador.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+crear vector de salida
+para cada entrada lógica:
+    copiar solo su texto
+salir de la sección crítica
+devolver copia
+```
+
+**Relaciones:**
+
+* Consulta el estado generado por <a href="#cid-06-21">CID-06-21</a>.
+
+---
+
+### <a id="cid-06-23"></a>CID-06-23
+
+**Qué hace:**
+Obtiene el texto de la última entrada lógica pendiente si existe.
+
+**Cómo funciona:**
+Si la bitácora lógica está vacía devuelve falso y limpia la salida. Si no lo está, copia el texto de la última entrada y devuelve verdadero.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si no hay entradas:
+    salir con falso
+copiar texto de la última entrada
+salir con verdadero
+```
+
+**Relaciones:**
+
+* Consulta el estado lógico actual de la bitácora.
+
+---
+
+### <a id="cid-06-24"></a>CID-06-24
+
+**Qué hace:**
+Borra la última entrada lógica y recorta también sus tokens visuales y modificadores asociados.
+
+**Cómo funciona:**
+Si no hay entradas, falla. Si existe una última entrada, opcionalmente devuelve su texto, la elimina del buffer lógico y luego llama al helper que recorta su operación y los tokens visuales relacionados.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si no hay entradas:
+    devolver falso
+si se pidió texto borrado:
+    copiar último texto
+eliminar última entrada lógica
+recortar operación y tokens visuales asociados
+salir de la sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-11">CID-06-11</a>.
+* Es una operación de borrado lógica y visual acoplada.
+
+---
+
+### <a id="cid-06-25"></a>CID-06-25
+
+**Qué hace:**
+Borra la última operación pendiente restaurando una modificación o eliminando la última pieza.
+
+**Cómo funciona:**
+Examina la última operación pendiente. Si es un modificador, intenta restaurar el snapshot previo. Si es una pieza, borra la última entrada y su token visual principal. Devuelve además información sobre lo borrado y si se trataba de un modificador.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si no hay operaciones:
+    devolver falso
+leer última operación pendiente
+si es modificador:
+    revertir modificación si hay snapshot válido
+si es pieza:
+    borrar última pieza y su token
+salir de la sección crítica
+devolver resultado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-26">CID-06-26</a> y <a href="#cid-06-27">CID-06-27</a>.
+* Implementa un deshacer fino a nivel de operación.
+
+---
+
+### <a id="cid-06-26"></a>CID-06-26
+
+**Qué hace:**
+Revierte la última operación si era un modificador con snapshot previo válido.
+
+**Cómo funciona:**
+Comprueba que exista al menos una entrada lógica y que la operación pendiente contenga un snapshot. Si ambas condiciones se cumplen, restaura la entrada anterior, elimina la operación de modificador y recorta el token visual de modificación.
+
+**Pseudocódigo:**
+
+```text
+si no hay entrada o no hay snapshot válido:
+    devolver falso
+marcar que se borra un modificador
+restaurar snapshot previo sobre la última entrada
+eliminar operación pendiente
+eliminar token visual de modificador si existe
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-25">CID-06-25</a>.
+* Usa snapshots creados por <a href="#cid-06-10">CID-06-10</a>.
+
+---
+
+### <a id="cid-06-27"></a>CID-06-27
+
+**Qué hace:**
+Borra la última pieza lógica y su token visual cuando la última operación era una pieza.
+
+**Cómo funciona:**
+Si hay una entrada lógica válida, copia opcionalmente su texto, elimina tanto la entrada como la operación pendiente y recorta el último token visual de tipo pieza.
+
+**Pseudocódigo:**
+
+```text
+si no hay entradas:
+    devolver falso
+marcar que se borra una pieza
+copiar texto de la última entrada
+eliminar entrada lógica
+eliminar operación pendiente
+eliminar token visual de pieza si existe
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-25">CID-06-25</a>.
+
+---
+
+### <a id="cid-06-28"></a>CID-06-28
+
+**Qué hace:**
+Reemplaza la última entrada solo si coincide con el valor esperado y registra la modificación.
+
+**Cómo funciona:**
+Comprueba que exista una última entrada y que su texto sea exactamente el esperado. Si coincide, guarda un snapshot previo, sustituye el texto, invalida su metadato de tilde y registra una operación modificadora para posible deshacer.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si no hay entradas:
+    devolver falso
+si la última entrada no coincide con el esperado:
+    devolver falso
+guardar snapshot previo
+reemplazar texto de la última entrada
+invalidar metadatos de tilde
+registrar operación modificadora
+salir de la sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-10">CID-06-10</a>.
+* Es una modificación lógica con soporte de deshacer.
+
+---
+
+### <a id="cid-06-29"></a>CID-06-29
+
+**Qué hace:**
+Aplica la tilde pendiente sobre la última entrada cuando su configuración lo permite.
+
+**Cómo funciona:**
+Valida que exista una entrada, que esta admita variante acentuada y que la tilde no haya sido aplicada ya. Si todo es correcto, intenta aplicar la tilde real sobre el texto y guarda un snapshot para deshacer.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+validar que exista última entrada
+validar que admita tilde
+si no requiere tilde o ya estaba aplicada:
+    devolver éxito
+guardar snapshot previo
+intentar aplicar tilde real
+si se aplica:
+    marcar tilde aplicada
+    registrar operación modificadora
+devolver resultado
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-30">CID-06-30</a> a <a href="#cid-06-34">CID-06-34</a>.
+* Usa <a href="#cid-06-07">CID-06-07</a> y <a href="#cid-06-10">CID-06-10</a>.
+
+---
+
+### <a id="cid-06-30"></a>CID-06-30
+
+**Qué hace:**
+Rechaza la operación si no existe ninguna entrada lógica pendiente.
+
+**Cómo funciona:**
+Si `m_items` está vacío, escribe el error correspondiente y termina sin hacer cambios.
+
+**Pseudocódigo:**
+
+```text
+si no hay entradas lógicas:
+    devolver error de bitácora vacía
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-29">CID-06-29</a>.
+
+---
+
+### <a id="cid-06-31"></a>CID-06-31
+
+**Qué hace:**
+Rechaza la operación si la entrada actual no admite variante acentuada.
+
+**Cómo funciona:**
+Comprueba si `numero_tildal` vale `-1`. Ese valor significa que la entrada no tiene forma acentuable y, por tanto, la operación debe rechazarse.
+
+**Pseudocódigo:**
+
+```text
+si la entrada no admite tilde:
+    devolver error
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-29">CID-06-29</a>.
+
+---
+
+### <a id="cid-06-32"></a>CID-06-32
+
+**Qué hace:**
+Considera resuelta la operación cuando la entrada no requiere tilde real.
+
+**Cómo funciona:**
+Si `numero_tildal` es `0`, interpreta que la entrada admite la operación de forma neutra pero no necesita modificar su texto. Devuelve éxito sin cambios.
+
+**Pseudocódigo:**
+
+```text
+si la entrada no requiere tilde real:
+    devolver éxito sin cambios
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-29">CID-06-29</a>.
+
+---
+
+### <a id="cid-06-33"></a>CID-06-33
+
+**Qué hace:**
+Considera resuelta la operación si la tilde ya había sido aplicada anteriormente.
+
+**Cómo funciona:**
+Si la bandera `tilde_aplicada` ya está activa, no repite la transformación y devuelve éxito directamente.
+
+**Pseudocódigo:**
+
+```text
+si la tilde ya estaba aplicada:
+    devolver éxito
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-29">CID-06-29</a>.
+
+---
+
+### <a id="cid-06-34"></a>CID-06-34
+
+**Qué hace:**
+Intenta aplicar la tilde real y registra un snapshot para posible deshacer.
+
+**Cómo funciona:**
+Guarda la entrada previa, delega el tildado en el helper ordinal y, si tiene éxito, marca la tilde como aplicada y registra la operación modificadora.
+
+**Pseudocódigo:**
+
+```text
+guardar snapshot previo
+intentar aplicar tilde según número
+si falla:
+    devolver error
+marcar tilde como aplicada
+registrar operación modificadora
+devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-07">CID-06-07</a> y <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-29">CID-06-29</a>.
+
+---
+
+### <a id="cid-06-35"></a>CID-06-35
+
+**Qué hace:**
+Aplica el modificador D10 sobre la última entrada siguiendo el orden oficial de transformaciones.
+
+**Cómo funciona:**
+Primero valida que exista una entrada. Después intenta aplicar la tilde pendiente si corresponde. Si eso no produce efecto, prueba una serie de transformaciones oficiales sobre signos y símbolos. Si ninguna encaja, informa que D10 no tuvo efecto.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si no hay entrada:
+    devolver error
+guardar snapshot previo
+intentar aplicar primero tilde
+si no cambia nada:
+    probar transformaciones especiales de signos
+si alguna funciona:
+    registrar operación modificadora
+    devolver éxito
+si ninguna funciona:
+    devolver error sin efecto
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-36">CID-06-36</a> a <a href="#cid-06-42">CID-06-42</a>.
+* Es usado desde <a href="#cid-04-27">CID-04-27</a> a través de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-06-36"></a>CID-06-36
+
+**Qué hace:**
+Rechaza D10 si la bitácora no contiene ninguna entrada sobre la que actuar.
+
+**Cómo funciona:**
+Si `m_items` está vacío, informa de que la bitácora está vacía y termina sin aplicar cambios.
+
+**Pseudocódigo:**
+
+```text
+si la bitácora está vacía:
+    devolver error
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-37"></a>CID-06-37
+
+**Qué hace:**
+Intenta aplicar primero la tilde si todavía no fue aplicada y realmente cambia el texto.
+
+**Cómo funciona:**
+Solo cuando la entrada admite tilde y todavía no la tiene aplicada, prueba el tildado real. Si el texto cambia, marca la tilde como aplicada, registra snapshot y devuelve éxito inmediato.
+
+**Pseudocódigo:**
+
+```text
+si la entrada admite tilde y aún no la tiene:
+    intentar aplicar tilde
+    si el texto cambia:
+        marcar tilde aplicada
+        registrar operación modificadora
+        devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-07">CID-06-07</a> y <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-38"></a>CID-06-38
+
+**Qué hace:**
+Convierte un cierre de interrogación en apertura cuando D10 actúa sobre un signo de pregunta.
+
+**Cómo funciona:**
+Si el texto actual es `?`, lo transforma en `¿`, invalida metadatos de tilde y registra la modificación.
+
+**Pseudocódigo:**
+
+```text
+si el texto es ?:
+    convertirlo en ¿
+    invalidar metadatos de tilde
+    registrar operación modificadora
+    devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-39"></a>CID-06-39
+
+**Qué hace:**
+Convierte un cierre de exclamación en apertura cuando D10 actúa sobre un signo de admiración.
+
+**Cómo funciona:**
+Si el texto actual es `!`, lo transforma en `¡`, invalida metadatos de tilde y registra la modificación.
+
+**Pseudocódigo:**
+
+```text
+si el texto es !:
+    convertirlo en ¡
+    invalidar metadatos de tilde
+    registrar operación modificadora
+    devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-40"></a>CID-06-40
+
+**Qué hace:**
+Convierte un guion simple en raya larga cuando D10 actúa sobre el símbolo correspondiente.
+
+**Cómo funciona:**
+Si el texto actual es `-`, lo transforma en `—`, invalida metadatos de tilde y registra la operación modificadora.
+
+**Pseudocódigo:**
+
+```text
+si el texto es -:
+    convertirlo en raya larga
+    invalidar metadatos de tilde
+    registrar operación modificadora
+    devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-41"></a>CID-06-41
+
+**Qué hace:**
+Convierte una barra inclinada en barra invertida cuando D10 actúa sobre esa entrada.
+
+**Cómo funciona:**
+Si el texto actual es `/`, lo transforma en `\`, invalida metadatos de tilde y registra la modificación.
+
+**Pseudocódigo:**
+
+```text
+si el texto es /:
+    convertirlo en barra invertida
+    invalidar metadatos de tilde
+    registrar operación modificadora
+    devolver éxito
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-10">CID-06-10</a>.
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-42"></a>CID-06-42
+
+**Qué hace:**
+Informa que D10 no produjo ningún efecto sobre la última entrada disponible.
+
+**Cómo funciona:**
+Si ninguna transformación previa fue aplicable, escribe el error final y devuelve falso.
+
+**Pseudocódigo:**
+
+```text
+escribir error de D10 sin efecto
+devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-06-43"></a>CID-06-43
+
+**Qué hace:**
+Añade un token visual de pieza a la línea visual actualmente abierta.
+
+**Cómo funciona:**
+Construye un token visual de tipo pieza con el texto recibido y lo añade al final de la línea actual.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+crear token visual de pieza
+añadirlo a la línea actual
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Es usado desde <a href="#cid-04-52">CID-04-52</a>.
+
+---
+
+### <a id="cid-06-44"></a>CID-06-44
+
+**Qué hace:**
+Añade un token visual de modificador a la línea visual actualmente abierta.
+
+**Cómo funciona:**
+Construye un token visual de tipo modificador con el texto fijo `MOD.` y lo añade al final de la línea actual.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+crear token visual de modificador
+añadirlo a la línea actual
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Es usado desde <a href="#cid-04-29">CID-04-29</a>.
+
+---
+
+### <a id="cid-06-45"></a>CID-06-45
+
+**Qué hace:**
+Borra el último token visual de la línea abierta y devuelve cuál fue eliminado.
+
+**Cómo funciona:**
+Si la línea actual no tiene tokens devuelve falso. Si tiene al menos uno, opcionalmente lo devuelve al llamador, lo elimina de la línea actual y confirma el borrado.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+si la línea visual está vacía:
+    devolver falso
+si se pidió token borrado:
+    copiar último token
+eliminar último token de la línea
+salir de la sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Opera solo sobre la línea visual actual de la bitácora.
+
+---
+
+### <a id="cid-06-46"></a>CID-06-46
+
+**Qué hace:**
+Cierra la línea actual por asentado y guarda un snapshot para posible reapertura posterior.
+
+**Cómo funciona:**
+Guarda primero un snapshot completo de la línea asentada, luego mueve la línea visual actual al historial de líneas cerradas si contiene tokens, recorta ese historial y finalmente limpia el estado lógico y visual pendiente para abrir una línea nueva vacía.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+guardar snapshot de la línea asentada
+si la línea actual tiene contenido:
+    moverla a líneas cerradas
+    recortar historial visual
+limpiar estado lógico pendiente
+limpiar línea actual
+salir de la sección crítica
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-47">CID-06-47</a>, <a href="#cid-06-48">CID-06-48</a> y <a href="#cid-06-49">CID-06-49</a>.
+* Se usa como cierre visual y lógico tras asentado.
+
+---
+
+### <a id="cid-06-47"></a>CID-06-47
+
+**Qué hace:**
+Guarda el snapshot completo de la línea asentada para permitir su reapertura posterior.
+
+**Cómo funciona:**
+Copia la línea visual actual, las entradas lógicas y las operaciones pendientes al snapshot de “última línea asentada” y marca si realmente había algo que poder reabrir.
+
+**Pseudocódigo:**
+
+```text
+copiar línea visual actual al snapshot
+copiar estado lógico al snapshot
+copiar operaciones al snapshot
+marcar si existe una última línea asentada válida
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-46">CID-06-46</a>.
+* Da soporte a <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-48"></a>CID-06-48
+
+**Qué hace:**
+Mueve la línea visual activa al historial de líneas cerradas respetando el máximo configurado.
+
+**Cómo funciona:**
+Si la línea actual no está vacía, la añade al final del historial de líneas cerradas y luego aplica el recorte visual según el máximo configurado.
+
+**Pseudocódigo:**
+
+```text
+si la línea actual tiene tokens:
+    añadirla a líneas cerradas
+    recortar historial visual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-09">CID-06-09</a>.
+* Forma parte de <a href="#cid-06-46">CID-06-46</a>.
+
+---
+
+### <a id="cid-06-49"></a>CID-06-49
+
+**Qué hace:**
+Limpia el estado pendiente y deja abierta una nueva línea vacía tras el asentado.
+
+**Cómo funciona:**
+Vacía las entradas lógicas pendientes, las operaciones y los tokens de la línea actual, dejando la bitácora lista para empezar una nueva línea.
+
+**Pseudocódigo:**
+
+```text
+vaciar entradas pendientes
+vaciar operaciones pendientes
+vaciar línea visual actual
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-46">CID-06-46</a>.
+
+---
+
+### <a id="cid-06-50"></a>CID-06-50
+
+**Qué hace:**
+Reabre la última línea asentada si no hay nada vivo actualmente en la bitácora.
+
+**Cómo funciona:**
+Comprueba primero que exista un snapshot válido y que no haya contenido activo actual. Si ambas condiciones se cumplen, restaura el estado lógico y visual previo, elimina del historial la línea cerrada correspondiente si coincide y limpia el snapshot para evitar reaperturas repetidas.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+validar que exista snapshot reabrible
+validar que no haya contenido activo actual
+restaurar estado lógico y visual del snapshot
+retirar línea cerrada si coincide
+limpiar snapshot de reapertura
+salir de la sección crítica
+devolver verdadero
+```
+
+**Relaciones:**
+
+* Contiene internamente <a href="#cid-06-51">CID-06-51</a> a <a href="#cid-06-55">CID-06-55</a>.
+* Se apoya en el snapshot creado por <a href="#cid-06-47">CID-06-47</a>.
+
+---
+
+### <a id="cid-06-51"></a>CID-06-51
+
+**Qué hace:**
+Rechaza la reapertura cuando no existe un snapshot válido de la última línea asentada.
+
+**Cómo funciona:**
+Comprueba la bandera interna de snapshot disponible y, si no está activa, rechaza la operación de reapertura.
+
+**Pseudocódigo:**
+
+```text
+si no hay snapshot válido de última línea asentada:
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-52"></a>CID-06-52
+
+**Qué hace:**
+Rechaza la reapertura si ya hay contenido lógico o visual activo en la línea actual.
+
+**Cómo funciona:**
+Comprueba que no existan entradas lógicas activas ni tokens en la línea actual. Si alguno de esos dos planos contiene contenido, no permite reabrir.
+
+**Pseudocódigo:**
+
+```text
+si ya hay contenido lógico o visual activo:
+    devolver falso
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-53"></a>CID-06-53
+
+**Qué hace:**
+Restaura el snapshot lógico y visual previamente asentado como línea activa otra vez.
+
+**Cómo funciona:**
+Copia al estado vivo actual las entradas lógicas, las operaciones pendientes y la línea visual almacenadas en el snapshot de última línea asentada.
+
+**Pseudocódigo:**
+
+```text
+restaurar entradas lógicas desde snapshot
+restaurar operaciones desde snapshot
+restaurar línea visual desde snapshot
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-54"></a>CID-06-54
+
+**Qué hace:**
+Retira del historial cerrado la línea restaurada si coincide con el último cierre visible.
+
+**Cómo funciona:**
+Comprueba si la última línea cerrada coincide exactamente con la línea restaurada. Si coincide, la elimina del historial cerrado para evitar duplicación visual.
+
+**Pseudocódigo:**
+
+```text
+si existe una última línea cerrada y coincide con la restaurada:
+    eliminarla del historial cerrado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-06-08">CID-06-08</a>.
+* Forma parte de <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-55"></a>CID-06-55
+
+**Qué hace:**
+Limpia el snapshot de reapertura para evitar restauraciones repetidas de la misma línea.
+
+**Cómo funciona:**
+Desactiva la bandera de snapshot disponible y vacía sus estructuras asociadas, dejando la reapertura consumida.
+
+**Pseudocódigo:**
+
+```text
+desactivar snapshot de reapertura
+vaciar línea visual del snapshot
+vaciar lógica del snapshot
+vaciar operaciones del snapshot
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-06-56"></a>CID-06-56
+
+**Qué hace:**
+Devuelve una copia del estado visual completo compuesto por líneas cerradas y línea actual.
+
+**Cómo funciona:**
+Entra en sección crítica, construye un `EstadoVisualBitacoraCID`, copia dentro de él las líneas cerradas y la línea actual, y devuelve esa estructura al llamador.
+
+**Pseudocódigo:**
+
+```text
+entrar en sección crítica
+crear estado visual de salida
+copiar líneas cerradas
+copiar línea actual
+salir de la sección crítica
+devolver estado visual
+```
+
+**Relaciones:**
+
+* Es usado desde <a href="#cid-01-26">CID-01-26</a>, <a href="#cid-04-23">CID-04-23</a> y <a href="#cid-04-30">CID-04-30</a>.
+
+
+## CID-07
+
+La referencia <a href="#cid-07">CID-07</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.h"><code>bitacora_cid.h</code></a>. Este archivo define la interfaz pública y los tipos base de la bitácora CID. Su responsabilidad principal es declarar la estructura lógica y visual con la que el sistema representa piezas, modificadores, líneas abiertas, líneas cerradas y snapshots de reapertura, además de exponer las operaciones públicas que implementa <a href="#cid-06">CID-06</a>.
+
+Dentro de <a href="#cid-07">CID-07</a> no hay lógica de ejecución directa. Su función es fijar el contrato formal de la bitácora, tanto hacia el resto del motor como hacia la superposición visual. En términos prácticos, <a href="#cid-07">CID-07</a> es la definición estructural de cómo existe la bitácora CID por dentro y qué operaciones públicas ofrece.
+
+### Índice interno de bloques
+
+* <a href="#cid-07-01">CID-07-01</a>
+* <a href="#cid-07-02">CID-07-02</a>
+* <a href="#cid-07-03">CID-07-03</a>
+* <a href="#cid-07-04">CID-07-04</a>
+* <a href="#cid-07-05">CID-07-05</a>
+* <a href="#cid-07-06">CID-07-06</a>
+* <a href="#cid-07-07">CID-07-07</a>
+* <a href="#cid-07-08">CID-07-08</a>
+* <a href="#cid-07-09">CID-07-09</a>
+* <a href="#cid-07-10">CID-07-10</a>
+* <a href="#cid-07-11">CID-07-11</a>
+* <a href="#cid-07-12">CID-07-12</a>
+* <a href="#cid-07-13">CID-07-13</a>
+* <a href="#cid-07-14">CID-07-14</a>
+* <a href="#cid-07-15">CID-07-15</a>
+* <a href="#cid-07-16">CID-07-16</a>
+* <a href="#cid-07-17">CID-07-17</a>
+* <a href="#cid-07-18">CID-07-18</a>
+* <a href="#cid-07-19">CID-07-19</a>
+* <a href="#cid-07-20">CID-07-20</a>
+* <a href="#cid-07-21">CID-07-21</a>
+* <a href="#cid-07-22">CID-07-22</a>
+* <a href="#cid-07-23">CID-07-23</a>
+* <a href="#cid-07-24">CID-07-24</a>
+* <a href="#cid-07-25">CID-07-25</a>
+* <a href="#cid-07-26">CID-07-26</a>
+* <a href="#cid-07-27">CID-07-27</a>
+* <a href="#cid-07-28">CID-07-28</a>
+* <a href="#cid-07-29">CID-07-29</a>
+
+---
+
+### <a id="cid-07-01"></a>CID-07-01
+
+**Qué hace:**  
+Evita inclusiones múltiples de la interfaz pública de la bitácora CID.
+
+**Cómo funciona:**  
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Esto previene redefiniciones de tipos, estructuras y la propia clase `BitacoraCID`.
+
+**Pseudocódigo:**  
+```text
+marcar esta cabecera para inclusión única
+````
+
+**Relaciones:**
+
+* Protege toda la interfaz declarada en <a href="#cid-07">CID-07</a>.
+* Afecta indirectamente a <a href="#cid-07-04">CID-07-04</a> hasta <a href="#cid-07-29">CID-07-29</a>.
+
+---
+
+### <a id="cid-07-02"></a>CID-07-02
+
+**Qué hace:**
+Incluye los tipos base del sistema usados por la sincronización interna de la bitácora.
+
+**Cómo funciona:**
+Importa `windows.h`, que aporta tipos y utilidades como `CRITICAL_SECTION`, necesarios para declarar el mecanismo de sincronización interna de la clase.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-07-26">CID-07-26</a>.
+* Se apoya en <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/bitacora_cid.h"><code>bitacora_cid.h</code></a> como cabecera base del módulo.
+
+---
+
+### <a id="cid-07-03"></a>CID-07-03
+
+**Qué hace:**
+Incluye los tipos de texto y contenedores usados por la interfaz lógica y visual de la bitácora.
+
+**Cómo funciona:**
+Importa `std::wstring` y `std::vector`, que se usan para definir tokens visuales, líneas visuales, entradas lógicas, estados completos y múltiples métodos públicos de la bitácora.
+
+**Pseudocódigo:**
+
+```text
+incluir soporte de cadenas
+incluir soporte de vectores
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-07-05">CID-07-05</a> hasta <a href="#cid-07-29">CID-07-29</a>.
+
+---
+
+### <a id="cid-07-04"></a>CID-07-04
+
+**Qué hace:**
+Define los tipos de tokens visuales que pueden aparecer en la representación de la bitácora.
+
+**Cómo funciona:**
+Declara una enumeración con dos valores posibles: `Pieza` y `Modificador`. Esta clasificación permite distinguir visualmente entre contenido normal asentable y marcas de modificación como `MOD.`.
+
+**Pseudocódigo:**
+
+```text
+definir tipo visual Pieza
+definir tipo visual Modificador
+```
+
+**Relaciones:**
+
+* Es usado por <a href="#cid-07-05">CID-07-05</a>.
+* Se implementa visualmente en <a href="#cid-06-43">CID-06-43</a> y <a href="#cid-06-44">CID-06-44</a>.
+
+---
+
+### <a id="cid-07-05"></a>CID-07-05
+
+**Qué hace:**
+Define un token visual individual compuesto por tipo y texto mostrado en pantalla.
+
+**Cómo funciona:**
+Declara una estructura simple con dos campos: el tipo visual del token y el texto que debe mostrarse. Cada elemento visual de la línea actual o del historial cerrado se representa mediante esta unidad.
+
+**Pseudocódigo:**
+
+```text
+crear token visual
+guardar tipo
+guardar texto mostrado
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-04">CID-07-04</a>.
+* Se agrupa en <a href="#cid-07-06">CID-07-06</a>.
+* Se manipula desde <a href="#cid-06-43">CID-06-43</a>, <a href="#cid-06-44">CID-06-44</a> y <a href="#cid-06-45">CID-06-45</a>.
+
+---
+
+### <a id="cid-07-06"></a>CID-07-06
+
+**Qué hace:**
+Define una línea visual como secuencia ordenada de tokens mostrables.
+
+**Cómo funciona:**
+Declara una estructura que contiene un vector de `TokenVisualCID`. Con ello, la bitácora puede representar una línea abierta o una línea cerrada como una secuencia visual ordenada.
+
+**Pseudocódigo:**
+
+```text
+crear línea visual
+guardar lista ordenada de tokens
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-05">CID-07-05</a>.
+* Se integra en <a href="#cid-07-07">CID-07-07</a> y <a href="#cid-07-28">CID-07-28</a>.
+* Se compara desde <a href="#cid-06-08">CID-06-08</a>.
+
+---
+
+### <a id="cid-07-07"></a>CID-07-07
+
+**Qué hace:**
+Define el estado visual completo de la bitácora con historial cerrado y línea actual abierta.
+
+**Cómo funciona:**
+Declara una estructura que contiene un historial de líneas cerradas y la línea actual viva. Esta es la forma en que la bitácora expone su estado visual completo a la superposición.
+
+**Pseudocódigo:**
+
+```text
+crear estado visual completo
+guardar líneas cerradas
+guardar línea actual
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-06">CID-07-06</a>.
+* Se devuelve desde <a href="#cid-07-19">CID-07-19</a>.
+* Se construye en <a href="#cid-06-56">CID-06-56</a>.
+
+---
+
+### <a id="cid-07-08"></a>CID-07-08
+
+**Qué hace:**
+Declara la clase que gestiona el estado lógico, visual y reaperturas de la bitácora CID.
+
+**Cómo funciona:**
+Introduce la clase `BitacoraCID` y delimita sus zonas pública y privada. A partir de esta declaración se organiza toda la interfaz de la bitácora y todo su estado interno.
+
+**Pseudocódigo:**
+
+```text
+declarar clase BitacoraCID
+separar interfaz pública y estado privado
+```
+
+**Relaciones:**
+
+* Agrupa <a href="#cid-07-09">CID-07-09</a> hasta <a href="#cid-07-29">CID-07-29</a>.
+* Se implementa en <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-07-09"></a>CID-07-09
+
+**Qué hace:**
+Declara la construcción y destrucción segura de la bitácora con sincronización interna.
+
+**Cómo funciona:**
+Expone el constructor y el destructor de la clase. Estas operaciones inicializan y liberan el mecanismo de sincronización del objeto.
+
+**Pseudocódigo:**
+
+```text
+declarar constructor de bitácora
+declarar destructor de bitácora
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-03">CID-06-03</a> y <a href="#cid-06-04">CID-06-04</a>.
+
+---
+
+### <a id="cid-07-10"></a>CID-07-10
+
+**Qué hace:**
+Declara la configuración de límites para entradas lógicas y líneas visuales.
+
+**Cómo funciona:**
+Expone dos métodos públicos que permiten fijar el máximo de entradas lógicas pendientes y el máximo de líneas visuales cerradas conservadas.
+
+**Pseudocódigo:**
+
+```text
+declarar configuración de máximo lógico
+declarar configuración de máximo visual
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-14">CID-06-14</a> y <a href="#cid-06-15">CID-06-15</a>.
+* Es usado desde <a href="#cid-01-25">CID-01-25</a>.
+
+---
+
+### <a id="cid-07-11"></a>CID-07-11
+
+**Qué hace:**
+Declara la limpieza total o parcial del estado lógico y visual de la bitácora.
+
+**Cómo funciona:**
+Expone tres métodos públicos: limpieza completa, limpieza solo lógica y limpieza solo visual. Esto permite reiniciar distintos planos de estado según el contexto.
+
+**Pseudocódigo:**
+
+```text
+declarar limpieza total
+declarar limpieza lógica parcial
+declarar limpieza visual parcial
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-16">CID-06-16</a>, <a href="#cid-06-17">CID-06-17</a> y <a href="#cid-06-18">CID-06-18</a>.
+
+---
+
+### <a id="cid-07-12"></a>CID-07-12
+
+**Qué hace:**
+Declara las operaciones de consulta y anotación del estado lógico pendiente.
+
+**Cómo funciona:**
+Expone el tamaño lógico, la consulta de pendientes y la anotación de una nueva pieza lógica con su número tildal asociado.
+
+**Pseudocódigo:**
+
+```text
+declarar consulta de tamaño lógico
+declarar consulta de pendientes
+declarar anotación de nueva pieza lógica
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-19">CID-06-19</a>, <a href="#cid-06-20">CID-06-20</a> y <a href="#cid-06-21">CID-06-21</a>.
+* Es usado desde <a href="#cid-04-26">CID-04-26</a>, <a href="#cid-04-52">CID-04-52</a> y <a href="#cid-04-60">CID-04-60</a>.
+
+---
+
+### <a id="cid-07-13"></a>CID-07-13
+
+**Qué hace:**
+Declara la aplicación de tilde y del modificador D10 sobre la última entrada lógica.
+
+**Cómo funciona:**
+Expone dos operaciones públicas de transformación sobre la última pieza pendiente: una para aplicar tilde normal y otra para aplicar el modificador D10 con sus reglas oficiales.
+
+**Pseudocódigo:**
+
+```text
+declarar aplicación de tilde
+declarar aplicación de modificador D10
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-29">CID-06-29</a> y <a href="#cid-06-35">CID-06-35</a>.
+* D10 se usa desde <a href="#cid-04-27">CID-04-27</a> dentro de <a href="#cid-04-25">CID-04-25</a>.
+
+---
+
+### <a id="cid-07-14"></a>CID-07-14
+
+**Qué hace:**
+Declara el borrado de la última entrada completa junto a modificadores asociados.
+
+**Cómo funciona:**
+Expone una operación pública que elimina la última pieza lógica y recorta también la parte visual y modificadora que dependa de ella.
+
+**Pseudocódigo:**
+
+```text
+declarar borrado de última entrada completa
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-24">CID-06-24</a>.
+
+---
+
+### <a id="cid-07-15"></a>CID-07-15
+
+**Qué hace:**
+Declara el borrado o reversión de la última operación pendiente manteniendo la sincronía visual.
+
+**Cómo funciona:**
+Expone una operación pública de deshacer fino, capaz de revertir un modificador o eliminar una pieza según cuál fuera la última operación registrada.
+
+**Pseudocódigo:**
+
+```text
+declarar deshacer de última operación pendiente
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-25">CID-06-25</a>.
+
+---
+
+### <a id="cid-07-16"></a>CID-07-16
+
+**Qué hace:**
+Declara la consulta, reemplazo y copia del contenido lógico pendiente de la bitácora.
+
+**Cómo funciona:**
+Expone métodos para obtener la última entrada, reemplazarla condicionalmente y devolver una copia plana del contenido lógico pendiente.
+
+**Pseudocódigo:**
+
+```text
+declarar obtención de última entrada
+declarar reemplazo condicional de última entrada
+declarar copia lógica completa
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-22">CID-06-22</a>, <a href="#cid-06-23">CID-06-23</a> y <a href="#cid-06-28">CID-06-28</a>.
+
+---
+
+### <a id="cid-07-17"></a>CID-07-17
+
+**Qué hace:**
+Declara la anotación y borrado de tokens del estado visual de la línea actual.
+
+**Cómo funciona:**
+Expone operaciones visuales puras: añadir una pieza visual, añadir un modificador visual y borrar el último token visual de la línea actual.
+
+**Pseudocódigo:**
+
+```text
+declarar anotación de token visual de pieza
+declarar anotación de token visual de modificador
+declarar borrado de último token visual
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-43">CID-06-43</a>, <a href="#cid-06-44">CID-06-44</a> y <a href="#cid-06-45">CID-06-45</a>.
+* Es usado desde <a href="#cid-04-29">CID-04-29</a> y <a href="#cid-04-52">CID-04-52</a>.
+
+---
+
+### <a id="cid-07-18"></a>CID-07-18
+
+**Qué hace:**
+Declara el cierre por asentado y la posible reapertura de la última línea asentada.
+
+**Cómo funciona:**
+Expone dos operaciones públicas que permiten cerrar la línea viva actual como línea asentada y, más tarde, reabrirla si todavía no hay contenido nuevo activo.
+
+**Pseudocódigo:**
+
+```text
+declarar cierre de línea por asentado
+declarar reapertura de última línea asentada
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-46">CID-06-46</a> y <a href="#cid-06-50">CID-06-50</a>.
+
+---
+
+### <a id="cid-07-19"></a>CID-07-19
+
+**Qué hace:**
+Declara la obtención del estado visual completo expuesto hacia la superposición.
+
+**Cómo funciona:**
+Expone el método que construye y devuelve un `EstadoVisualBitacoraCID`, con las líneas cerradas y la línea actual.
+
+**Pseudocódigo:**
+
+```text
+declarar obtención de estado visual completo
+```
+
+**Relaciones:**
+
+* Usa el tipo definido en <a href="#cid-07-07">CID-07-07</a>.
+* Se implementa en <a href="#cid-06-56">CID-06-56</a>.
+* Es usado desde <a href="#cid-01-26">CID-01-26</a>, <a href="#cid-04-23">CID-04-23</a> y <a href="#cid-04-30">CID-04-30</a>.
+
+---
+
+### <a id="cid-07-20"></a>CID-07-20
+
+**Qué hace:**
+Define la estructura interna de una entrada lógica con texto, número tildal y estado de tilde.
+
+**Cómo funciona:**
+Declara una estructura privada que representa una pieza lógica viva de la bitácora. Guarda su texto, su número ordinal de tilde y si la tilde ya fue aplicada o no.
+
+**Pseudocódigo:**
+
+```text
+crear entrada lógica interna
+guardar texto
+guardar número tildal
+guardar bandera de tilde aplicada
+```
+
+**Relaciones:**
+
+* Es usada por <a href="#cid-07-21">CID-07-21</a>, <a href="#cid-07-23">CID-07-23</a>, <a href="#cid-07-25">CID-07-25</a>, <a href="#cid-07-27">CID-07-27</a> y <a href="#cid-07-29">CID-07-29</a>.
+* Se implementa y manipula en gran parte de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-07-21"></a>CID-07-21
+
+**Qué hace:**
+Define la estructura interna de una operación pendiente para piezas y modificadores reversibles.
+
+**Cómo funciona:**
+Declara una estructura privada que representa una operación deshacible. Puede ser una pieza o un modificador y puede contener un snapshot previo para restaurar el estado anterior.
+
+**Pseudocódigo:**
+
+```text
+crear operación pendiente interna
+guardar tipo de operación
+guardar datos de reversión si existen
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-20">CID-07-20</a>.
+* Contiene internamente <a href="#cid-07-22">CID-07-22</a> y <a href="#cid-07-23">CID-07-23</a>.
+* Se usa en <a href="#cid-07-27">CID-07-27</a> y <a href="#cid-07-29">CID-07-29</a>.
+
+---
+
+### <a id="cid-07-22"></a>CID-07-22
+
+**Qué hace:**
+Define los tipos internos de operación pendiente manejados por la bitácora.
+
+**Cómo funciona:**
+Declara una enumeración privada con dos variantes: `Pieza` y `Modificador`. Esto permite distinguir entre operaciones normales de inserción y operaciones reversibles sobre una entrada ya existente.
+
+**Pseudocódigo:**
+
+```text
+definir operación pendiente de tipo pieza
+definir operación pendiente de tipo modificador
+```
+
+**Relaciones:**
+
+* Forma parte de <a href="#cid-07-21">CID-07-21</a>.
+* Se usa en <a href="#cid-06-10">CID-06-10</a>, <a href="#cid-06-11">CID-06-11</a>, <a href="#cid-06-25">CID-06-25</a> y <a href="#cid-06-21">CID-06-21</a>.
+
+---
+
+### <a id="cid-07-23"></a>CID-07-23
+
+**Qué hace:**
+Conserva el snapshot previo usado para deshacer operaciones modificadoras.
+
+**Cómo funciona:**
+Añade a la operación pendiente una bandera que indica si existe snapshot previo y una copia completa de la entrada anterior. Esto es lo que permite restaurar el valor previo al deshacer un modificador.
+
+**Pseudocódigo:**
+
+```text
+guardar si existe snapshot previo
+guardar copia de la entrada anterior
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-20">CID-07-20</a>.
+* Forma parte de <a href="#cid-07-21">CID-07-21</a>.
+* Se rellena desde <a href="#cid-06-10">CID-06-10</a> y se consume en <a href="#cid-06-26">CID-06-26</a>.
+
+---
+
+### <a id="cid-07-24"></a>CID-07-24
+
+**Qué hace:**
+Declara helpers internos para tildado y comparación completa de líneas visuales.
+
+**Cómo funciona:**
+Expone como métodos privados estáticos dos utilidades internas: una para aplicar tildes según posición vocálica y otra para comparar líneas visuales completas.
+
+**Pseudocódigo:**
+
+```text
+declarar helper de tilde por número
+declarar helper de comparación de líneas visuales
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-07">CID-06-07</a> y <a href="#cid-06-08">CID-06-08</a>.
+
+---
+
+### <a id="cid-07-25"></a>CID-07-25
+
+**Qué hace:**
+Declara helpers internos sin lock para recorte visual y registro de operaciones modificadoras.
+
+**Cómo funciona:**
+Expone tres utilidades privadas que deben ejecutarse con el lock ya tomado: limitar líneas visuales, registrar un modificador con snapshot y recortar operación y tokens asociados a la última entrada.
+
+**Pseudocódigo:**
+
+```text
+declarar helper de recorte visual sin lock
+declarar helper de anotación modificadora sin lock
+declarar helper de recorte lógico-visual sin lock
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-06-09">CID-06-09</a>, <a href="#cid-06-10">CID-06-10</a> y <a href="#cid-06-11">CID-06-11</a>.
+
+---
+
+### <a id="cid-07-26"></a>CID-07-26
+
+**Qué hace:**
+Define el estado interno de sincronización de acceso concurrente a la bitácora.
+
+**Cómo funciona:**
+Declara una sección crítica mutable y una bandera que indica si esta fue inicializada. Casi todos los métodos públicos de la bitácora dependen de este mecanismo para operar de forma segura.
+
+**Pseudocódigo:**
+
+```text
+guardar sección crítica interna
+guardar bandera de sincronización iniciada
+```
+
+**Relaciones:**
+
+* Se inicializa en <a href="#cid-06-03">CID-06-03</a>.
+* Se libera en <a href="#cid-06-04">CID-06-04</a>.
+* Protege prácticamente toda la implementación de <a href="#cid-06">CID-06</a>.
+
+---
+
+### <a id="cid-07-27"></a>CID-07-27
+
+**Qué hace:**
+Define el estado lógico pendiente de la línea viva con límite máximo y operaciones deshacibles.
+
+**Cómo funciona:**
+Declara el máximo de entradas lógicas, el vector de entradas vivas y el vector de operaciones pendientes que permiten deshacer piezas y modificadores.
+
+**Pseudocódigo:**
+
+```text
+guardar máximo lógico
+guardar lista de entradas pendientes
+guardar lista de operaciones pendientes
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-20">CID-07-20</a> y <a href="#cid-07-21">CID-07-21</a>.
+* Se manipula en <a href="#cid-06-14">CID-06-14</a>, <a href="#cid-06-16">CID-06-16</a>, <a href="#cid-06-17">CID-06-17</a>, <a href="#cid-06-21">CID-06-21</a>, <a href="#cid-06-24">CID-06-24</a>, <a href="#cid-06-25">CID-06-25</a>, <a href="#cid-06-29">CID-06-29</a> y <a href="#cid-06-35">CID-06-35</a>.
+
+---
+
+### <a id="cid-07-28"></a>CID-07-28
+
+**Qué hace:**
+Define el estado visual con historial de líneas cerradas y línea actual abierta.
+
+**Cómo funciona:**
+Declara el máximo visual, el vector de líneas cerradas y la línea actual viva. Este es el núcleo del plano visual de la bitácora.
+
+**Pseudocódigo:**
+
+```text
+guardar máximo visual
+guardar historial de líneas cerradas
+guardar línea actual abierta
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-06">CID-07-06</a>.
+* Se manipula en <a href="#cid-06-09">CID-06-09</a>, <a href="#cid-06-15">CID-06-15</a>, <a href="#cid-06-18">CID-06-18</a>, <a href="#cid-06-43">CID-06-43</a>, <a href="#cid-06-44">CID-06-44</a>, <a href="#cid-06-45">CID-06-45</a>, <a href="#cid-06-46">CID-06-46</a>, <a href="#cid-06-48">CID-06-48</a> y <a href="#cid-06-56">CID-06-56</a>.
+
+---
+
+### <a id="cid-07-29"></a>CID-07-29
+
+**Qué hace:**
+Define el snapshot de la última línea asentada para permitir su reapertura posterior.
+
+**Cómo funciona:**
+Declara una bandera que indica si existe una línea reabrible y tres snapshots: uno visual, uno lógico y uno de operaciones. Este bloque es la base de la funcionalidad de reapertura de la última línea asentada.
+
+**Pseudocódigo:**
+
+```text
+guardar bandera de snapshot reabrible
+guardar snapshot visual de última línea
+guardar snapshot lógico de última línea
+guardar snapshot de operaciones de última línea
+```
+
+**Relaciones:**
+
+* Usa <a href="#cid-07-06">CID-07-06</a>, <a href="#cid-07-20">CID-07-20</a> y <a href="#cid-07-21">CID-07-21</a>.
+* Se rellena en <a href="#cid-06-47">CID-06-47</a>.
+* Se consume en <a href="#cid-06-50">CID-06-50</a> hasta <a href="#cid-06-55">CID-06-55</a>.
+
+
+
