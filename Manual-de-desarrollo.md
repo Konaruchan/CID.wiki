@@ -2369,3 +2369,149 @@ escribir log del modo fijado
 * Usa <a href="#cid-02-04">CID-02-04</a>, <a href="#cid-02-19">CID-02-19</a> y <a href="#cid-02-06">CID-02-06</a>.
 * Expone una operación pública complementaria a <a href="#cid-02-47">CID-02-47</a>.
 
+
+## CID-03
+
+La referencia <a href="#cid-03">CID-03</a> corresponde al archivo <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a>. Este archivo define la interfaz pública del módulo de captura de teclado CID. Su responsabilidad es exponer al resto del proyecto las funciones necesarias para iniciar y detener el hook global, registrar el callback de eventos filtrados y consultar o modificar el modo operativo del teclado.
+
+Dentro de <a href="#cid-03">CID-03</a> no hay lógica de ejecución como tal. Su función es fijar el contrato público que implementa <a href="#cid-02">CID-02</a>, manteniendo separada la declaración de la interfaz y la implementación del comportamiento. En términos prácticos, <a href="#cid-03">CID-03</a> es la puerta de entrada formal al módulo de teclado CID desde el resto del motor.
+
+### Índice interno de bloques
+
+* <a href="#cid-03-01">CID-03-01</a>
+* <a href="#cid-03-02">CID-03-02</a>
+* <a href="#cid-03-03">CID-03-03</a>
+* <a href="#cid-03-04">CID-03-04</a>
+* <a href="#cid-03-05">CID-03-05</a>
+* <a href="#cid-03-06">CID-03-06</a>
+
+---
+
+### <a id="cid-03-01"></a>CID-03-01
+
+**Qué hace:**  
+Evita inclusiones múltiples de la interfaz pública del módulo de teclado CID.
+
+**Cómo funciona:**  
+Usa `#pragma once` para indicar al compilador que esta cabecera solo debe procesarse una vez por unidad de traducción. Esto previene redefiniciones y conflictos cuando el archivo es incluido desde varios puntos del proyecto.
+
+**Pseudocódigo:**  
+```text
+marcar esta cabecera para inclusión única
+````
+
+**Relaciones:**
+
+* Protege toda la interfaz declarada en <a href="#cid-03">CID-03</a>.
+* Afecta indirectamente a <a href="#cid-03-03">CID-03-03</a>, <a href="#cid-03-04">CID-03-04</a>, <a href="#cid-03-05">CID-03-05</a> y <a href="#cid-03-06">CID-03-06</a>.
+
+---
+
+### <a id="cid-03-02"></a>CID-03-02
+
+**Qué hace:**
+Incluye los tipos base de Windows usados por la interfaz del módulo.
+
+**Cómo funciona:**
+Importa `windows.h`, que aporta definiciones como `DWORD`, necesarias para declarar correctamente el tipo de callback y las funciones públicas del módulo.
+
+**Pseudocódigo:**
+
+```text
+incluir tipos base de Windows
+```
+
+**Relaciones:**
+
+* Da soporte a <a href="#cid-03-03">CID-03-03</a>.
+* Se apoya en <a href="https://github.com/Konaruchan/CID/tree/main/Motor_CID/teclado_cid.h"><code>teclado_cid.h</code></a> como cabecera base del módulo.
+
+---
+
+### <a id="cid-03-03"></a>CID-03-03
+
+**Qué hace:**
+Define el tipo de callback que recibirá eventos filtrados de teclas CID.
+
+**Cómo funciona:**
+Declara un puntero a función llamado `CallbackTeclaCID`. Este callback recibe la virtual key, el scan code y el estado de pulsación, y se usa para que el módulo de captura pueda reenviar eventos ya filtrados a otra parte del sistema.
+
+**Pseudocódigo:**
+
+```text
+definir tipo de función callback
+recibe virtual key, scan code y estado de pulsación
+```
+
+**Relaciones:**
+
+* Usa los tipos disponibles gracias a <a href="#cid-03-02">CID-03-02</a>.
+* Es consumido por <a href="#cid-03-05">CID-03-05</a>.
+* Se implementa realmente en <a href="#cid-02-45">CID-02-45</a> y se usa en <a href="#cid-02-33">CID-02-33</a>.
+
+---
+
+### <a id="cid-03-04"></a>CID-03-04
+
+**Qué hace:**
+Declara las funciones públicas de arranque y parada del hook global de teclado del sistema CID.
+
+**Cómo funciona:**
+Expone dos funciones: una para iniciar la captura global de teclado y otra para detenerla. Estas declaraciones permiten que otros módulos arranquen o apaguen el subsistema sin depender de su implementación interna.
+
+**Pseudocódigo:**
+
+```text
+declarar función para iniciar teclado CID
+declarar función para detener teclado CID
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-02-36">CID-02-36</a> y <a href="#cid-02-42">CID-02-42</a>.
+* Es usado desde <a href="#cid-01-11">CID-01-11</a>, <a href="#cid-01-35">CID-01-35</a> y <a href="#cid-01-42">CID-01-42</a>.
+
+---
+
+### <a id="cid-03-05"></a>CID-03-05
+
+**Qué hace:**
+Declara la función que registra el callback receptor de eventos del teclado CID.
+
+**Cómo funciona:**
+Expone una operación pública que permite al resto del sistema entregar al módulo una función callback compatible con `CallbackTeclaCID`. A partir de ese registro, el módulo podrá reenviar los eventos filtrados al consumidor correspondiente.
+
+**Pseudocódigo:**
+
+```text
+declarar función para registrar callback de teclado CID
+```
+
+**Relaciones:**
+
+* Usa el tipo definido en <a href="#cid-03-03">CID-03-03</a>.
+* Se implementa en <a href="#cid-02-45">CID-02-45</a>.
+* Es usado desde <a href="#cid-01-34">CID-01-34</a>.
+
+---
+
+### <a id="cid-03-06"></a>CID-03-06
+
+**Qué hace:**
+Declara la consulta y la modificación del modo operativo entre CID y QWERTY.
+
+**Cómo funciona:**
+Expone tres funciones públicas: una para consultar el modo actual, otra para alternarlo y otra para fijarlo explícitamente. Estas declaraciones permiten que otros módulos sincronicen la lógica del sistema con el estado actual del teclado.
+
+**Pseudocódigo:**
+
+```text
+declarar función para consultar modo actual
+declarar función para alternar modo
+declarar función para fijar modo explícito
+```
+
+**Relaciones:**
+
+* Se implementa en <a href="#cid-02-46">CID-02-46</a>, <a href="#cid-02-47">CID-02-47</a> y <a href="#cid-02-48">CID-02-48</a>.
+* Es usado desde <a href="#cid-01-18">CID-01-18</a> y <a href="#cid-01-40">CID-01-40</a>.
