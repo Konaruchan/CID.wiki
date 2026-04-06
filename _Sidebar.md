@@ -6,6 +6,8 @@
 
 **[Manual de información legal y de interés general](Manual-de-informacion-legal-y-de-interes-general)**
 
+---
+
 Wiki actualizada para la versión 0.1a. Más orden, menos sufrimiento.
 
 Si encuentras errores, detalles confusos o cosas que puedan explicarse mejor, agradecemos mucho que lo señales.
