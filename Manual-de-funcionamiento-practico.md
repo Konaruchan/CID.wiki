@@ -56,13 +56,15 @@ Al ejecutar el programa por primera vez, se abrirá una ventana de configuració
 
 Por ello, en esta sección no se describirá dicha ventana desde su redacción concreta o sus etiquetas temporales, sino desde su función general. En esencia, se trata de un **asistente de configuración inicial** destinado a preparar el motor para su utilización práctica.
 
-`x64/
+## Estructura esperada de las carpetas
+
+x64/
 ├── Motor_CID.exe
 ├── keyboard-layout.json
 └── Diccionarios/
-    └── cid0.cid`
-`x86/
+    └── cid0.cid
+x86/
 ├── Motor_CID.exe
 ├── keyboard-layout.json
 └── Diccionarios/
-   └── cid0.cid`
+   └── cid0.cid
