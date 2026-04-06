@@ -41,3 +41,17 @@ Como se ha indicado en la sección anterior, **CID** debe entenderse en primer l
 El motor CID constituye, por tanto, la implementación que hace posible el funcionamiento efectivo del sistema sobre hardware convencional. Gracias a él, CID deja de ser una formulación abstracta y pasa a convertirse en una herramienta de escritura utilizable en condiciones reales.
 
 Si bien su desarrollo no puede considerarse concluido, su estado actual resulta ya suficiente para permitir un uso funcional del sistema en tareas reales de escritura. A continuación se describirán los aspectos más básicos de su utilización y de su comportamiento práctico general.
+
+### Obtención y contenido básico de una versión beta
+
+Para utilizar cualquiera de las versiones beta de **CID**, es necesario dirigirse al apartado de *releases* del repositorio. En él podrán encontrarse una o varias versiones beta, según la fecha en que se consulte esta documentación. No obstante, todas ellas comparten una estructura general semejante.
+
+Cada *release* incluye normalmente una breve descripción del contenido de la versión, así como un pequeño registro de cambios o de elementos incorporados. Junto a ello, suelen ofrecerse dos archivos comprimidos en formato `.zip`, correspondientes a dos arquitecturas distintas: **x64**, destinada a ordenadores de 64 bits, que constituyen la mayoría de los equipos actuales, y **x86**, destinada a sistemas de 32 bits, hoy ya considerablemente más antiguos.
+
+Una vez descargado el archivo `.zip` correspondiente y descomprimido con la herramienta de compresión elegida por el usuario, se obtendrá una carpeta asociada a la arquitectura seleccionada. En su interior se encuentran los archivos básicos del programa.
+
+Entre ellos, interesan especialmente tres elementos. El primero es el archivo ejecutable del motor, es decir, el archivo `.exe` que permite iniciar el programa. El segundo es la carpeta **Diccionarios**, dentro de la cual se encuentra al menos el archivo `cid0.cid`, necesario para el funcionamiento base del sistema. El tercero es el archivo `keyboard-layout.json`, que no debe ser eliminado ni modificado si se desea conservar el funcionamiento correcto del programa, pues contiene los datos utilizados para la representación interna del teclado.
+
+Al ejecutar el programa por primera vez, se abrirá una ventana de configuración inicial correspondiente al motor CID. En versiones tempranas de esta herramienta todavía pueden encontrarse diversos anglicismos en dicha interfaz. Esto no debe interpretarse como una decisión terminológica definitiva, sino como una consecuencia provisional del estado actual del desarrollo. Tal como se ha indicado anteriormente, CID procura reducir en lo posible el uso innecesario de anglicismos, por lo que esta parte del programa permanece sujeta a cambios futuros.
+
+Por ello, en esta sección no se describirá dicha ventana desde su redacción concreta o sus etiquetas temporales, sino desde su función general. En esencia, se trata de un **asistente de configuración inicial** destinado a preparar el motor para su utilización práctica.
