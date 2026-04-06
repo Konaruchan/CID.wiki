@@ -176,4 +176,42 @@ Todo esto no suele ser especialmente relevante para el uso cotidiano del program
 
 Asimismo, el hecho de que este archivo se encuentre dentro de una carpeta denominada **Diccionarios** sugiere una organización pensada para admitir, al menos potencialmente, más paquetes o variantes en el futuro. Por el momento, sin embargo, `cid0.cid` debe entenderse como el paquete base con el que parte actualmente el sistema y como el diccionario que se espera que tengan todos los usuarios nada más comenzar a utilizar el programa.
 
-Si se desea profundizar en esta parte interna del sistema, lo más adecuado es acudir al **manual de desarrollo**. Si, en cambio, se desea conocer mejor el contexto general del proyecto, el origen de muchas de las raíces, palabras y criterios utilizados en el diccionario, así como otras consideraciones complementarias de carácter no estrictamente técnico, conviene consultar el **Manual de información legal y de interés general**.
+Si se desea profundizar en esta parte interna del sistema, lo más adecuado es acudir al **manual de desarrollo**. Si, en cambio, se desea conocer mejor el contexto general del proyecto, el origen de muchas de las raíces, palabras y criterios utilizados en el diccionario, así como otras consideraciones complementarias de carácter no estrictamente técnico, conviene consultar el **Manual de información legal y de interés genera
+
+### Bitácora CID
+
+La **bitácora CID** es la pequeña superposición visual que aparece al escribir con el programa activado en modo CID.
+
+En su estado inicial, la bitácora muestra **cinco líneas vacías** y, debajo de ellas, un pequeño texto precedido por la palabra **Asentado:**. Tanto el contenido de dichas líneas como el texto inferior irán cambiando a medida que el usuario realice acciones dentro del sistema.
+
+La función principal de la bitácora consiste en mostrar con claridad qué se ha estado escribiendo mediante CID. Dado que la escritura en este sistema no se realiza letra por letra, sino mediante bloques de texto, lo habitual es que una sola palabra requiera entre uno y tres acordes, aproximadamente, para quedar construida. Por ello, mientras se está escribiendo una palabra, resulta necesario saber si los acordes pulsados son efectivamente los que se pretendían introducir.
+
+Es aquí donde interviene la bitácora. Su función es mostrar en tiempo real los acordes que el usuario va pulsando antes de que estos queden asentados en la caja de texto sobre la que se está escribiendo.
+
+Esto implica que cada **asentado** equivale, por norma general, a un bloque de texto ya confirmado y sin espacios internos, y que dicho asentado se inserta dentro de la escritura real como una unidad ya cerrada. A medida que el usuario continúa escribiendo, las líneas de la bitácora van formando una especie de historial visual que se rellena de abajo arriba y en el que se muestran, en orden, los acordes introducidos.
+
+El texto situado junto a **Asentado:** muestra exactamente aquello que acaba de asentarse de manera inmediata. No obstante, también puede reflejar cambios recientes relacionados con el modo de escritura activo, como la transición entre **modo CID** y **modo QWERTY**, cuestión que será explicada más adelante.
+
+En resumen, la bitácora CID no es más que una pequeña superposición visual destinada a asistir al usuario durante la escritura, permitiéndole comprobar qué está introduciendo en cada momento y aportando al sistema una capa de apoyo práctico y de identidad visual propia.
+
+### Modo CID, modo QWERTY y atajos del teclado
+
+A la fecha de escritura de esta documentación, el motor CID dispone únicamente de **dos atajos globales de teclado** destinados a su control básico. Ambos permiten interactuar con el programa sin necesidad de cerrar manualmente procesos ni reiniciar el sistema de escritura.
+
+#### Cerrar el programa
+
+Si se desea regresar al modo habitual de escritura sin necesidad de mantener el programa abierto en segundo plano, o si simplemente se quiere cerrar el motor por cualquier otra razón, puede hacerse mediante la combinación de teclas **Ctrl + Shift + F9**.
+
+Esta combinación cierra por completo el programa. Si posteriormente se desea volver a escribir mediante CID, será necesario ejecutar de nuevo el archivo `Motor_CID.exe`.
+
+#### Intercambiar entre modo CID y modo QWERTY
+
+Existen muchas situaciones en las que no resulta conveniente escribir directamente en modo CID. Esto puede ocurrir, por ejemplo, al introducir texto en otros idiomas, como inglés, o en contextos donde se requiere una escritura estrictamente carácter por carácter, como sucede con contraseñas, direcciones de correo electrónico, nombres de usuario, rutas, comandos u otras secuencias que exigen una precisión absoluta.
+
+Para estos casos, CID permite alternar temporalmente al sistema de escritura convencional sin necesidad de cerrar el motor. A esta modalidad se la denomina **modo QWERTY**.
+
+Al pulsar la combinación **Ctrl + Shift + F11**, el programa alterna automáticamente entre **modo CID** y **modo QWERTY**. Cuando entra en modo QWERTY, el usuario puede escribir de la forma habitual, utilizando el teclado como en cualquier otro contexto convencional.
+
+Durante este cambio, la superposición visual del sistema también se actualiza para reflejar el modo activo. De este modo, el usuario dispone de una indicación inmediata de que el motor CID continúa abierto, aun cuando en ese momento la escritura se esté realizando según la lógica tradicional de QWERTY.
+
+La función de esta indicación es principalmente práctica y recordatoria: no altera por sí misma la escritura, sino que informa visualmente del modo en que el motor se encuentra operando en ese instante.
