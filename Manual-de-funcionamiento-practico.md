@@ -212,6 +212,8 @@ Para estos casos, CID permite alternar temporalmente al sistema de escritura con
 
 Al pulsar la combinación **Ctrl + Shift + F11**, el programa alterna automáticamente entre **modo CID** y **modo QWERTY**. Cuando entra en modo QWERTY, el usuario puede escribir de la forma habitual, utilizando el teclado como en cualquier otro contexto convencional.
 
+Para regresar al **modo CID**, basta con repetir la misma combinación de teclas, es decir, **Ctrl + Shift + F11**.
+
 Durante este cambio, la superposición visual del sistema también se actualiza para reflejar el modo activo. De este modo, el usuario dispone de una indicación inmediata de que el motor CID continúa abierto, aun cuando en ese momento la escritura se esté realizando según la lógica tradicional de QWERTY.
 
 La función de esta indicación es principalmente práctica y recordatoria: no altera por sí misma la escritura, sino que informa visualmente del modo en que el motor se encuentra operando en ese instante.
