@@ -58,13 +58,18 @@ Por ello, en esta sección no se describirá dicha ventana desde su redacción c
 
 ### Estructura esperada de las carpetas
 
+```
 x64/
 ├── Motor_CID.exe
 ├── keyboard-layout.json
 └── Diccionarios/
     └── cid0.cid
+```
+
+```
 x86/
 ├── Motor_CID.exe
 ├── keyboard-layout.json
 └── Diccionarios/
    └── cid0.cid
+```
