@@ -56,7 +56,7 @@ Al ejecutar el programa por primera vez, se abrirá una ventana de configuració
 
 Por ello, en esta sección no se describirá dicha ventana desde su redacción concreta o sus etiquetas temporales, sino desde su función general. En esencia, se trata de un **asistente de configuración inicial** destinado a preparar el motor para su utilización práctica.
 
-## Estructura esperada de las carpetas
+### Estructura esperada de las carpetas
 
 x64/
 ├── Motor_CID.exe
