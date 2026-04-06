@@ -55,3 +55,14 @@ Entre ellos, interesan especialmente tres elementos. El primero es el archivo ej
 Al ejecutar el programa por primera vez, se abrirá una ventana de configuración inicial correspondiente al motor CID. En versiones tempranas de esta herramienta todavía pueden encontrarse diversos anglicismos en dicha interfaz. Esto no debe interpretarse como una decisión terminológica definitiva, sino como una consecuencia provisional del estado actual del desarrollo. Tal como se ha indicado anteriormente, CID procura reducir en lo posible el uso innecesario de anglicismos, por lo que esta parte del programa permanece sujeta a cambios futuros.
 
 Por ello, en esta sección no se describirá dicha ventana desde su redacción concreta o sus etiquetas temporales, sino desde su función general. En esencia, se trata de un **asistente de configuración inicial** destinado a preparar el motor para su utilización práctica.
+
+`x64/`
+`├── Motor_CID.exe`
+`├── keyboard-layout.json`
+`└── Diccionarios/`
+    `└── cid0.cid`
+`x86/`
+`├── Motor_CID.exe`
+`├── keyboard-layout.json`
+`└── Diccionarios/`
+    `└── cid0.cid`
