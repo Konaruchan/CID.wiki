@@ -176,7 +176,7 @@ Todo esto no suele ser especialmente relevante para el uso cotidiano del program
 
 Asimismo, el hecho de que este archivo se encuentre dentro de una carpeta denominada **Diccionarios** sugiere una organización pensada para admitir, al menos potencialmente, más paquetes o variantes en el futuro. Por el momento, sin embargo, `cid0.cid` debe entenderse como el paquete base con el que parte actualmente el sistema y como el diccionario que se espera que tengan todos los usuarios nada más comenzar a utilizar el programa.
 
-Si se desea profundizar en esta parte interna del sistema, lo más adecuado es acudir al **manual de desarrollo**. Si, en cambio, se desea conocer mejor el contexto general del proyecto, el origen de muchas de las raíces, palabras y criterios utilizados en el diccionario, así como otras consideraciones complementarias de carácter no estrictamente técnico, conviene consultar el **Manual de información legal y de interés genera
+Si se desea profundizar en esta parte interna del sistema, lo más adecuado es acudir al **Manual de desarrollo**. Si, en cambio, se desea conocer mejor el contexto general del proyecto, el origen de muchas de las raíces, palabras y criterios utilizados en el diccionario, así como otras consideraciones complementarias de carácter no estrictamente técnico, conviene consultar el **Manual de información legal y de interés general**
 
 ### Bitácora CID
 
