@@ -73,3 +73,107 @@ x86/
 └── Diccionarios/
    └── cid0.cid
 ```
+
+### Primer arranque de CID
+
+Al ejecutar el archivo `Motor_CID.exe` por primera vez, se abrirá de manera inmediata una ventana correspondiente al proceso de configuración inicial del programa. En su estado actual, dicha ventana aún utiliza el término *setup*, denominación provisional que previsiblemente será sustituida en versiones futuras por una forma más acorde con la terminología general del proyecto.
+
+El funcionamiento de esta fase inicial es relativamente simple. Su propósito consiste en asociar correctamente las teclas del sistema CID con sus equivalentes físicos en el teclado real del usuario. Para ello, basta con pulsar las teclas correspondientes en el orden indicado por la previsualización mostrada en pantalla.
+
+No obstante, antes de explicar con mayor detalle esta configuración, conviene definir primero qué debe entenderse aquí por **teclado CID**.
+
+#### El teclado CID
+
+Aunque **CID** se ejecuta físicamente sobre teclados convencionales, tales como los de disposición **QWERTY** y otras variantes semejantes, no utiliza la totalidad de sus teclas. En su lugar, el sistema emplea únicamente un subconjunto reducido del teclado físico, centrado en la zona media del mismo.
+
+De forma simplificada, puede decirse que **CID** utiliza las teclas centrales del teclado, dispuestas visualmente como una especie de trapecio invertido. Este núcleo principal está compuesto por **26 teclas**, a las que se añade la **barra espaciadora**, denominada dentro del sistema como **tecla CID**.
+
+A efectos funcionales, este teclado reducido se divide mentalmente en **tres regiones**: **izquierda**, **centro** y **derecha**. De esta organización procede precisamente la denominación del sistema, pues las tres zonas quedan asociadas a las iniciales **I**, **C** y **D**.
+
+La región izquierda contiene **10 teclas**, la región central contiene **6 teclas** y la región derecha contiene **10 teclas**. Cada una de estas teclas recibe una denominación propia según su posición dentro del conjunto. Así, las teclas izquierdas se nombran como **I1** hasta **I10**, las centrales como **C1** hasta **C6**, y las derechas como **D1** hasta **D10**.
+
+En las regiones laterales, la numeración sigue un criterio sencillo: se ordenan **de izquierda a derecha y de arriba abajo**. Por ejemplo, **I1** designa la tecla situada más a la izquierda de la fila superior de la región izquierda, mientras que **I10** designa la tecla situada más al centro de la fila inferior de esa misma región. Este mismo principio general se aplica también al resto de regiones, según su propia distribución.
+
+La finalidad de esta denominación no es meramente ornamental. Su función principal consiste en **separar mentalmente el uso CID del uso convencional del teclado**. Cuando una tecla se utiliza dentro del sistema, no interesa pensar en ella como la tecla *J*, *F* o cualquier otra letra impresa físicamente sobre el hardware, sino como una tecla con valor puramente posicional dentro del “teclado” propio de CID.
+
+Esto aporta varias ventajas. En primer lugar, evita depender innecesariamente de una distribución concreta, pues los nombres funcionales de las teclas no cambian aunque el teclado físico pertenezca a una disposición distinta. En segundo lugar, reduce la interferencia mental entre la escritura convencional y la escritura mediante acordes, favoreciendo que el usuario aprenda el sistema como una estructura propia y no como una deformación extraña de QWERTY.
+
+Por ello, el uso competente de **CID** exige acostumbrarse progresivamente a identificar las teclas por su **posición dentro del sistema** y no por la letra o símbolo que tengan impreso en el teclado físico.
+
+Los acordes de **CID** se expresan, por tanto, utilizando la denominación propia del **teclado CID**. En lugar de indicar que deben pulsarse al mismo tiempo teclas como *J*, *G* o *H*, el sistema las representa mediante sus equivalentes posicionales dentro de la nomenclatura interna, tales como **I1**, **I2**, **C3**, **D4** o cualquier otra combinación análoga.
+
+Aunque esta forma de nombrar las teclas puede resultar algo poco intuitiva durante las primeras fases del aprendizaje, a largo plazo favorece la separación mental entre el sistema CID y la escritura convencional basada en disposiciones como QWERTY. De este modo, el usuario deja de pensar en términos de letras impresas sobre el teclado físico y empieza a pensar en términos de posiciones funcionales dentro del sistema.
+
+En resumen, el **teclado CID** no es más que un subconjunto específico de teclas del teclado convencional, reinterpretado según una lógica propia y utilizado como base física para la escritura mediante acordes.
+
+#### Setup CID
+
+Ahora que ya se ha definido qué es el **teclado CID**, puede explicarse cómo se configura el teclado físico del usuario dentro del motor CID.
+
+Al iniciarse por primera vez, el programa muestra una ventana titulada **Setup CID**, acompañada de una breve instrucción. En el centro de dicha ventana aparece una representación visual del teclado CID, coloreada por regiones para distinguir con claridad las zonas izquierda, central y derecha. Sobre esta previsualización se muestran tanto los nombres funcionales de las teclas CID como una pequeña guía visual de su equivalencia aproximada dentro de una disposición convencional.
+
+Si el usuario emplea una disposición distinta de QWERTY, como podría ser **Dvorak** u otra menos habitual, conviene no guiarse por la letra impresa en cada tecla, sino por la forma general del subconjunto mostrado en pantalla. En tales casos, lo adecuado es identificar manualmente una sección de 26 teclas equivalente a la representada por la previsualización y asignarla conforme a la lógica del teclado CID.
+
+La configuración en sí no requiere más que seguir el orden indicado por el propio asistente. A medida que avanza el proceso, el programa va destacando visualmente cada tecla que debe pulsarse. De este modo, el usuario registra en orden las teclas **I1** hasta **I10**, después las teclas **C1** hasta **C6**, y finalmente las teclas **D1** hasta **D10**.
+
+Una vez completado este conjunto principal, el asistente solicita también una **tecla auxiliar**. Esta tecla cumple una función de apoyo en aquellos casos en los que el teclado físico del usuario, por limitaciones de hardware o de matriz, no sea capaz de registrar correctamente ciertos acordes que exigen varias teclas simultáneas junto con la **tecla CID**. En tales situaciones, determinados acordes podrán recurrir a la tecla auxiliar como sustituto operativo de la barra espaciadora dentro del sistema, permitiendo así conservar la escritura incluso en teclados con menor capacidad de pulsación simultánea.
+
+<p><strong>Nota:</strong> aunque CID puede funcionar sobre teclados convencionales, su uso resulta notablemente más fluido cuanto mayor sea la capacidad del hardware para registrar varias teclas al mismo tiempo. Los teclados con matrices muy limitadas, incapaces de procesar más de una o dos pulsaciones simultáneas sin conflicto, pueden presentar incompatibilidades parciales o incluso impedir un uso normal del sistema. Por ello, los teclados más adecuados para CID son aquellos que permiten registrar múltiples teclas simultáneamente con la mayor fiabilidad posible.</p>
+
+Una vez completada la asignación de todas las teclas, el asistente permite comprobar visualmente el resultado directamente sobre la previsualización del teclado CID.
+
+En esta fase se recomienda pulsar todas las teclas de forma individual, así como realizar diversas combinaciones simultáneas, con el fin de verificar que la correspondencia entre el teclado físico y la representación interna del sistema se ha establecido correctamente. Las teclas accionadas se resaltarán visualmente dentro de la previsualización, lo que permite comprobar si la respuesta del programa coincide con la configuración esperada.
+
+Si durante esta comprobación se detecta algún error, es posible corregirlo sin necesidad de reiniciar todo el proceso. Basta con hacer clic sobre la tecla problemática dentro de la previsualización y reasignarla pulsando la nueva tecla física que se desee vincular a esa posición.
+
+Una vez verificado que toda la configuración funciona de forma correcta, puede cerrarse el asistente y guardar los cambios. En su estado actual, ello puede hacerse mediante la tecla **Enter** o mediante la tecla **Escape**, lo que finaliza el proceso de configuración inicial.
+
+Tras ello, el programa generará un nuevo archivo en formato **JSON** dentro de la carpeta del motor. Dicho archivo, denominado `keyboard-calibration.json`, almacena los *scan codes* correspondientes al teclado físico del usuario y conserva la asignación realizada durante el proceso de configuración. Gracias a ello, el motor CID puede reconocer en usos posteriores la disposición concreta previamente establecida.
+
+Debe tenerse en cuenta, no obstante, que el uso de *scan codes* implica una dependencia directa del hardware configurado. Según el teclado empleado, un cambio físico de dispositivo puede no afectar en absoluto o alterar de manera significativa la validez de la configuración guardada. Por ello, si en algún momento se cambia de teclado o resulta necesario rehacer la disposición CID por cualquier otro motivo, las versiones actuales del motor no disponen todavía de un panel interno específico para reconfigurar estas teclas de forma posterior.
+
+En consecuencia, la solución actualmente prevista consiste en eliminar manualmente el archivo `keyboard-calibration.json` correspondiente a la calibración del teclado. Al no encontrar dicha configuración al iniciarse, el motor volverá a ejecutar el asistente **Setup CID**, permitiendo repetir desde el principio la asignación completa de teclas. Se trata de una limitación conocida del estado actual del proyecto y de un aspecto previsto para revisión en versiones futuras.
+
+Una vez concluido el proceso de configuración inicial, la ventana del asistente desaparecerá por completo. En el estado actual del proyecto, y a diferencia de otros programas contemporáneos, el motor CID no deja todavía una señal visual evidente de que se encuentra en ejecución. Esta limitación está prevista para revisión en versiones futuras.
+
+Por el momento, la forma más directa de comprobar que el motor se está ejecutando correctamente consiste en recurrir al **Administrador de tareas** y buscar en él el proceso correspondiente a `Motor_CID.exe`. No obstante, también es posible verificarlo de una manera más práctica mediante su uso real.
+
+Para ello, basta con abrir el **Bloc de notas** o cualquier otro programa que contenga una caja de texto editable y comenzar a escribir con el teclado. Si el motor CID se encuentra activo, la escritura no se comportará conforme al sistema QWERTY convencional. En su lugar, aparecerá automáticamente la **bitácora CID**, y en muchos casos lo primero que se mostrará será un acorde inválido o una combinación aparentemente aleatoria. Lejos de indicar un fallo, esto constituye una señal de que el motor se encuentra activo, ha detectado un contexto editable y está preparado para ser utilizado.
+
+Existe también una tercera forma, más directa, de comprobar si el motor se encuentra en ejecución. Si se intenta abrir de nuevo el archivo `Motor_CID.exe` mientras ya existe una instancia activa del programa, el motor rechazará su propia ejecución por segunda vez y mostrará un mensaje indicando con claridad que ya se encuentra en funcionamiento.
+
+Este comportamiento no constituye un error, sino una medida deliberada destinada a impedir la ejecución simultánea de múltiples instancias del motor CID.
+
+Por supuesto, una vez que el archivo `keyboard-calibration.json` ha sido configurado correctamente, las ejecuciones posteriores de `Motor_CID.exe` no mostrarán ninguna ceremonia de inicio, ventana de bienvenida ni mensaje visible que indique que el motor ha comenzado a ejecutarse. En ese sentido, el comportamiento será el mismo que el descrito anteriormente: el programa se iniciará en segundo plano y permanecerá a la espera de uso.
+
+Por ello, es importante tener presente que la aparente ausencia de respuesta al ejecutar el archivo `.exe` no significa que el motor haya fallado o que no se haya abierto correctamente. En realidad, el programa sí se encuentra en funcionamiento, pero lo hace de forma discreta, esperando a que el usuario comience a escribir dentro de algún contexto editable.
+
+### El archivo `cid0.cid`
+
+Antes de explicar la **bitácora CID** y aquello que el usuario verá en pantalla durante la escritura, conviene detenerse brevemente en el archivo `cid0.cid`, ubicado dentro de la carpeta **Diccionarios** del motor.
+
+A primera vista, su extensión puede dar la impresión de que se trata de un archivo cerrado o no editable por medios convencionales. Sin embargo, si se fuerza su apertura con un editor de texto simple, como el **Bloc de notas**, puede comprobarse sin dificultad que su contenido es plenamente legible. No se trata, por tanto, de un recurso opaco o inaccesible, sino de un fichero de texto estructurado y editable a mano.
+
+<p><strong>NO SE RECOMIENDA EDITAR ESTE ARCHIVO A MANO PARA AÑADIR O ELIMINAR PALABRAS.</strong></p>
+
+La razón principal de esta advertencia no es que el archivo sea intocable, sino que su contenido y su organización continúan sujetos a evolución. En la medida en que el proyecto avance hacia versiones más estables del motor CID, resulta razonable esperar una progresiva estandarización de este diccionario base. Si un usuario se acostumbra a utilizar modificaciones personales o acordes añadidos por cuenta propia, dichos acordes podrían entrar en conflicto con futuras ampliaciones, revisiones o paquetes oficiales del sistema, generando así confusiones innecesarias a la hora de escribir determinadas palabras.
+
+Si durante el uso del sistema se detecta la ausencia de palabras importantes, lo adecuado no es alterar localmente `cid0.cid`, sino trasladar esa necesidad a los canales de desarrollo del proyecto, como el apartado de *issues* del repositorio. De ese modo, la incorporación de nuevas entradas puede plantearse para el conjunto del sistema y no únicamente para una instalación aislada.
+
+Hecha esta advertencia, el archivo puede examinarse con tranquilidad. En él se encuentran registrados los acordes reconocidos por el sistema en una forma relativamente humana para tratarse de un archivo interno del programa. En términos simples, `cid0.cid` constituye el **diccionario base** del sistema.
+
+El archivo contiene aproximadamente **seiscientas entradas útiles**, incluyendo no solo raíces y terminaciones frecuentes, sino también piezas más básicas y necesarias para poder escribir cualquier palabra que no exista de forma explícita como un acorde completo. Por ello, además de palabras y fragmentos morfológicos, el archivo incluye letras sueltas, vocales, consonantes, sílabas y otros bloques de texto combinables.
+
+Dicho de otro modo, no solo recoge atajos léxicos, sino también material base con el que el sistema puede construir palabras más largas, menos frecuentes o no contempladas como una entrada cerrada del diccionario. Gracias a ello, el usuario no depende únicamente de palabras completas ya registradas, sino también de elementos más pequeños con los que puede componer términos nuevos o poco habituales.
+
+También puede observarse que cada acorde va acompañado no solo por el texto al que equivale, sino también por un número adicional. Este valor recibe el nombre de **número tildal** y forma parte de la lógica interna con la que el motor gestiona la acentuación.
+
+Cuando dicho valor es `-1`, la entrada no admite variante acentuada. Cuando es `0`, la operación de tilde no requiere modificar el texto. Cuando es un número mayor que `0`, ese valor se utiliza como ordinal para aplicar la tilde en la posición correspondiente dentro del bloque de texto.
+
+Ligado a ello, conviene saber que **D10** cumple una función modificadora importante dentro del sistema. En la práctica, esta tecla actúa como modificador gramatical sobre la entrada inmediatamente anterior y permite, entre otras cosas, aplicar la tilde cuando ello resulta posible.
+
+Todo esto no suele ser especialmente relevante para el uso cotidiano del programa. El usuario normal no necesita memorizar el número tildal de cada entrada para poder escribir. No obstante, conocer la existencia de este mecanismo ayuda a entender por qué ciertos acordes admiten posteriormente una modificación acentual y otros no, así como el motivo por el cual el diccionario contiene más información de la que a primera vista podría parecer necesaria.
+
+Asimismo, el hecho de que este archivo se encuentre dentro de una carpeta denominada **Diccionarios** sugiere una organización pensada para admitir, al menos potencialmente, más paquetes o variantes en el futuro. Por el momento, sin embargo, `cid0.cid` debe entenderse como el paquete base con el que parte actualmente el sistema y como el diccionario que se espera que tengan todos los usuarios nada más comenzar a utilizar el programa.
+
+Si se desea profundizar en esta parte interna del sistema, lo más adecuado es acudir al **manual de desarrollo**. Si, en cambio, se desea conocer mejor el contexto general del proyecto, el origen de muchas de las raíces, palabras y criterios utilizados en el diccionario, así como otras consideraciones complementarias de carácter no estrictamente técnico, conviene consultar el **Manual de información legal y de interés general**.
