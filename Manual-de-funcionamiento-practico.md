@@ -218,3 +218,128 @@ Durante este cambio, la superposición visual del sistema también se actualiza 
 
 La función de esta indicación es principalmente práctica y recordatoria: no altera por sí misma la escritura, sino que informa visualmente del modo en que el motor se encuentra operando en ese instante.
 
+## Nociones básicas de la escritura con CID
+
+Una vez descrito el motor CID, conviene explicar, para todo aquel que tenga un interés genuino en aprender a escribir mediante este sistema, cuáles son las nociones fundamentales que han de conocerse para comenzar a utilizarlo.
+
+Lo primero que debe recalcarse es que lo que sigue no constituye una guía pedagógica propiamente dicha, ni un itinerario optimizado para aprender CID de la manera más rápida o más cómoda posible. Se trata, más bien, de una guía muy básica de las metas, pero no de los métodos.
+
+La razón principal de ello es que CID no se encuentra todavía terminado. En su estado actual de versión beta, el sistema permanece sujeto a numerosos cambios, especialmente en lo relativo a la definición y ajuste de sus acordes. Al hallarse aún en fase de pruebas, una de las prioridades del desarrollo consiste en detectar aquellos acordes que resulten demasiado incómodos de escribir y que, al mismo tiempo, sean demasiado frecuentes como para poder ser ignorados.
+
+En este contexto, una guía completa y cerrada sobre cómo escribir en CID resultaría, cuando menos, apresurada. No parece razonable exigir a nadie un aprendizaje serio y prolongado de un sistema que todavía puede experimentar modificaciones relevantes en su forma final.
+
+No obstante, se prevé que, cuando CID alcance una fase estable y suficientemente estandarizada, existirán guías gratuitas, pedagógicas y mucho más detalladas sobre su aprendizaje, probablemente con un enfoque más cercano al de un curso de mecanografía convencional.
+
+Hecha esta aclaración, lo que sigue a continuación no pretende enseñar CID paso a paso, sino describir brevemente qué tendría que saber, comprender y desarrollar un escritor de CID competente.
+
+### Pensar en bloques, no en letras
+
+Uno de los principales objetivos de cualquier escritor competente de **CID** es familiarizarse con la lógica propia del sistema. La escritura convencional sobre teclado, especialmente en disposiciones como **QWERTY** y sus variantes, nos ha acostumbrado a pensar las palabras como una sucesión de letras individuales. Este modelo, aunque sencillo, estandarizado y suficientemente eficaz para la mayoría de usos, puede resultar limitado cuando se trata de producir grandes cantidades de texto con la mayor economía de acciones posible.
+
+Existen, por supuesto, otras disposiciones de teclado que buscan mejorar la velocidad o la comodidad sin alterar por completo el principio tradicional de escritura. Un caso conocido es **Dvorak**, así como otras variantes semejantes. Sin embargo, dichas disposiciones no cambian de forma sustancial la unidad de escritura, sino que reorganizan las teclas para reducir desplazamientos y favorecer una mecanografía más fluida. El principio sigue siendo, en lo esencial, el mismo: escribir letra por letra.
+
+**CID** rompe con este esquema. No propone simplemente una nueva distribución de teclado, sino una nueva forma de utilizar una parte del mismo. En lugar de pulsar teclas individuales para producir caracteres aislados, el sistema emplea varias teclas simultáneas para referirse a bloques de texto de distinta naturaleza.
+
+Y ahí reside una de sus claves principales. Todo escritor competente de **CID** necesita acostumbrarse a pensar las palabras no como cadenas de letras sueltas, sino como combinaciones de bloques definidos. Solo de este modo puede aprovecharse de manera razonable el potencial de compactación y velocidad que ofrece el sistema.
+
+Por ejemplo, en lugar de pensar que la palabra **sol** se compone de las letras *s*, *o* y *l*, un usuario competente de CID tenderá a verla como la combinación de la sílaba **so** y la letra **l**. Del mismo modo, al enfrentarse a una palabra más larga como **formidablemente**, el escritor no debería pensar necesariamente en cada una de sus letras, sino en posibles descomposiciones por bloques, siempre buscando aquella que permita escribirla con el menor número de acciones.
+
+En un caso ideal, si existiera dentro del sistema un bloque correspondiente a **formidable** o a una raíz suficientemente próxima, la palabra podría concebirse como la suma de ese bloque y la terminación **mente**. Lo mismo ocurre con palabras más simples como **rojo**, que podrían pensarse, por ejemplo, como la raíz **roj** seguida de la vocal o terminación **o**.
+
+La forma concreta de dividir una palabra puede variar según el contenido efectivo del diccionario y según la familiaridad del usuario con los acordes disponibles. No obstante, el principio general permanece: quien quiera escribir bien en CID debe aprender a identificar en las palabras aquellas piezas que el sistema puede aprovechar como unidades funcionales de escritura.
+
+Pensar en bloques, por tanto, no es una curiosidad teórica ni una recomendación secundaria, sino una condición básica para utilizar CID con sentido y para acercarse, en la práctica, al potencial de eficiencia para el que ha sido concebido.
+
+### Aprender el teclado CID
+
+Tal como se ha explicado en el apartado dedicado al motor CID, cualquier escritor competente de este sistema necesitará familiarizarse con la nomenclatura del **teclado CID**. Antes de poder escribir con soltura mediante acordes, resulta necesario reconocer con claridad a qué posición corresponde cada una de sus teclas.
+
+En una primera instancia, el teclado CID no es más que un subconjunto del teclado físico convencional presente en la mayoría de equipos. Sin embargo, dentro del sistema deja de tener importancia principal la letra o el símbolo impreso sobre cada tecla y pasa a importar, ante todo, su **posición funcional** dentro del conjunto CID.
+
+Por ello, una de las primeras tareas de cualquier aspirante a escribir con competencia en este sistema consiste en conocer de manera posicional a qué tecla corresponde cada denominación del teclado CID. Dicho de forma simple, si se menciona una tecla como **D6**, el usuario debería ser capaz de localizarla correctamente dentro del teclado sin depender excesivamente de la referencia QWERTY tradicional.
+
+Este aprendizaje exige también un pequeño cambio de mentalidad respecto de la escritura convencional. En QWERTY, cada tecla suele poseer un significado inmediato y directo: la tecla **A** escribe la letra *a*, la tecla **3** escribe el número *3*, y así sucesivamente. En CID, en cambio, las teclas no se conciben principalmente como caracteres, sino como posiciones técnicas dentro de un sistema de acordes.
+
+La nomenclatura **I**, **C** y **D**, seguida de su número correspondiente, cumple precisamente esa función: despersonalizar la tecla en tanto letra o símbolo impreso y reducirla a su papel posicional dentro del sistema. De este modo, el usuario deja de pensar en términos de “la tecla G” o “la tecla B” y pasa a pensar en términos de **I4**, **C2** o **D7**, según el caso.
+
+Dicho de otro modo, el escritor competente de CID no debe mantener como referencia principal la identidad QWERTY de la tecla, sino la posición que dicha tecla ocupa dentro del teclado CID. Solo cuando esta identificación posicional se vuelve relativamente natural comienza a resultar realmente viable leer, comprender y ejecutar acordes con fluidez.
+
+### Familiarizarse con los acordes del diccionario
+
+Esta es, probablemente, una de las exigencias más importantes y al mismo tiempo más evidentes de todo el sistema. Un escritor competente de **CID** necesita conocer una cantidad amplia de acordes y, sobre todo, acostumbrarse a utilizarlos con naturalidad durante la escritura.
+
+A diferencia de muchas otras cosas que se aprenden de forma puramente teórica, **CID** depende en gran medida de la **memoria muscular**. Un usuario competente no escribe con rapidez porque recite mentalmente cada acorde como si se tratara de una tabla o de una fórmula, sino porque ha interiorizado qué teclas debe pulsar para producir determinados bloques de texto y puede ejecutarlas con relativa naturalidad en el momento oportuno.
+
+Dicho de otro modo, el escritor competente de CID “sabe” los acordes, pero no necesariamente en el sentido de poder enumerarlos o recitarlos todos de memoria. Lo que realmente importa es que sepa reconocer cuándo conviene utilizar ciertos acordes y que posea suficiente familiaridad con ellos como para invocarlos de manera útil al escribir palabras reales.
+
+Por supuesto, pretender alcanzar esta soltura utilizando únicamente el archivo `cid0.cid` en texto plano puede resultar una tarea considerable. De hecho, esa es una de las razones por las cuales en el futuro se prevé la existencia de guías más pedagógicas y estructuradas. No obstante, incluso en ausencia de dichas guías, el contenido actual del diccionario permite identificar con bastante claridad distintos niveles de aprendizaje posibles.
+
+El archivo incluye acordes correspondientes a letras sueltas, vocales, consonantes, sílabas, raíces, terminaciones y otros bloques de texto. Esto significa que no todo el sistema debe aprenderse de una sola vez ni con la misma profundidad. En una primera etapa, un usuario iniciado en CID podría concentrarse principalmente en los acordes relacionados con **sílabas** y con ciertos elementos básicos de construcción, lo cual ya bastaría para escribir una gran cantidad de palabras de manera funcional.
+
+Desde este punto de vista, el aprendizaje de CID puede compararse, de forma aproximada, con sistemas de escritura donde primero se dominan las unidades más básicas y productivas, y solo más adelante se incorporan estructuras más densas o más eficientes. En CID ocurre algo semejante: quien solo conozca los bloques silábicos podrá escribir prácticamente cualquier palabra, aunque de una manera más extensa; quien, en cambio, vaya incorporando raíces completas, terminaciones frecuentes, prefijos y otros bloques más complejos, podrá reducir notablemente el número de acciones necesarias.
+
+Así, una palabra larga podría escribirse enteramente por sílabas si fuese necesario. Sin embargo, un usuario más avanzado tenderá a buscar formas de descomponerla en bloques más eficientes, aprovechando las entradas del diccionario que permitan condensar mejor su estructura. Cuanto mayor sea la familiaridad del escritor con estos acordes de nivel superior, mayor será también su capacidad para reducir el número total de gestos requeridos.
+
+En consecuencia, familiarizarse con los acordes del diccionario no significa memorizar ciegamente una lista cerrada, sino desarrollar una relación práctica con las piezas que el sistema pone a disposición del usuario. Cuanto más amplio sea ese repertorio interiorizado, mayor será la soltura y la velocidad potencial de escritura dentro de CID.
+
+### Entender qué puede construir y qué no, y usar los modos y la bitácora de forma eficiente
+
+Un escritor competente de **CID**, además de todo lo ya mencionado, debe ser capaz de reconocer con relativa claridad qué clases de palabras o secuencias de texto conviene construir mediante bloques del sistema y en qué casos resulta más sensato recurrir directamente al **modo QWERTY**.
+
+El español actual convive con una gran cantidad de anglicismos, tecnicismos, palabras surgidas de la cultura popular y expresiones procedentes de otras lenguas que no siempre encajan de forma natural dentro de la lógica estructural de CID. En ausencia de acordes más complejos o específicos que resuelvan cómodamente este tipo de casos, lo más razonable para un usuario competente es alternar con rapidez al modo QWERTY, evitando así que la escritura resulte innecesariamente lenta o forzada.
+
+Lo mismo ocurre en contextos donde la escritura no responde propiamente a un español ortográficamente regular o pensado para la lectura humana ordinaria. Casos evidentes son las contraseñas, los nombres de usuario, las direcciones de correo electrónico, ciertas rutas, comandos técnicos, identificadores, direcciones especializadas u otras secuencias que requieren una precisión estricta carácter por carácter. En todos estos supuestos, insistir en escribir mediante CID no solo puede resultar incómodo, sino directamente contraproducente.
+
+Por ello, el escritor competente de CID no es simplemente aquel que conoce muchos acordes, sino también aquel que sabe **cuándo no conviene utilizarlos**. Parte del dominio real del sistema consiste precisamente en reconocer sus límites prácticos y en alternar con naturalidad entre **modo CID** y **modo QWERTY** según lo exija la situación concreta.
+
+A ello debe añadirse el uso inteligente de la **bitácora CID**. Esta no debe entenderse como un mero adorno visual o como una curiosidad estética del programa, sino como un apoyo real para la escritura. Su función consiste en ofrecer una referencia inmediata de lo que el usuario está introduciendo y del modo en que el sistema lo está interpretando.
+
+Aunque esto pueda parecer evidente, en la práctica puede evitar numerosas confusiones. No es raro que, especialmente en fases tempranas del aprendizaje o incluso durante el uso rápido, un acorde se confunda con otro o que una combinación no haya sido ejecutada exactamente como se pretendía. En tales casos, la bitácora actúa como mecanismo de retroalimentación visual y permite detectar con rapidez si el bloque que el sistema está preparando coincide o no con la intención del usuario.
+
+Saber escribir con CID, por tanto, no consiste únicamente en dominar acordes, sino también en saber interpretar el contexto, elegir el modo de escritura adecuado y utilizar la bitácora como una herramienta activa de apoyo durante la producción del texto.
+
+### Utilizar la tecla CID de manera competente
+
+Escribir con **CID** no consiste únicamente en conocer acordes, sino también en saber utilizar con soltura la **tecla CID** y la **tecla auxiliar**. Ambas cumplen una función importante dentro del sistema, pues permiten comunicar al motor cuándo debe mantenerse abierta una construcción y cuándo debe quedar asentada.
+
+Aunque el motor CID dispone de mecanismos propios que permiten escribir con relativa comodidad sin necesidad de mantener la tecla CID pulsada en todo momento, el uso competente de esta tecla sigue siendo una herramienta especialmente valiosa cuando no se tiene una velocidad de escritura constante.
+
+La tecla CID funciona, en esencia, como un **pedal**. Mientras permanece pulsada, los acordes que recibe el sistema continúan formando parte de la misma construcción lógica dentro de la bitácora. Cuando se suelta, el contenido pendiente queda asentado de manera manual. En la práctica, esto permite que varios acordes se agrupen dentro de una misma palabra antes de cerrarse definitivamente.
+
+Por ello, un modo de escritura perfectamente válido dentro de CID consiste en utilizar la tecla CID como pedal de asentado manual. Visto desde fuera, el gesto puede recordar al de alguien que pulsa y suelta con frecuencia la barra espaciadora, pero en realidad se trata de una forma de controlar con mayor precisión el momento exacto en que una palabra o bloque queda cerrado.
+
+Por supuesto, si el usuario posee una velocidad suficientemente constante, también puede optar por escribir una palabra completa únicamente mediante los acordes que requiere y dejar un pequeño margen para que el sistema la autoasiente por sí solo. No obstante, el uso del pedal sigue siendo una herramienta especialmente útil cuando se desea tener mayor control o cuando el ritmo de escritura no es completamente uniforme.
+
+La tecla CID principal admite además una acción especial mediante **doble toque rápido** cuando la bitácora se encuentra vacía. Aunque el comportamiento previsto originalmente estaba ligado al borrado del último asentado, en la práctica puede entenderse mejor como una forma de **recuperar el último bloque reciente** para seguir trabajando sobre él. Esto permite añadir más acordes a una palabra que haya quedado incompleta, lo cual resulta especialmente útil en errores como asentar antes de tiempo.
+
+Por ello, el escritor competente de CID no solo debe saber ejecutar acordes, sino también reaccionar con rapidez cuando una palabra ha sido cerrada demasiado pronto. El doble toque de la tecla CID principal puede servir entonces como gesto de corrección inmediata, evitando que un fallo menor interrumpa innecesariamente el ritmo de escritura.
+
+A todo ello debe añadirse el papel de la **tecla auxiliar**. Esta existe precisamente para aquellos casos en los que el teclado físico no soporta correctamente ciertos acordes ejecutados junto con la tecla CID principal. En tales situaciones, el usuario competente debe saber reconocer cuándo su hardware introduce limitaciones de matriz o de pulsación simultánea y recurrir entonces a la tecla auxiliar como sustituto operativo del pedal principal en los acordes problemáticos.
+
+En consecuencia, utilizar bien la tecla CID no significa simplemente pulsarla cuando convenga, sino entenderla como una herramienta central de control dentro del sistema. Saber cuándo mantenerla, cuándo soltarla, cuándo recurrir al doble toque y cuándo sustituirla por la tecla auxiliar forma parte de la competencia real de cualquier escritor de CID.
+
+### La práctica real del escritor CID
+
+Lo que vuelve competente a un escritor de **CID** no es tanto la cantidad de cosas que sabe de forma teórica, sino el tiempo que ha pasado aplicándolas en la práctica. Como ocurre con casi cualquier habilidad, el dominio de este sistema requiere tiempo, práctica y constancia para alcanzar un nivel de escritura razonablemente sólido.
+
+Será decisión de cada usuario determinar hasta qué punto merece la pena invertir esfuerzo en este sistema y si dicho esfuerzo resulta verdaderamente útil para el tipo de tareas que realiza. No obstante, en términos generales, aprender CID equivale en buena medida a aprender una nueva forma de mecanografía desde cero.
+
+Aunque CID ha sido concebido para no exigir el grado de dureza técnica que tradicionalmente se asocia a la estenografía, las diferencias que mantiene respecto de la escritura convencional son suficientemente importantes como para que cualquier usuario procedente de QWERTY necesite, de manera inevitable, un periodo de adaptación. Dicho de otro modo, existe necesariamente una fase inicial de aprendizaje en la que el sistema todavía no resulta natural y en la que solo la práctica continuada permite consolidar los nuevos hábitos de escritura.
+
+Por ello, quien aspire a dominar CID no debe limitarse a comprender su lógica, sino también a ejercitarla de forma repetida hasta que deje de sentirse extraña. Solo entonces comienzan a interiorizarse de verdad tanto los acordes como el uso del teclado CID, de la bitácora, de la tecla CID y de los cambios de modo cuando son necesarios.
+
+Así pues, CID no es solamente un sistema de escritura. Es también una práctica que debe ser aprendida.
+
+## Conclusiones
+
+Con todo lo expuesto a lo largo de este manual, puede afirmarse que **CID** no debe entenderse simplemente como un programa más para Windows, sino como un sistema de escritura propio que, aun en su estado actual de desarrollo, posee ya una lógica interna clara, una forma de uso definida y una propuesta concreta de escritura basada en acordes.
+
+A lo largo de estas páginas se ha descrito su naturaleza como sistema, el papel del motor CID como implementación práctica, la función del teclado CID, el proceso de configuración inicial, el sentido de la bitácora, la utilidad del diccionario base y las nociones más elementales que debería desarrollar quien desee comenzar a escribir con este método. Todo ello permite formarse una idea suficientemente sólida de qué es CID, cómo funciona en la práctica y qué exige de quien pretenda utilizarlo con cierta competencia.
+
+También ha quedado claro que CID no se encuentra todavía en una fase completamente cerrada ni estandarizada. En tanto versión beta, continúa sujeto a ajustes, revisiones y cambios futuros, especialmente en lo relativo a la comodidad de ciertos acordes, al refinamiento del motor y a la elaboración de materiales de aprendizaje más pedagógicos. Por ello, este manual no ha pretendido ser una guía definitiva ni un curso de formación, sino un documento de orientación técnica y práctica sobre el estado actual del sistema.
+
+En consecuencia, quien se acerque hoy a CID debe hacerlo entendiendo que se encuentra ante una herramienta en crecimiento: ya funcional, ya utilizable, pero todavía abierta a evolución. Precisamente por ello, el objetivo de este manual no ha sido enseñar exhaustivamente a dominar el sistema, sino dejar asentadas las bases necesarias para comprenderlo, explorarlo y, en la medida de lo posible, comenzar a utilizarlo con criterio.
+
+Si en el futuro el proyecto alcanza una versión más madura y estable, será natural que esta documentación conviva con materiales más guiados, más pedagógicos y más accesibles para un público más amplio. Por ahora, sin embargo, este manual cumple la función de fijar con claridad qué es CID, cómo opera y qué clase de aprendizaje requiere.
+
+Con ello, puede darse por concluida esta introducción práctica al sistema CID en su estado actual.
